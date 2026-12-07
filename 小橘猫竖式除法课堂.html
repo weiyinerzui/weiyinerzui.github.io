@@ -1,0 +1,2177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>小橘猫的竖式除法课堂</title>
+  <style>
+    /* =========================================
+       1. 设计系统与暖心手账风配色变量
+       ========================================= */
+    :root {
+      --bg-cream: #FFFDF7;
+      --bg-dot: #F3E8D8;
+      --card-bg: #FFFFFF;
+      --pink-soft: #FFE8F0;
+      --pink-main: #F472B6;
+      --pink-dark: #DB2777;
+      --mint-soft: #E2F8EE;
+      --mint-main: #34D399;
+      --mint-dark: #059669;
+      --amber-soft: #FEF3C7;
+      --amber-main: #F59E0B;
+      --amber-dark: #B45309;
+      --blue-soft: #E0F2FE;
+      --blue-main: #38BDF8;
+      --text-main: #4A3E3E;
+      --text-sub: #857373;
+      --border-soft: #F1E4D8;
+      --shadow-soft: 0 8px 24px rgba(133, 115, 115, 0.08);
+      --shadow-btn: 0 4px 0 rgba(0, 0, 0, 0.08);
+      --radius-lg: 22px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      --cell-size: 52px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* =========================================
+       2. 顶部导航栏
+       ========================================= */
+    .topbar {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: 0.5px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-sub);
+      display: block;
+      font-weight: 500;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.12s, background 0.15s;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .pill-btn:hover {
+      background: var(--pink-soft);
+      border-color: var(--pink-main);
+    }
+
+    .pill-btn:active {
+      transform: scale(0.96);
+    }
+
+    .star-counter {
+      background: var(--amber-soft);
+      border-color: #FCD34D;
+      color: var(--amber-dark);
+      cursor: default;
+    }
+
+    /* =========================================
+       3. 主容器与视图切换
+       ========================================= */
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 4px 16px 32px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================
+       4. 首页：关卡选择卡片
+       ========================================= */
+    .home-hero {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px 24px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 22px;
+    }
+
+    .hero-text h1 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--text-main);
+    }
+
+    .hero-text p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-sub);
+      line-height: 1.6;
+    }
+
+    .levels-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .level-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: transform 0.18s, box-shadow 0.18s, border-color 0.18s;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .level-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--pink-main);
+      box-shadow: 0 12px 28px rgba(244, 114, 182, 0.15);
+    }
+
+    .level-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      width: fit-content;
+    }
+
+    .lv-1 .level-badge { background: var(--mint-soft); color: var(--mint-dark); }
+    .lv-2 .level-badge { background: var(--amber-soft); color: var(--amber-dark); }
+    .lv-3 .level-badge { background: var(--blue-soft); color: #0369A1; }
+    .lv-4 .level-badge { background: var(--pink-soft); color: var(--pink-dark); }
+
+    .level-card h3 {
+      margin: 0 0 6px;
+      font-size: 18px;
+      color: var(--text-main);
+    }
+
+    .level-card p {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .level-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border-soft);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .level-stars {
+      font-size: 16px;
+      letter-spacing: 2px;
+    }
+
+    .custom-banner {
+      background: linear-gradient(135deg, #FFF5F8 0%, #F0FDF4 100%);
+      border: 2px dashed var(--pink-main);
+      border-radius: var(--radius-lg);
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .custom-banner h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+    }
+
+    .custom-banner p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-sub);
+    }
+
+    /* =========================================
+       5. 练习界面：顶部阶段与四步口诀条
+       ========================================= */
+    .stage-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .stage-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stage-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #F5EFE8;
+      color: var(--text-sub);
+      border: 2px solid transparent;
+    }
+
+    .stage-pill.active {
+      background: var(--pink-soft);
+      color: var(--pink-dark);
+      border-color: var(--pink-main);
+    }
+
+    .stage-pill.done {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+    }
+
+    /* 四步口诀进度条 */
+    .mnemonic-bar {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mnemonic-step {
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-sub);
+      background: #FAF6F0;
+      transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+
+    .mnemonic-step.active {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border-color: var(--amber-main);
+      transform: scale(1.03);
+      box-shadow: 0 4px 10px rgba(245, 158, 11, 0.15);
+    }
+
+    /* =========================================
+       6. 练习主布局（左：竖式与支架；右：小猫与键盘）
+       ========================================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .board-card, .control-card {
+      background: var(--card-bg);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .problem-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .problem-equation {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      background: #FAF6F0;
+      padding: 6px 16px;
+      border-radius: 999px;
+    }
+
+    /* =========================================
+       7. 标准中国小学竖式排版网格
+       ========================================= */
+    .division-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+      padding: 16px 8px;
+      background: #FFFDFB;
+      border-radius: var(--radius-md);
+      border: 2px dashed #EFE3D4;
+      position: relative;
+    }
+
+    .place-labels {
+      display: grid;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #B09E9E;
+      text-align: center;
+    }
+
+    .v-grid {
+      display: grid;
+      align-items: center;
+      justify-items: center;
+      row-gap: 4px;
+      position: relative;
+    }
+
+    .v-cell {
+      width: var(--cell-size);
+      height: var(--cell-size);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      border-radius: 12px;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    /* 厂字框：除数右侧弧线 + 被除数顶部横线 */
+    .v-divisor {
+      color: var(--pink-dark);
+      padding-right: 6px;
+    }
+
+    .v-dividend-top {
+      border-top: 3.5px solid var(--text-main);
+      border-radius: 0;
+    }
+
+    .v-dividend-first {
+      border-top: 3.5px solid var(--text-main);
+      border-radius: 0;
+      position: relative;
+    }
+
+    /* 用 SVG 弧线精确画出标准长除法厂字框的左撇 */
+    .bracket-curve {
+      position: absolute;
+      left: -10px;
+      top: -3.5px;
+      width: 12px;
+      height: calc(100% + 4px);
+      pointer-events: none;
+    }
+
+    /* 减法横线 */
+    .v-line-row {
+      height: 4px;
+      width: 100%;
+      background: var(--text-main);
+      border-radius: 2px;
+      margin: 2px 0;
+    }
+
+    /* 参与当前运算的数字高亮 */
+    .v-highlight-source {
+      background: var(--blue-soft);
+      color: #0369A1;
+      border-radius: 12px;
+      box-shadow: 0 0 0 2px var(--blue-main);
+    }
+
+    /* 当前待填格子 */
+    .v-input-active {
+      background: var(--amber-soft);
+      border: 3px solid var(--amber-main);
+      color: var(--amber-dark);
+      box-shadow: 0 0 0 5px rgba(245, 158, 11, 0.18);
+      animation: pulseCell 1.5s infinite;
+    }
+
+    .v-input-auto {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+    }
+
+    .v-input-filled {
+      color: var(--text-main);
+    }
+
+    .v-quotient-filled {
+      color: var(--mint-dark);
+    }
+
+    .v-input-shake {
+      background: #FFE4E6 !important;
+      border-color: #FB7185 !important;
+      animation: shake 0.36s ease-in-out !important;
+    }
+
+    @keyframes pulseCell {
+      0%, 100% { box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.18); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0.08); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    /* 完成后展示完整横式 */
+    .final-equation {
+      margin-top: 16px;
+      padding: 10px 20px;
+      background: var(--mint-soft);
+      border: 2px solid var(--mint-main);
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--mint-dark);
+      animation: popIn 0.3s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* =========================================
+       8. 位值分糖果可视化支架
+       ========================================= */
+    .candy-box {
+      margin-top: 14px;
+      background: #FFF9F0;
+      border: 2px solid #FDE68A;
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .candy-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--amber-dark);
+      margin-bottom: 8px;
+    }
+
+    .candy-desc {
+      font-size: 13px;
+      color: var(--text-main);
+      background: #FFFFFF;
+      padding: 8px 10px;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      line-height: 1.5;
+      border: 1px solid #FDE68A;
+    }
+
+    .candy-plates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+    }
+
+    .plate {
+      background: #FFFFFF;
+      border: 2px solid #FCD34D;
+      border-radius: 14px;
+      padding: 6px 10px;
+      min-width: 68px;
+      text-align: center;
+      font-size: 12px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+    }
+
+    .plate-title {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .plate-items {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      min-height: 22px;
+      align-items: center;
+    }
+
+    .candy-bag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FDE68A;
+      color: #92400E;
+      border: 1.5px solid #F59E0B;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 4px;
+    }
+
+    .candy-box-100 {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #DBEAFE;
+      color: #1E40AF;
+      border: 1.5px solid #60A5FA;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 4px;
+    }
+
+    .candy-one {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--pink-main);
+      border: 1.5px solid var(--pink-dark);
+    }
+
+    .candy-rem-area {
+      margin-top: 8px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--pink-dark);
+      font-weight: 700;
+    }
+
+    /* =========================================
+       9. 右侧：小橘猫对话气泡 + 软键盘
+       ========================================= */
+    .cat-coach {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .cat-avatar {
+      flex-shrink: 0;
+      width: 64px;
+      height: 64px;
+    }
+
+    .speech-bubble {
+      flex: 1;
+      background: var(--pink-soft);
+      border: 2px solid #FBCFE8;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-main);
+      position: relative;
+      min-height: 76px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .speech-bubble.hint-mode {
+      background: var(--amber-soft);
+      border-color: #FCD34D;
+    }
+
+    .speech-bubble.success-mode {
+      background: var(--mint-soft);
+      border-color: var(--mint-main);
+    }
+
+    .hint-text {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--amber-dark);
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.7);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* 软数字键盘 */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .key-btn {
+      background: #FFFDFB;
+      border: 2px solid var(--border-soft);
+      border-radius: 16px;
+      height: 54px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.08s, background 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-btn:hover {
+      background: var(--pink-soft);
+      border-color: var(--pink-main);
+    }
+
+    .key-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.08);
+    }
+
+    .key-del {
+      background: #FEF2F2;
+      color: #E11D48;
+      font-size: 16px;
+    }
+
+    .key-ok {
+      background: var(--mint-main);
+      border-color: var(--mint-dark);
+      color: #FFFFFF;
+      font-size: 17px;
+    }
+
+    .key-ok:hover {
+      background: var(--mint-dark);
+    }
+
+    /* 例题模式的“下一步”大按钮 & 辅助按钮 */
+    .action-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .primary-btn {
+      flex: 1;
+      background: linear-gradient(135deg, #F472B6, #EC4899);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 16px;
+      padding: 14px 20px;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #BE185D;
+      transition: transform 0.1s;
+    }
+
+    .primary-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #BE185D;
+    }
+
+    .secondary-btn {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 2px solid #FCD34D;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #FDE68A;
+    }
+
+    /* =========================================
+       10. 弹窗（爸爸妈妈出题 & 通关庆祝）
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 62, 62, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.18);
+      text-align: center;
+      position: relative;
+      animation: popIn 0.25s ease-out;
+    }
+
+    .modal-card h2 {
+      margin: 8px 0;
+      font-size: 22px;
+    }
+
+    .modal-card p {
+      color: var(--text-sub);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .custom-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+
+    .custom-inputs input {
+      width: 105px;
+      height: 52px;
+      font-size: 24px;
+      font-weight: 800;
+      text-align: center;
+      border: 2px solid var(--border-soft);
+      border-radius: 14px;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    .custom-inputs input:focus {
+      border-color: var(--pink-main);
+      background: var(--pink-soft);
+    }
+
+    .mode-select {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .mode-chip {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 2px solid var(--border-soft);
+      background: #FAF6F0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mode-chip.selected {
+      background: var(--pink-soft);
+      border-color: var(--pink-main);
+      color: var(--pink-dark);
+    }
+
+    .error-msg {
+      color: #E11D48;
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* 轻柔彩带画布 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 99;
+    }
+
+    /* =========================================
+       11. 移动端与平板自适应
+       ========================================= */
+    @media (max-width: 820px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      :root {
+        --cell-size: 46px;
+      }
+      .mnemonic-bar {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .home-hero {
+        flex-direction: column;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 轻柔彩带庆祝画布 -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- 顶部导航栏 -->
+  <header class="topbar">
+    <div class="brand" id="btn-home-logo" title="返回首页">
+      <div id="logo-cat" style="width:42px;height:42px;"></div>
+      <div>
+        <span class="brand-title">小橘猫竖式除法课堂</span>
+        <span class="brand-sub">三年级数学 · 看例题 → 一起算 → 自己算</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="pill-btn star-counter" id="total-stars-badge">⭐ 0 颗星</div>
+      <button class="pill-btn" id="btn-mute" aria-label="开关声音">🔊 声音开</button>
+      <button class="pill-btn hidden" id="btn-back-home">🏠 选关卡</button>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container">
+
+    <!-- ==================== 视图 1：首页关卡选择 ==================== -->
+    <section id="view-home">
+      <div class="home-hero">
+        <div id="hero-cat" style="width:86px;height:86px;flex-shrink:0;"></div>
+        <div class="hero-text">
+          <h1>欢迎来到小橘猫的数学手账！🐾</h1>
+          <p>每一关我们都会先<strong>👀 看一道例题</strong>弄懂道理，再<strong>🤝 一起算一道</strong>热热身，最后<strong>⭐ 自己独立算两道</strong>。慢慢来，不着急，每一步都有小橘猫陪着你！</p>
+        </div>
+      </div>
+
+      <div class="levels-grid" id="levels-grid">
+        <!-- 由 JS 动态渲染 4 个核心关卡 -->
+      </div>
+
+      <div class="custom-banner">
+        <div>
+          <h3>✏️ 爸爸妈妈出题（自由练习模式）</h3>
+          <p>输入任意 10~999 除以 2~9 的除法算式，自动生成标准竖式分步引导与分糖果演示！</p>
+        </div>
+        <button class="primary-btn" style="flex:0 0 auto; padding:12px 22px;" id="btn-open-custom">去出题 →</button>
+      </div>
+    </section>
+
+    <!-- ==================== 视图 2：竖式练习工作台 ==================== -->
+    <section id="view-practice" class="hidden">
+      <!-- 阶段进度指示 -->
+      <div class="stage-header">
+        <div class="stage-pills" id="stage-pills"></div>
+        <button class="pill-btn" id="btn-toggle-candy">🍬 分糖果支架：开</button>
+      </div>
+
+      <!-- 四步口诀进度条（促进相关认知负荷，建构图式） -->
+      <div class="mnemonic-bar">
+        <div class="mnemonic-step" data-mstep="1">① 试商</div>
+        <div class="mnemonic-step" data-mstep="2">② 相乘</div>
+        <div class="mnemonic-step" data-mstep="3">③ 相减</div>
+        <div class="mnemonic-step" data-mstep="4">④ 比一比 / 落下来</div>
+      </div>
+
+      <!-- 左右双栏工作台 -->
+      <div class="workspace">
+        <!-- 左栏：标准竖式区 + 分糖果可视化支架 -->
+        <div class="board-card">
+          <div class="problem-title-row">
+            <span class="problem-equation" id="problem-equation">48 ÷ 2 = ?</span>
+            <span id="problem-tag" style="font-size:13px;font-weight:700;color:var(--text-sub);">第 1/4 题</span>
+          </div>
+
+          <div class="division-stage">
+            <div class="place-labels" id="place-labels"></div>
+            <div class="v-grid" id="v-grid"></div>
+            <div class="final-equation hidden" id="final-equation"></div>
+          </div>
+
+          <!-- 可开关的位值分糖果支架 -->
+          <div class="candy-box" id="candy-box">
+            <div class="candy-header">
+              <span>🍬 分糖果小帮手（理解算理）</span>
+              <span id="candy-summary" style="font-weight:600;"></span>
+            </div>
+            <div class="candy-desc" id="candy-desc"></div>
+            <div class="candy-plates" id="candy-plates"></div>
+            <div class="candy-rem-area" id="candy-rem-area"></div>
+          </div>
+        </div>
+
+        <!-- 右栏：小橘猫老师引导 + 软键盘/下一步控制 -->
+        <div class="control-card">
+          <div class="cat-coach">
+            <div class="cat-avatar" id="coach-cat"></div>
+            <div class="speech-bubble" id="speech-bubble">
+              <div id="speech-text">准备好开始了吗？</div>
+              <div class="hint-text hidden" id="hint-text"></div>
+            </div>
+          </div>
+
+          <!-- 模式 A：看例题（孩子自主点击下一步，防瞬时信息效应） -->
+          <div id="panel-example" class="hidden">
+            <div class="action-row">
+              <button class="primary-btn" id="btn-example-next">下一步 👉</button>
+            </div>
+          </div>
+
+          <!-- 模式 B：一起算 / 自己算（大按键软键盘） -->
+          <div id="panel-keypad">
+            <div class="keypad" id="keypad">
+              <button class="key-btn" data-key="1">1</button>
+              <button class="key-btn" data-key="2">2</button>
+              <button class="key-btn" data-key="3">3</button>
+              <button class="key-btn" data-key="4">4</button>
+              <button class="key-btn" data-key="5">5</button>
+              <button class="key-btn" data-key="6">6</button>
+              <button class="key-btn" data-key="7">7</button>
+              <button class="key-btn" data-key="8">8</button>
+              <button class="key-btn" data-key="9">9</button>
+              <button class="key-btn key-del" data-key="DEL">⌫ 删除</button>
+              <button class="key-btn" data-key="0">0</button>
+              <button class="key-btn key-ok" data-key="OK">✓ 确认</button>
+            </div>
+            <div class="action-row">
+              <button class="secondary-btn" id="btn-hint" style="flex:1;">💡 提示一下</button>
+            </div>
+          </div>
+
+          <!-- 单题完成后的“下一题”按钮 -->
+          <div id="panel-next-problem" class="hidden">
+            <div class="action-row">
+              <button class="primary-btn" id="btn-next-problem">太棒了！下一题 🎉</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== 弹窗 1：爸爸妈妈出题 ==================== -->
+  <div class="modal-backdrop hidden" id="modal-custom">
+    <div class="modal-card">
+      <h2>✏️ 爸爸妈妈出题</h2>
+      <p>请输入被除数（10 ~ 999）和除数（2 ~ 9）</p>
+      <div class="custom-inputs">
+        <input type="number" id="input-dividend" min="10" max="999" value="78" placeholder="被除数" />
+        <span style="font-size:26px;font-weight:800;">÷</span>
+        <input type="number" id="input-divisor" min="2" max="9" value="3" placeholder="除数" />
+      </div>
+      <div class="mode-select" id="custom-mode-select">
+        <button class="mode-chip" data-cmode="example">👀 看例题</button>
+        <button class="mode-chip selected" data-cmode="guided">🤝 一起算</button>
+        <button class="mode-chip" data-cmode="solo">⭐ 自己算</button>
+      </div>
+      <div class="error-msg" id="custom-error"></div>
+      <div class="action-row">
+        <button class="secondary-btn" id="btn-close-custom">取消</button>
+        <button class="primary-btn" id="btn-start-custom">开始练习</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：关卡完成庆祝 ==================== -->
+  <div class="modal-backdrop hidden" id="modal-celebrate">
+    <div class="modal-card">
+      <div id="celebrate-cat" style="width:92px;height:92px;margin:0 auto;"></div>
+      <h2 id="celebrate-title">太厉害啦！关卡完成！</h2>
+      <p id="celebrate-desc">你已经完全掌握这一关的竖式除法秘诀啦，获得 3 颗闪亮小星星！</p>
+      <div style="font-size:32px;margin:12px 0;">⭐⭐⭐</div>
+      <div class="action-row">
+        <button class="primary-btn" id="btn-celebrate-home">回到关卡地图 🏠</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       1. 内联 SVG 小橘猫小老师（支持 normal / happy / thinking / cheer 四种表情）
+       ===================================================================== */
+    function getCatSVG(mood = 'normal') {
+      const eyes = mood === 'happy' || mood === 'cheer'
+        ? `<path d="M32 46 Q37 41 42 46" stroke="#4A3E3E" stroke-width="3" fill="none" stroke-linecap="round"/>
+           <path d="M58 46 Q63 41 68 46" stroke="#4A3E3E" stroke-width="3" fill="none" stroke-linecap="round"/>`
+        : `<circle cx="37" cy="45" r="4.2" fill="#4A3E3E"/>
+           <circle cx="38.5" cy="43.5" r="1.4" fill="#FFF"/>
+           <circle cx="63" cy="45" r="4.2" fill="#4A3E3E"/>
+           <circle cx="64.5" cy="43.5" r="1.4" fill="#FFF"/>`;
+
+      const mouth = mood === 'thinking'
+        ? `<circle cx="50" cy="56" r="3" fill="#E11D48"/>`
+        : `<path d="M44 54 Q50 60 56 54" stroke="#4A3E3E" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+
+      const extra = mood === 'cheer'
+        ? `<text x="76" y="24" font-size="18">✨</text><text x="8" y="26" font-size="16">⭐</text>`
+        : (mood === 'thinking' ? `<text x="76" y="24" font-size="18">💡</text>` : '');
+
+      return `
+        <svg viewBox="0 0 100 100" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+          <!-- 耳朵 -->
+          <path d="M22 40 L18 14 L42 26 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M24 34 L22 20 L36 27 Z" fill="#FBCFE8"/>
+          <path d="M78 40 L82 14 L58 26 Z" fill="#FDBA74" stroke="#EA580C" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M76 34 L78 20 L64 27 Z" fill="#FBCFE8"/>
+          <!-- 脸 -->
+          <ellipse cx="50" cy="54" rx="34" ry="30" fill="#FED7AA" stroke="#EA580C" stroke-width="3"/>
+          <!-- 额头橘猫花纹 -->
+          <path d="M44 26 L46 34 M50 24 L50 35 M56 26 L54 34" stroke="#EA580C" stroke-width="3" stroke-linecap="round"/>
+          <!-- 腮红 -->
+          <ellipse cx="28" cy="54" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.7"/>
+          <ellipse cx="72" cy="54" rx="5.5" ry="3.5" fill="#F9A8D4" opacity="0.7"/>
+          <!-- 眼睛与嘴巴 -->
+          ${eyes}
+          <polygon points="47,50 53,50 50,53" fill="#FB7185"/>
+          ${mouth}
+          <!-- 胡须 -->
+          <path d="M12 49 L24 51 M12 56 L24 55 M88 49 L76 51 M88 56 L76 55" stroke="#9A3412" stroke-width="2" stroke-linecap="round"/>
+          ${extra}
+        </svg>`;
+    }
+
+    /* =====================================================================
+       2. Web Audio API 轻柔音效合成器（无外部音频依赖）
+       ===================================================================== */
+    const SoundFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      },
+      playTone(freq, duration, type = 'sine', delay = 0, vol = 0.14) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+        gain.gain.setValueAtTime(0.001, this.ctx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(vol, this.ctx.currentTime + delay + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(this.ctx.currentTime + delay);
+        osc.stop(this.ctx.currentTime + delay + duration + 0.02);
+      },
+      click() { this.playTone(520, 0.08, 'sine', 0, 0.08); },
+      correct() {
+        this.playTone(587.33, 0.14, 'triangle', 0, 0.14); // D5
+        this.playTone(880.00, 0.22, 'triangle', 0.09, 0.14); // A5
+      },
+      gentleWrong() {
+        this.playTone(300, 0.14, 'sine', 0, 0.1);
+        this.playTone(260, 0.18, 'sine', 0.1, 0.1);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.playTone(f, 0.26, 'triangle', i * 0.11, 0.15);
+        });
+      }
+    };
+
+    /* =====================================================================
+       3. 关卡课程数据（人教版三年级下册 + 交替实例原则）
+       ===================================================================== */
+    const LEVELS = [
+      {
+        id: 1,
+        title: '第 1 关：刚好分完不剩袋',
+        badge: '两位数 ÷ 一位数',
+        desc: '十位和个位都刚好能整除，熟悉竖式的四步小口诀！',
+        problems: [
+          { dividend: 48, divisor: 2, mode: 'example' },
+          { dividend: 69, divisor: 3, mode: 'guided' },
+          { dividend: 84, divisor: 4, mode: 'solo' },
+          { dividend: 62, divisor: 2, mode: 'solo' }
+        ]
+      },
+      {
+        id: 2,
+        title: '第 2 关：十位有剩拆开分',
+        badge: '十位有余数',
+        desc: '十位分完剩 1 袋或 2 袋？拆成单颗糖果，和个位合起来再分！',
+        problems: [
+          { dividend: 52, divisor: 2, mode: 'example' },
+          { dividend: 75, divisor: 3, mode: 'guided' },
+          { dividend: 56, divisor: 4, mode: 'solo' },
+          { dividend: 72, divisor: 3, mode: 'solo' }
+        ]
+      },
+      {
+        id: 3,
+        title: '第 3 关：首位不够看前两位',
+        badge: '三位数 ÷ 一位数',
+        desc: '百位比除数小不够分？把百位和十位合起来看，商写在十位上！',
+        problems: [
+          { dividend: 135, divisor: 3, mode: 'example' },
+          { dividend: 256, divisor: 4, mode: 'guided' },
+          { dividend: 168, divisor: 4, mode: 'solo' },
+          { dividend: 245, divisor: 5, mode: 'solo' }
+        ]
+      },
+      {
+        id: 4,
+        title: '第 4 关：有余数与商的 0 占位',
+        badge: '综合进阶挑战',
+        desc: '攻克“余数要比除数小”和“不够商 1 就写 0 占位”两大法宝！',
+        problems: [
+          { dividend: 85, divisor: 4, mode: 'example' },
+          { dividend: 306, divisor: 3, mode: 'guided' },
+          { dividend: 412, divisor: 4, mode: 'solo' },
+          { dividend: 620, divisor: 2, mode: 'solo' }
+        ]
+      }
+    ];
+
+    const PLACE_NAMES_3 = ['百位', '十位', '个位'];
+    const PLACE_NAMES_2 = ['十位', '个位'];
+
+    /* =====================================================================
+       4. 核心算法：100% 精确的中国小学竖式除法分步生成器
+       ===================================================================== */
+    function generateDivisionPlan(dividend, divisor) {
+      const digits = String(dividend).split('').map(Number);
+      const L = digits.length; // 2 或 3
+      const placeNames = L === 3 ? PLACE_NAMES_3 : PLACE_NAMES_2;
+
+      // 网格行数据结构：
+      // row 0: 商 (cols 0..L-1 对应被除数的各位，实际在 CSS Grid 中偏移 +1，因为第 0 列是除数)
+      // row 1: 除数 + 被除数
+      // 后续行动态追加：{ type: 'digits' | 'line', cells: { [col]: { val, revealed, kind } } }
+      const rows = [
+        { type: 'quotient', cells: {} },
+        { type: 'dividend', cells: {} }
+      ];
+      for (let i = 0; i < L; i++) {
+        rows[1].cells[i] = { val: String(digits[i]), revealed: true, kind: 'dividend' };
+      }
+
+      const steps = [];
+      let col = 0;
+      let currentVal = digits[0];
+      let currentRow = 1; // 当前被除数/余数所在行
+      let currentSpanCols = [0]; // 当前参与试商的数字所在列
+
+      // 首位不够除，看前两位
+      if (digits[0] < divisor && L > 1) {
+        col = 1;
+        currentVal = digits[0] * 10 + digits[1];
+        currentSpanCols = [0, 1];
+      }
+
+      // 逐位推进竖式
+      while (col < L) {
+        const q = Math.floor(currentVal / divisor);
+        const prod = q * divisor;
+        const rem = currentVal - prod;
+        const placeName = placeNames[col];
+
+        // ---- 情况 A：不够商 1，写 0 占位（商中间有 0 或 商末尾有 0） ----
+        if (q === 0) {
+          rows[0].cells[col] = { val: '0', revealed: false, kind: 'quotient' };
+          steps.push({
+            kind: 'quotient',
+            mstep: 1,
+            row: 0,
+            cols: [col],
+            expected: '0',
+            currentVal,
+            divisor,
+            q: 0,
+            col,
+            sourceRow: currentRow,
+            sourceCols: [...currentSpanCols],
+            autoInGuided: false,
+            prompt: `${currentVal} 比除数 ${divisor} 小，${placeName}不够商 1，要写 0 占位哦！`,
+            hint: `记住口诀：不够商 1，就在${placeName}上面写 0 占位。`,
+            candyState: {
+              phase: 'zero',
+              placeName,
+              currentVal,
+              divisor,
+              q: 0,
+              rem: currentVal
+            }
+          });
+
+          // 如果后面还有数字，把下一位直接落到同一行（或新行）
+          if (col + 1 < L) {
+            const nextDigit = digits[col + 1];
+            // 如果当前是 0（例如 306÷3），且还没单独建余数行，就建一行放落下来的数字
+            if (currentVal === 0 && currentRow === 1) {
+              rows.push({ type: 'digits', cells: {} });
+              currentRow = rows.length - 1;
+            }
+            const targetRow = currentRow;
+            rows[targetRow].cells[col + 1] = { val: String(nextDigit), revealed: false, kind: 'bringdown' };
+            steps.push({
+              kind: 'bringdown',
+              mstep: 4,
+              row: targetRow,
+              cols: [col + 1],
+              expected: String(nextDigit),
+              currentVal,
+              divisor,
+              col: col + 1,
+              sourceRow: 1,
+              sourceCols: [col + 1],
+              autoInGuided: true,
+              prompt: `把被除数${placeNames[col + 1]}的 ${nextDigit} 落下来，合起来是 ${currentVal * 10 + nextDigit}！`,
+              hint: `直接把上面${placeNames[col + 1]}的数字 ${nextDigit} 抄下来。`,
+              candyState: {
+                phase: 'bringdown',
+                placeName: placeNames[col + 1],
+                prevRem: currentVal,
+                nextDigit,
+                combined: currentVal * 10 + nextDigit,
+                divisor
+              }
+            });
+            currentSpanCols = currentVal === 0 ? [col + 1] : [...currentSpanCols, col + 1];
+            currentVal = currentVal * 10 + nextDigit;
+          }
+          col++;
+          continue;
+        }
+
+        // ---- 情况 B：正常四步（①试商 → ②相乘 → ③相减 → ④落下来） ----
+        // 步骤 1：试商
+        rows[0].cells[col] = { val: String(q), revealed: false, kind: 'quotient' };
+        const divDesc = currentSpanCols.length > 1 && currentRow === 1
+          ? `首位不够除，看前两位 ${currentVal}`
+          : `看 ${currentVal}`;
+
+        steps.push({
+          kind: 'quotient',
+          mstep: 1,
+          row: 0,
+          cols: [col],
+          expected: String(q),
+          currentVal,
+          divisor,
+          q,
+          col,
+          sourceRow: currentRow,
+          sourceCols: [...currentSpanCols],
+          autoInGuided: false, // 一起算模式由孩子填关键试商
+          prompt: `① 试商：${divDesc}，想 ${divisor} 乘几最接近 ${currentVal}，又不超过 ${currentVal}？商写在${placeName}上。`,
+          hint: `乘法口诀：${divisor} × ${q} = ${prod}，最接近 ${currentVal}，所以商 ${q}！`,
+          candyState: {
+            phase: 'quotient',
+            placeName,
+            currentVal,
+            divisor,
+            q,
+            rem
+          }
+        });
+
+        // 步骤 2：相乘
+        const prodStr = String(prod);
+        const prodRowIdx = rows.length;
+        const prodRow = { type: 'digits', cells: {} };
+        const prodCols = [];
+        for (let k = 0; k < prodStr.length; k++) {
+          const c = col - (prodStr.length - 1) + k;
+          prodRow.cells[c] = { val: prodStr[k], revealed: false, kind: 'product' };
+          prodCols.push(c);
+        }
+        rows.push(prodRow);
+
+        steps.push({
+          kind: 'product',
+          mstep: 2,
+          row: prodRowIdx,
+          cols: prodCols,
+          expected: prodStr,
+          currentVal,
+          divisor,
+          q,
+          prod,
+          col,
+          sourceRow: 0,
+          sourceCols: [col],
+          autoInGuided: true, // 一起算模式小猫帮填乘法
+          prompt: `② 相乘：用刚刚的商 ${q} 乘除数 ${divisor}，${q} × ${divisor} 等于多少？`,
+          hint: `背一背口诀：${q} × ${divisor} = ${prod}。`,
+          candyState: {
+            phase: 'product',
+            placeName,
+            currentVal,
+            divisor,
+            q,
+            prod
+          }
+        });
+
+        // 减法横线
+        const lineStart = Math.min(...currentSpanCols, ...prodCols);
+        const lineEnd = col;
+        rows.push({ type: 'line', startCol: lineStart, endCol: lineEnd, revealed: false, triggerStep: steps.length });
+
+        // 步骤 3：相减
+        const remRowIdx = rows.length;
+        const remRow = { type: 'digits', cells: {} };
+        remRow.cells[col] = { val: String(rem), revealed: false, kind: 'remainder' };
+        rows.push(remRow);
+
+        const isLastCol = (col === L - 1);
+        steps.push({
+          kind: 'subtract',
+          mstep: 3,
+          row: remRowIdx,
+          cols: [col],
+          expected: String(rem),
+          currentVal,
+          divisor,
+          q,
+          prod,
+          rem,
+          col,
+          sourceRow: prodRowIdx,
+          sourceCols: prodCols,
+          autoInGuided: false, // 一起算模式由孩子算余数
+          prompt: `③ 相减：${currentVal} - ${prod} 等于多少？${isLastCol ? '算完就大功告成啦！' : ''}`,
+          hint: `仔细算一算：${currentVal} 减去 ${prod} 等于 ${rem}。`,
+          candyState: {
+            phase: 'subtract',
+            placeName,
+            currentVal,
+            divisor,
+            q,
+            prod,
+            rem,
+            isLastCol
+          }
+        });
+
+        // 步骤 4：如果后面还有数位，落下来
+        if (!isLastCol) {
+          const nextDigit = digits[col + 1];
+          // 如果余数是 0 且下一位也是 0（例如 620÷2 的最后一位 0），直接在下一步写 0 占位
+          if (rem === 0 && nextDigit === 0 && col + 1 === L - 1) {
+            currentRow = remRowIdx;
+            currentSpanCols = [col];
+            currentVal = 0;
+          } else {
+            remRow.cells[col + 1] = { val: String(nextDigit), revealed: false, kind: 'bringdown' };
+            const combined = rem * 10 + nextDigit;
+            steps.push({
+              kind: 'bringdown',
+              mstep: 4,
+              row: remRowIdx,
+              cols: [col + 1],
+              expected: String(nextDigit),
+              currentVal: rem,
+              divisor,
+              col: col + 1,
+              sourceRow: 1,
+              sourceCols: [col + 1],
+              autoInGuided: true,
+              prompt: `④ 比一比、落下来：余数 ${rem} 比除数 ${divisor} 小！把${placeNames[col + 1]}的 ${nextDigit} 落下来，变成 ${combined}。`,
+              hint: `把被除数${placeNames[col + 1]}的数字 ${nextDigit} 落到横线下面。`,
+              candyState: {
+                phase: 'bringdown',
+                placeName: placeNames[col + 1],
+                prevRem: rem,
+                nextDigit,
+                combined,
+                divisor
+              }
+            });
+            currentRow = remRowIdx;
+            currentSpanCols = rem > 0 ? [col, col + 1] : [col + 1];
+            currentVal = combined;
+          }
+        }
+
+        col++;
+      }
+
+      return {
+        dividend,
+        divisor,
+        quotient: Math.floor(dividend / divisor),
+        remainder: dividend % divisor,
+        L,
+        placeNames,
+        rows,
+        steps
+      };
+    }
+
+    /* =====================================================================
+       5. 游戏状态管理与本地进度持久化
+       ===================================================================== */
+    const STORAGE_KEY = 'cat_division_progress_v1';
+
+    const State = {
+      progress: { completedLevels: [] },
+      currentLevel: null,     // null 表示爸爸妈妈出题模式
+      problemList: [],
+      problemIdx: 0,
+      plan: null,
+      stepIdx: 0,
+      inputBuffer: '',
+      candyOpen: true,
+      customMode: 'guided',
+      isComplete: false
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) State.progress = JSON.parse(raw);
+      } catch (e) {
+        State.progress = { completedLevels: [] };
+      }
+      updateStarBadge();
+    }
+
+    function saveLevelComplete(levelId) {
+      if (levelId && !State.progress.completedLevels.includes(levelId)) {
+        State.progress.completedLevels.push(levelId);
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(State.progress));
+        } catch (e) {}
+      }
+      updateStarBadge();
+    }
+
+    function updateStarBadge() {
+      const stars = State.progress.completedLevels.length * 3;
+      document.getElementById('total-stars-badge').textContent = `⭐ ${stars} 颗星`;
+    }
+
+    /* =====================================================================
+       6. 首页渲染与视图切换
+       ===================================================================== */
+    function renderHome() {
+      document.getElementById('view-home').classList.remove('hidden');
+      document.getElementById('view-practice').classList.add('hidden');
+      document.getElementById('btn-back-home').classList.add('hidden');
+
+      const grid = document.getElementById('levels-grid');
+      grid.innerHTML = '';
+
+      LEVELS.forEach(lv => {
+        const done = State.progress.completedLevels.includes(lv.id);
+        const card = document.createElement('div');
+        card.className = `level-card lv-${lv.id}`;
+        card.innerHTML = `
+          <div>
+            <span class="level-badge">${lv.badge}</span>
+            <h3>${lv.title}</h3>
+            <p>${lv.desc}</p>
+          </div>
+          <div class="level-footer">
+            <span style="color:${done ? 'var(--mint-dark)' : 'var(--pink-dark)'}">
+              ${done ? '已通关 · 再玩一次' : '开始闯关 →'}
+            </span>
+            <span class="level-stars">${done ? '⭐⭐⭐' : '☆☆☆'}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          SoundFX.click();
+          startLevel(lv.id);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function startLevel(levelId) {
+      const lv = LEVELS.find(l => l.id === levelId);
+      State.currentLevel = lv;
+      State.problemList = lv.problems;
+      State.problemIdx = 0;
+      showPracticeView();
+      loadCurrentProblem();
+    }
+
+    function startCustomProblem(dividend, divisor, mode) {
+      State.currentLevel = null;
+      State.problemList = [{ dividend, divisor, mode }];
+      State.problemIdx = 0;
+      showPracticeView();
+      loadCurrentProblem();
+    }
+
+    function showPracticeView() {
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('view-practice').classList.remove('hidden');
+      document.getElementById('btn-back-home').classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       7. 加载单道题目与渲染竖式网格
+       ===================================================================== */
+    function loadCurrentProblem() {
+      const prob = State.problemList[State.problemIdx];
+      State.plan = generateDivisionPlan(prob.dividend, prob.divisor);
+      State.stepIdx = 0;
+      State.inputBuffer = '';
+      State.isComplete = false;
+
+      // 顶部题目标题
+      document.getElementById('problem-equation').textContent = `${prob.dividend} ÷ ${prob.divisor} = ?`;
+      document.getElementById('problem-tag').textContent = State.currentLevel
+        ? `${State.currentLevel.title} · 第 ${State.problemIdx + 1}/${State.problemList.length} 题`
+        : '✏️ 爸爸妈妈出题';
+
+      // 隐藏完成横式与下一题按钮
+      document.getElementById('final-equation').classList.add('hidden');
+      document.getElementById('panel-next-problem').classList.add('hidden');
+      document.getElementById('hint-text').classList.add('hidden');
+
+      renderStagePills(prob.mode);
+      renderPlaceLabels();
+      processCurrentStep();
+    }
+
+    function renderStagePills(activeMode) {
+      const container = document.getElementById('stage-pills');
+      if (!State.currentLevel) {
+        const label = activeMode === 'example' ? '👀 看例题' : (activeMode === 'guided' ? '🤝 一起算' : '⭐ 自己算');
+        container.innerHTML = `<span class="stage-pill active">${label}</span>`;
+        return;
+      }
+      const stages = [
+        { key: 'example', label: '1. 👀 看例题' },
+        { key: 'guided', label: '2. 🤝 一起算' },
+        { key: 'solo', label: '3. ⭐ 自己算 (2题)' }
+      ];
+      const order = { example: 0, guided: 1, solo: 2 };
+      const curOrd = order[activeMode];
+
+      container.innerHTML = stages.map((st, idx) => {
+        const cls = idx < curOrd ? 'done' : (idx === curOrd ? 'active' : '');
+        return `<span class="stage-pill ${cls}">${st.label}</span>`;
+      }).join('');
+    }
+
+    function renderPlaceLabels() {
+      const { L, placeNames } = State.plan;
+      const el = document.getElementById('place-labels');
+      el.style.gridTemplateColumns = `repeat(${L + 1}, var(--cell-size))`;
+      el.innerHTML = `<div></div>` + placeNames.map(n => `<div>${n}</div>`).join('');
+    }
+
+    function renderGrid() {
+      const { L, divisor, rows, steps } = State.plan;
+      const activeStep = !State.isComplete ? steps[State.stepIdx] : null;
+      const grid = document.getElementById('v-grid');
+      grid.style.gridTemplateColumns = `repeat(${L + 1}, var(--cell-size))`;
+      grid.innerHTML = '';
+
+      rows.forEach((row, rIdx) => {
+        if (row.type === 'line') {
+          // 减法横线：只要到达或超过触发步骤就显示
+          const showLine = State.isComplete || State.stepIdx >= row.triggerStep;
+          if (!showLine) return;
+          for (let c = 0; c <= L; c++) {
+            const div = document.createElement('div');
+            div.style.width = '100%';
+            if (c - 1 >= row.startCol && c - 1 <= row.endCol) {
+              div.className = 'v-line-row';
+            }
+            grid.appendChild(div);
+          }
+          return;
+        }
+
+        // 检查该行是否有任何已显现或当前正在填写的格子（前两行始终显示）
+        const hasVisible = rIdx <= 1 || Object.values(row.cells).some(cell => cell.revealed) ||
+          (activeStep && activeStep.row === rIdx);
+        if (!hasVisible) return;
+
+        for (let c = 0; c <= L; c++) {
+          const cellDiv = document.createElement('div');
+          cellDiv.className = 'v-cell';
+
+          // 第 0 列：只在第 1 行放除数
+          if (c === 0) {
+            if (rIdx === 1) {
+              cellDiv.classList.add('v-divisor');
+              cellDiv.textContent = divisor;
+            }
+            grid.appendChild(cellDiv);
+            continue;
+          }
+
+          const dCol = c - 1; // 对应被除数数位列 0..L-1
+          const cellData = row.cells[dCol];
+
+          // 被除数行的厂字框样式
+          if (rIdx === 1) {
+            if (dCol === 0) {
+              cellDiv.classList.add('v-dividend-first');
+              cellDiv.innerHTML = `
+                <svg class="bracket-curve" viewBox="0 0 12 52" preserveAspectRatio="none">
+                  <path d="M10 1 Q2 26 0 51" stroke="#4A3E3E" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                </svg>
+                <span>${cellData.val}</span>`;
+            } else {
+              cellDiv.classList.add('v-dividend-top');
+              cellDiv.textContent = cellData.val;
+            }
+          }
+
+          // 判断是否是当前步骤的高亮来源数字
+          if (activeStep && activeStep.sourceRow === rIdx && activeStep.sourceCols.includes(dCol)) {
+            cellDiv.classList.add('v-highlight-source');
+          }
+
+          // 判断是否是当前步骤的目标输入格
+          const isTarget = activeStep && activeStep.row === rIdx && activeStep.cols.includes(dCol);
+
+          if (rIdx !== 1 && cellData) {
+            if (cellData.revealed) {
+              cellDiv.textContent = cellData.val;
+              cellDiv.classList.add(rIdx === 0 ? 'v-quotient-filled' : 'v-input-filled');
+            } else if (isTarget) {
+              cellDiv.classList.add('v-input-active');
+              cellDiv.id = `active-cell-${dCol}`;
+              // 如果是多位数乘积（如 12），依次展示已输入的字符
+              const posInCols = activeStep.cols.indexOf(dCol);
+              if (State.inputBuffer[posInCols] !== undefined) {
+                cellDiv.textContent = State.inputBuffer[posInCols];
+              } else {
+                cellDiv.textContent = '?';
+              }
+            }
+          }
+
+          grid.appendChild(cellDiv);
+        }
+      });
+    }
+
+    /* =====================================================================
+       8. 步骤推进、交替实例模式控制与分糖果支架同步
+       ===================================================================== */
+    function processCurrentStep() {
+      const prob = State.problemList[State.problemIdx];
+      const { steps } = State.plan;
+
+      // 全部步骤完成
+      if (State.stepIdx >= steps.length) {
+        finishProblem();
+        return;
+      }
+
+      const step = steps[State.stepIdx];
+      State.inputBuffer = '';
+      updateMnemonicBar(step.mstep);
+      renderCandyVisual(step.candyState);
+      document.getElementById('hint-text').classList.add('hidden');
+
+      // 模式 1：看例题（孩子点击“下一步”推进）
+      if (prob.mode === 'example') {
+        document.getElementById('panel-example').classList.remove('hidden');
+        document.getElementById('panel-keypad').classList.add('hidden');
+        setCatSpeech(step.prompt, 'normal');
+        renderGrid();
+        return;
+      }
+
+      // 模式 2：一起算（基础步骤由小猫自动帮填）
+      if (prob.mode === 'guided' && step.autoInGuided) {
+        document.getElementById('panel-example').classList.add('hidden');
+        document.getElementById('panel-keypad').classList.add('hidden');
+        setCatSpeech(`小橘猫帮你填这一步：${step.prompt}`, 'success');
+        renderGrid();
+        setTimeout(() => {
+          revealStepCells(step);
+          SoundFX.click();
+          State.stepIdx++;
+          processCurrentStep();
+        }, 1050);
+        return;
+      }
+
+      // 模式 3：孩子自己填（一起算的关键步 或 自己算的全部步）
+      document.getElementById('panel-example').classList.add('hidden');
+      document.getElementById('panel-keypad').classList.remove('hidden');
+      setCatSpeech(step.prompt, 'normal');
+      renderGrid();
+    }
+
+    function revealStepCells(step) {
+      const row = State.plan.rows[step.row];
+      step.cols.forEach(c => {
+        if (row.cells[c]) row.cells[c].revealed = true;
+      });
+    }
+
+    function updateMnemonicBar(activeMStep) {
+      document.querySelectorAll('.mnemonic-step').forEach(el => {
+        const num = Number(el.dataset.mstep);
+        el.classList.toggle('active', num === activeMStep);
+      });
+    }
+
+    function setCatSpeech(text, mood = 'normal', bubbleType = '') {
+      document.getElementById('coach-cat').innerHTML = getCatSVG(mood);
+      document.getElementById('speech-text').textContent = text;
+      const bubble = document.getElementById('speech-bubble');
+      bubble.classList.remove('hint-mode', 'success-mode');
+      if (bubbleType) bubble.classList.add(bubbleType);
+    }
+
+    /* =====================================================================
+       9. 位值分糖果可视化支架（与竖式步骤同步）
+       ===================================================================== */
+    function renderCandyVisual(cs) {
+      const box = document.getElementById('candy-box');
+      if (!State.candyOpen || !cs) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.classList.remove('hidden');
+
+      const { divisor } = State.plan;
+      document.getElementById('candy-summary').textContent = `平均分到 ${divisor} 个盘子`;
+
+      const descEl = document.getElementById('candy-desc');
+      const platesEl = document.getElementById('candy-plates');
+      const remEl = document.getElementById('candy-rem-area');
+      platesEl.innerHTML = '';
+      remEl.textContent = '';
+
+      const isTens = cs.placeName === '十位';
+      const isHundreds = cs.placeName === '百位';
+      const unitLabel = isHundreds ? '盒(100颗)' : (isTens ? '袋(10颗)' : '颗糖');
+
+      // 描述文案
+      if (cs.phase === 'quotient' || cs.phase === 'product') {
+        descEl.textContent = `现在有 ${cs.currentVal} ${unitLabel}，要平均分给 ${divisor} 个盘子。每个盘子最多能分到几${unitLabel.slice(0, 1)}呢？`;
+      } else if (cs.phase === 'subtract') {
+        descEl.textContent = `每盘分了 ${cs.q} ${unitLabel.slice(0, 1)}，一共分走 ${cs.prod} ${unitLabel.slice(0, 1)}。还剩几${unitLabel.slice(0, 1)}没分完？`;
+      } else if (cs.phase === 'bringdown') {
+        if (cs.prevRem > 0) {
+          descEl.textContent = `剩下的 ${cs.prevRem} 袋拆成 ${cs.prevRem * 10} 颗，和${cs.placeName}的 ${cs.nextDigit} 颗合起来，一共 ${cs.combined} 颗继续分！`;
+        } else {
+          descEl.textContent = `上一位刚好分完！现在把${cs.placeName}的 ${cs.nextDigit} 颗糖拿出来分。`;
+        }
+      } else if (cs.phase === 'zero') {
+        descEl.textContent = `${cs.currentVal} ${unitLabel}不够分给 ${divisor} 个盘子（每盘分不到 1 个），所以写 0 占位！`;
+      }
+
+      // 渲染盘子
+      const showCount = cs.phase === 'product' || cs.phase === 'subtract' ? cs.q : 0;
+      for (let i = 1; i <= divisor; i++) {
+        const plate = document.createElement('div');
+        plate.className = 'plate';
+        let itemsHTML = '';
+        if (showCount === 0) {
+          itemsHTML = `<span style="color:#CBD5E1;font-size:11px;">待分</span>`;
+        } else {
+          const cap = Math.min(showCount, 9);
+          for (let k = 0; k < cap; k++) {
+            if (isHundreds) itemsHTML += `<span class="candy-box-100">100</span>`;
+            else if (isTens) itemsHTML += `<span class="candy-bag">10</span>`;
+            else itemsHTML += `<span class="candy-one"></span>`;
+          }
+        }
+        plate.innerHTML = `<div class="plate-title">盘 ${i}</div><div class="plate-items">${itemsHTML}</div>`;
+        platesEl.appendChild(plate);
+      }
+
+      if (cs.phase === 'bringdown' && cs.prevRem > 0) {
+        remEl.textContent = `✨ 拆袋魔法：${cs.prevRem} 袋 → ${cs.prevRem * 10} 颗 + ${cs.nextDigit} 颗 = ${cs.combined} 颗`;
+      }
+    }
+
+    /* =====================================================================
+       10. 输入处理与温柔诊断纠错
+       ===================================================================== */
+    function handleKeyInput(key) {
+      if (State.isComplete) return;
+      const prob = State.problemList[State.problemIdx];
+      if (prob.mode === 'example') return;
+
+      const step = State.plan.steps[State.stepIdx];
+      if (!step) return;
+      const maxLen = step.expected.length;
+
+      if (key === 'DEL') {
+        SoundFX.click();
+        State.inputBuffer = State.inputBuffer.slice(0, -1);
+        renderGrid();
+        return;
+      }
+
+      if (key === 'OK') {
+        submitAnswer();
+        return;
+      }
+
+      // 数字键 0-9
+      if (/^[0-9]$/.test(key)) {
+        SoundFX.click();
+        if (State.inputBuffer.length < maxLen) {
+          State.inputBuffer += key;
+        } else {
+          State.inputBuffer = State.inputBuffer.slice(0, maxLen - 1) + key;
+        }
+        renderGrid();
+        // 单一位数输入后，若长度已满可等待确认，也可让孩子按确认（保持节奏稳健）
+      }
+    }
+
+    function submitAnswer() {
+      const step = State.plan.steps[State.stepIdx];
+      if (!step || State.inputBuffer.length === 0) return;
+
+      if (State.inputBuffer === step.expected) {
+        SoundFX.correct();
+        revealStepCells(step);
+        State.stepIdx++;
+        processCurrentStep();
+      } else {
+        // 温柔抖动 + 针对性诊断反馈
+        SoundFX.gentleWrong();
+        const userNum = Number(State.inputBuffer);
+        let msg = '再仔细想一想哦，你可以点“提示一下”~';
+
+        if (step.kind === 'quotient') {
+          if (userNum > step.q) {
+            msg = `商太大啦！${userNum} × ${step.divisor} = ${userNum * step.divisor}，超过 ${step.currentVal} 了，调小一点试试~`;
+          } else if (userNum < step.q) {
+            msg = `商还可以再大一点哦！如果商 ${userNum}，剩下的余数会比除数 ${step.divisor} 大呢~`;
+          }
+        } else if (step.kind === 'product') {
+          msg = `乘法口诀再背一背：${step.q} × ${step.divisor} 等于多少呀？`;
+        } else if (step.kind === 'subtract') {
+          msg = `减法再仔细算算：${step.currentVal} - ${step.prod} 等于多少呢？`;
+        } else if (step.kind === 'bringdown') {
+          msg = `看看上面被除数高亮的数字，把 ${step.expected} 落下来就可以啦~`;
+        }
+
+        setCatSpeech(msg, 'thinking', 'hint-mode');
+
+        // 触发轻柔抖动
+        step.cols.forEach(c => {
+          const el = document.getElementById(`active-cell-${c}`);
+          if (el) {
+            el.classList.remove('v-input-shake');
+            void el.offsetWidth;
+            el.classList.add('v-input-shake');
+          }
+        });
+        State.inputBuffer = '';
+        setTimeout(() => renderGrid(), 380);
+      }
+    }
+
+    function finishProblem() {
+      State.isComplete = true;
+      SoundFX.win();
+      renderGrid();
+      updateMnemonicBar(0);
+
+      const { dividend, divisor, quotient, remainder } = State.plan;
+      const eqText = remainder === 0
+        ? `${dividend} ÷ ${divisor} = ${quotient}`
+        : `${dividend} ÷ ${divisor} = ${quotient} …… ${remainder}`;
+
+      document.getElementById('problem-equation').textContent = eqText;
+      const finalEl = document.getElementById('final-equation');
+      finalEl.textContent = `🎉 ${eqText}`;
+      finalEl.classList.remove('hidden');
+
+      document.getElementById('panel-example').classList.add('hidden');
+      document.getElementById('panel-keypad').classList.add('hidden');
+      document.getElementById('panel-next-problem').classList.remove('hidden');
+
+      const isLastProblem = State.problemIdx >= State.problemList.length - 1;
+      document.getElementById('btn-next-problem').textContent = isLastProblem
+        ? (State.currentLevel ? '领取通关星星 ⭐' : '完成啦！返回首页 🏠')
+        : '太棒了！下一题 🎉';
+
+      setCatSpeech(`哇！你算得又稳又准：${eqText}，小橘猫为你鼓掌！`, 'cheer', 'success-mode');
+    }
+
+    /* =====================================================================
+       11. 轻柔彩带庆祝动画
+       ===================================================================== */
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const colors = ['#F472B6', '#34D399', '#FBBF24', '#60A5FA', '#A78BFA'];
+      const pieces = Array.from({ length: 75 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 120,
+        r: 5 + Math.random() * 6,
+        dx: (Math.random() - 0.5) * 3,
+        dy: 2.5 + Math.random() * 3.5,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        rot: Math.random() * Math.PI
+      }));
+
+      let frames = 0;
+      function tick() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.rot += 0.08;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r / 2, -p.r / 2, p.r, p.r * 0.6);
+          ctx.restore();
+        });
+        frames++;
+        if (frames < 140) requestAnimationFrame(tick);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      tick();
+    }
+
+    /* =====================================================================
+       12. 事件绑定与初始化
+       ===================================================================== */
+    function bindEvents() {
+      // 返回首页
+      document.getElementById('btn-home-logo').addEventListener('click', () => {
+        SoundFX.click();
+        renderHome();
+      });
+      document.getElementById('btn-back-home').addEventListener('click', () => {
+        SoundFX.click();
+        renderHome();
+      });
+
+      // 静音开关
+      document.getElementById('btn-mute').addEventListener('click', (e) => {
+        SoundFX.muted = !SoundFX.muted;
+        e.target.textContent = SoundFX.muted ? '🔇 已静音' : '🔊 声音开';
+      });
+
+      // 分糖果支架开关
+      document.getElementById('btn-toggle-candy').addEventListener('click', (e) => {
+        SoundFX.click();
+        State.candyOpen = !State.candyOpen;
+        e.target.textContent = State.candyOpen ? '🍬 分糖果支架：开' : '🍬 分糖果支架：关';
+        const step = State.plan && State.plan.steps[State.stepIdx];
+        renderCandyVisual(step ? step.candyState : null);
+      });
+
+      // 例题“下一步”按钮
+      document.getElementById('btn-example-next').addEventListener('click', () => {
+        SoundFX.correct();
+        const step = State.plan.steps[State.stepIdx];
+        if (step) {
+          revealStepCells(step);
+          State.stepIdx++;
+          processCurrentStep();
+        }
+      });
+
+      // 软键盘点击
+      document.getElementById('keypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('.key-btn');
+        if (!btn) return;
+        handleKeyInput(btn.dataset.key);
+      });
+
+      // 提示一下按钮
+      document.getElementById('btn-hint').addEventListener('click', () => {
+        SoundFX.click();
+        const step = State.plan && State.plan.steps[State.stepIdx];
+        if (!step) return;
+        const hintEl = document.getElementById('hint-text');
+        hintEl.textContent = `💡 ${step.hint}`;
+        hintEl.classList.remove('hidden');
+        document.getElementById('coach-cat').innerHTML = getCatSVG('thinking');
+      });
+
+      // 下一题 / 关卡完成
+      document.getElementById('btn-next-problem').addEventListener('click', () => {
+        SoundFX.click();
+        if (State.problemIdx < State.problemList.length - 1) {
+          State.problemIdx++;
+          loadCurrentProblem();
+        } else if (State.currentLevel) {
+          saveLevelComplete(State.currentLevel.id);
+          document.getElementById('celebrate-cat').innerHTML = getCatSVG('cheer');
+          document.getElementById('celebrate-title').textContent = `${State.currentLevel.title} · 通关！`;
+          document.getElementById('modal-celebrate').classList.remove('hidden');
+          launchConfetti();
+        } else {
+          renderHome();
+        }
+      });
+
+      document.getElementById('btn-celebrate-home').addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('modal-celebrate').classList.add('hidden');
+        renderHome();
+      });
+
+      // 爸爸妈妈出题弹窗
+      document.getElementById('btn-open-custom').addEventListener('click', () => {
+        SoundFX.click();
+        document.getElementById('custom-error').textContent = '';
+        document.getElementById('modal-custom').classList.remove('hidden');
+      });
+
+      document.getElementById('btn-close-custom').addEventListener('click', () => {
+        document.getElementById('modal-custom').classList.add('hidden');
+      });
+
+      document.getElementById('custom-mode-select').addEventListener('click', (e) => {
+        const chip = e.target.closest('.mode-chip');
+        if (!chip) return;
+        document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('selected'));
+        chip.classList.add('selected');
+        State.customMode = chip.dataset.cmode;
+      });
+
+      document.getElementById('btn-start-custom').addEventListener('click', () => {
+        const d1 = parseInt(document.getElementById('input-dividend').value, 10);
+        const d2 = parseInt(document.getElementById('input-divisor').value, 10);
+        const errEl = document.getElementById('custom-error');
+        if (isNaN(d1) || d1 < 10 || d1 > 999) {
+          errEl.textContent = '被除数请输入 10 到 999 之间的整数哦！';
+          return;
+        }
+        if (isNaN(d2) || d2 < 2 || d2 > 9) {
+          errEl.textContent = '除数请输入 2 到 9 之间的一位数哦！';
+          return;
+        }
+        SoundFX.click();
+        document.getElementById('modal-custom').classList.add('hidden');
+        startCustomProblem(d1, d2, State.customMode);
+      });
+
+      // 物理键盘支持（0-9, Backspace, Enter）
+      window.addEventListener('keydown', (e) => {
+        if (document.getElementById('view-practice').classList.contains('hidden')) return;
+        if (!document.getElementById('modal-custom').classList.contains('hidden')) return;
+
+        if (e.key >= '0' && e.key <= '9') {
+          handleKeyInput(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handleKeyInput('DEL');
+        } else if (e.key === 'Enter') {
+          e.preventDefault();
+          if (State.isComplete) {
+            document.getElementById('btn-next-problem').click();
+          } else {
+            const prob = State.problemList[State.problemIdx];
+            if (prob && prob.mode === 'example') {
+              document.getElementById('btn-example-next').click();
+            } else {
+              handleKeyInput('OK');
+            }
+          }
+        }
+      });
+    }
+
+    // 启动初始化
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('logo-cat').innerHTML = getCatSVG('happy');
+      document.getElementById('hero-cat').innerHTML = getCatSVG('normal');
+      loadProgress();
+      bindEvents();
+      renderHome();
+    });
+  </script>
+</body>
+</html>
