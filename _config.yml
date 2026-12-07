@@ -4,34 +4,116 @@
 
 # Name of your site (displayed in the header)
 name: "weiyinerzui's blog"
-# Short bio or description (displayed in the header)
+# Short bio or description (used for SEO / feed)
 description: "个人技术公众号：走在学习的小路上"
+
+# 首页大标题与副标题
+tagline: "走在学习的小路上"
+blurb: "记录技术折腾、审计备考与英语学习的笔记。慢一点，但一直在路上。"
 
 #
 # Flags below are optional
 #
 
 # URL of your avatar or profile pic (you could use your GitHub profile pic)
-avatar: https://github.com/lemonchann/images/raw/master/gzh/%E6%96%87%E6%9C%AB%E6%8E%A8%E5%B9%BF%E6%96%87%E6%A1%88.png
-# 你的favicon（出现在浏览器tab上）图片URL，建议使用较小(64px × 64px)的图片
-favicon: https://github.com/lemonchann/lemonchann.github.io/raw/master/images/favicon.ico
-
+# 首页头像（站点根目录相对路径）
+avatar: /images/avatar.png
 # Tabs in header. There are 'Blog', 'About', 'Archive', 'Tags'
 # and URL Link(e.g. 'Theme' tab below) tabs. If you don't need one, just delete
 # it from the list(Delete '- name: ' and 'url: ', too!)
 navigation:
   - name: 首页
     url: /
-  - name: 关于
-    url: /about
+  - name: 分类
+    url: /categories/
   - name: 归档
-    url: /archive
+    url: /archive/
   - name: 标签
-    url: /tags
+    url: /tags/
+  - name: 关于
+    url: /about/
 
+
+# ---------------------------------------------------------------------------
+# 栏目分类（一级栏目 / 二级子栏目）
+# 文章的 categories 首项必须是这里的 key；URL 用 slug，显示用 name
+# 新增栏目：在 category_tree 加一段，再新建 <key>.md 页面文件
+# ---------------------------------------------------------------------------
+category_tree:
+  - key: xiaoyudi
+    name: 小羽滴
+    desc: 小羽滴的学习记录，按学科分。
+    subs:
+      - key: math
+        name: 数学
+      - key: chinese
+        name: 语文
+      - key: english
+        name: 英语
+      - key: science
+        name: 科学
+  - key: ai
+    name: AI
+    desc: 关注 AI 发展，记录学到的新东西。
+    subs:
+      - key: prompt
+        name: Prompt
+      - key: models
+        name: 模型与应用
+      - key: tooling
+        name: 工具链
+  - key: tech
+    name: 技术
+    desc: 建站、工具、各种折腾。
+    subs:
+      - key: blog
+        name: 博客
+  - key: study
+    name: 备考
+    desc: 审计师与会计的备考笔记。
+    subs:
+      - key: audit
+        name: 审计
+      - key: accounting
+        name: 会计
+  - key: english
+    name: 英语
+    desc: 成人英语学习，习语、写作、原著。
+    subs:
+      - key: idioms
+        name: 习语
+
+# 受控标签词表：建议只用这里的标签，避免同义词分裂
+# （校验脚本 tools/check_taxonomy.py 会提示不在表内的标签）
+tag_vocabulary:
+  - 小学数学
+  - 乘法
+  - 口算
+  - 陪读记录
+  - 教材
+  - prompt-engineering
+  - LLM
+  - Agent
+  - RAG
+  - AI 工具
+  - jekyll
+  - github-pages
+  - git
+  - 域名
+  - 审计
+  - 会计
+  - 考点
+  - 思维导图
+  - 真题
+  - idiom
+  - 习语
+  - 写作
+  - 原著
+  - 小工具
+  - 测试
 
 # Pagination
-paginate: 8
+paginate: 6
 
 excerpt_separator: <!-- more -->
 
@@ -56,13 +138,14 @@ footer-links:
   youtube:
 
 # Text under the icons in footer
-footer-text: Copyright (c) 2019 lemon
+footer-text: Copyright (c) weiyinerzui
 
 # Enter your Disqus shortname (not your username) to enable commenting on posts
 # You can find your shortname on the Settings page of your Disqus account
 disqus: # fromendworld
 
 # Gitalk
+# 注意：clientSecret 会随静态站点公开，建议在 GitHub 上轮换后改为环境变量注入
 gitalk:
   clientID: Ov23liG7CgaoE2NxcKS6
   clientSecret: a3c11515fcc5cb6ba59d75ff63ed6a6cd876da40
@@ -102,7 +185,7 @@ kramdown:
     # Use existing pygments syntax highlighting css
     css_class: 'highlight'
 
-# Set the Sass partials directory, as we're using @imports
+# 样式已改为静态 CSS（assets/css/style.css），不再编译 SCSS
 sass:
   style: :expanded # You might prefer to minify using :compressed
 
@@ -119,4 +202,8 @@ exclude:
   - LICENSE
   - README.md
   - CNAME
+  - node_modules
+  - vendor
+  - _site
+  - _preview.py
 

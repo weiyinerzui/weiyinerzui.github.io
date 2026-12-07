@@ -3,12 +3,16 @@ layout: null
 ---
 [
   {% for post in site.posts %}
+    {% assign pc_key = post.categories | first %}
+    {% assign pc_obj = site.category_tree | where: "key", pc_key | first %}
+    {% assign post_cat = pc_obj.name %}
     {
-      "title"    : "{{ post.title | escape }}",
-      "category" : "{{ post.category }}",
-      "tags"     : "{{ post.tags | join: ', ' }}",
-      "url"      : "{{ site.baseurl }}{{ post.url }}",
-      "date"     : "{{ post.date }}"
-    } {% unless forloop.last %},{% endunless %}
+      "title" : {{ post.title | jsonify }},
+      "tags"  : {{ post.tags | join: ', ' | jsonify }},
+      "category" : {{ post_cat | jsonify }},
+      "cat_url" : "{{ site.baseurl }}/categories/{{ post.categories | first }}/",
+      "url"   : "{{ site.baseurl }}{{ post.url }}",
+      "date"  : "{{ post.date | date: '%Y-%m-%d' }}"
+    }{% unless forloop.last %},{% endunless %}
   {% endfor %}
 ]
