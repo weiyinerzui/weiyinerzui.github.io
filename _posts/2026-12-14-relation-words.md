@@ -2,7 +2,7 @@
 layout: post
 title: 「比…少几行」和「同样多」：题里的关系句不是数量
 description: "两道错题（花圃行数、操场男女生）拆开来是同一个思维缺口，配套做成了互动小游戏。"
-date: 2026-12-15
+date: 2026-12-14 09:00:00 +0800
 categories: ['xiaoyudi', 'math']
 tags: ['小学数学', '陪读记录']
 permalink: /relation-words/
