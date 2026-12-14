@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>月饼装盒 · 先找总数</title>
+<style>
+  :root{
+    --ink:#26364f; --ink-soft:#7b8ba6; --line:#c3d2e6;
+    --blue:#2f6fed; --blue-soft:#e7f0ff;
+    --green:#0f9d58; --green-soft:#e3f7ec;
+    --orange:#e07a00; --orange-soft:#fff2dd;
+    --red:#e2452f; --red-soft:#ffeceb;
+    --violet:#7a5af8; --violet-soft:#efecff;
+    --card:#fff;
+    --shadow:0 2px 0 #e2e9f4, 0 10px 24px rgba(38,54,79,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    margin:0;height:100%;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 12% -12%, #e6f1ff 0%, transparent 58%),
+      radial-gradient(820px 460px at 102% -4%, #fff0dc 0%, transparent 52%),
+      #fbf9f5;
+    display:flex;flex-direction:column;align-items:center;
+    padding:10px 12px calc(16px + env(safe-area-inset-bottom));
+    user-select:none;-webkit-user-select:none;overflow:hidden;
+  }
+  .app{width:100%;max-width:500px;display:flex;flex-direction:column;flex:1;min-height:0;height:100%}
+
+  /* ---------- 顶栏 ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+  .levelName{font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:.5px}
+  .dots{display:flex;gap:6px;margin-top:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#dfe6f1;transition:.25s}
+  .dot.on{background:var(--blue);transform:scale(1.15)}
+  .dot.ok{background:#8fd8b0}
+  .tr{display:flex;align-items:center;gap:8px}
+  .starNum{font-size:14px;font-weight:800;color:#b8860b;background:#fff8e1;border-radius:999px;padding:6px 12px;box-shadow:0 2px 0 #f2e4bd;transition:.2s}
+  .starNum.bump{transform:scale(1.14)}
+  .iconBtn{border:none;background:#fff;border-radius:12px;width:38px;height:38px;font-size:17px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+  .iconBtn:active{transform:translateY(1px)}
+
+  /* ---------- 卡片 ---------- */
+  .card{background:var(--card);border-radius:24px;padding:14px 14px 12px;box-shadow:0 3px 0 #e6ecf6,0 16px 34px rgba(38,54,79,.09);display:flex;flex-direction:column;flex:1;min-height:0}
+  .stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .bottom{padding-top:10px;display:flex;gap:8px}
+
+  /* ---------- 通用小组件 ---------- */
+  .btn{border:none;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:800;font-family:inherit;
+       background:var(--blue);color:#fff;box-shadow:0 3px 0 #1f56c4;cursor:pointer;flex:1;transition:.12s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f56c4}
+  .btn.green{background:var(--green);box-shadow:0 3px 0 #0a7a44}
+  .btn.green:active{box-shadow:0 1px 0 #0a7a44}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dce4f0;border:1px solid #e7eef8}
+  .btn.ghost:active{box-shadow:0 1px 0 #dce4f0}
+  .btn[disabled]{opacity:.45;pointer-events:none}
+  .btn.small{padding:10px 12px;font-size:14px;flex:0 0 auto;border-radius:12px}
+
+  .qbox{background:linear-gradient(180deg,#f7fbff,#eef5ff);border:1px solid #dfeaf9;border-radius:18px;padding:12px 13px;font-size:15px;line-height:1.65;font-weight:600}
+  .qbox .hl{background:linear-gradient(180deg,transparent 62%,#ffe9a8 62%);padding:0 2px;border-radius:3px}
+  .qtag{display:inline-block;font-size:11px;font-weight:800;color:var(--blue);background:var(--blue-soft);border-radius:999px;padding:3px 9px;margin-bottom:6px;letter-spacing:.5px}
+  .ask{font-size:14px;font-weight:800;color:var(--ink)}
+  .sub{font-size:13px;color:var(--ink-soft);line-height:1.6;font-weight:600}
+  .hint{font-size:13px;color:var(--orange);font-weight:700}
+  .ok-t{color:var(--green);font-weight:800}
+  .no-t{color:var(--red);font-weight:800}
+
+  /* ---------- 关系图 ---------- */
+  .rel{background:#fcfdff;border:1px dashed var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .node{border-radius:14px;padding:9px 14px;font-size:15px;font-weight:800;background:#fff;border:2px solid #dbe6f5;text-align:center;line-height:1.35}
+  .node small{display:block;font-size:11px;font-weight:700;color:var(--ink-soft);letter-spacing:.5px}
+  .node b{font-size:20px;color:var(--blue)}
+  .node.total{border-color:var(--violet);color:var(--violet);background:var(--violet-soft);min-width:120px}
+  .node.total.got{border-color:var(--green);background:var(--green-soft);color:var(--green)}
+  .relRow{display:flex;align-items:center;gap:8px}
+  .op{font-size:18px;font-weight:900;color:var(--ink-soft)}
+  .relcap{font-size:12px;font-weight:800;color:var(--ink-soft);letter-spacing:.5px}
+  .downArrow{font-size:15px;color:var(--line);line-height:1}
+
+  /* ---------- 选项 chips ---------- */
+  .chips{display:flex;flex-direction:column;gap:8px}
+  .chip{border:2px solid #e3ebf6;background:#fff;border-radius:14px;padding:12px 13px;font-size:14.5px;font-weight:700;
+        text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s;line-height:1.4}
+  .chip:active{transform:scale(.99)}
+  .chip.ok{border-color:var(--green);background:var(--green-soft)}
+  .chip.no{border-color:var(--red);background:var(--red-soft);opacity:.85}
+  .chip .mark{float:right;font-weight:900}
+  .chip[disabled]{pointer-events:none}
+
+  /* ---------- 月饼盒网格 ---------- */
+  .gridWrap{background:#fbfdff;border:1px solid #e6eefb;border-radius:16px;padding:10px 8px;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .grid{display:grid;gap:3px;justify-content:center}
+  .b{width:11px;height:11px;border-radius:2.5px;background:#ffd9a8;box-shadow:inset 0 -1.5px 0 #eab469;opacity:0;transform:scale(.4)}
+  .b.in{animation:pop .26s ease-out forwards}
+  @keyframes pop{to{opacity:1;transform:scale(1)}}
+  .gridCount{font-size:12.5px;font-weight:800;color:var(--ink-soft)}
+  .legend{display:flex;gap:12px;font-size:11.5px;color:var(--ink-soft);font-weight:700;flex-wrap:wrap;justify-content:center}
+
+  /* ---------- 算式卡 ---------- */
+  .eq{font-size:19px;font-weight:900;letter-spacing:.5px;text-align:center}
+  .eq .n{color:var(--blue)}
+  .eq .q{color:var(--green)}
+  .stepCard{border:2px solid #eaf1fb;border-radius:16px;padding:11px 13px;background:#fff;display:flex;gap:10px;align-items:flex-start;animation:up .28s ease-out}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .stepCard .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--blue-soft);color:var(--blue);
+                 font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .stepCard .body{flex:1;min-width:0}
+  .stepCard .title{font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.5px;margin-bottom:3px}
+  .stepCard .val{font-size:16.5px;font-weight:900}
+  .stepCard.key{border-color:#cfe7d9;background:var(--green-soft)}
+  .stepCard.key .num{background:#c9edd9;color:#0a7a44}
+
+  /* ---------- 对比 ---------- */
+  .twoCol{display:flex;gap:8px}
+  .colBox{flex:1;border-radius:16px;padding:10px;text-align:center;border:2px solid}
+  .colBox.bad{border-color:#f6c3bb;background:var(--red-soft)}
+  .colBox.good{border-color:#bde6cd;background:var(--green-soft)}
+  .colBox .cap{font-size:12px;font-weight:800;margin-bottom:6px}
+  .colBox .math{font-size:16px;font-weight:900;line-height:1.5}
+  .strike{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--red)}
+  .barWrap{margin:8px 0}
+  .barLbl{font-size:12.5px;font-weight:800;margin-bottom:4px;display:flex;justify-content:space-between}
+  .bar{height:16px;border-radius:8px;transition:width .7s cubic-bezier(.3,1.2,.4,1)}
+  .bar.full{background:linear-gradient(90deg,#7fb2ff,#2f6fed);width:100%}
+  .bar.part{background:linear-gradient(90deg,#ffb1a4,#e2452f);width:0}
+
+  /* ---------- 输入 ---------- */
+  .inpRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .inp{width:86px;border:2px solid #dbe6f5;border-radius:12px;padding:9px 10px;font-size:17px;font-weight:900;font-family:inherit;
+       text-align:center;color:var(--blue);background:#fbfdff;outline:none}
+  .inp:focus{border-color:var(--blue);background:#fff}
+  .inp.ok{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+  .inp.no{border-color:var(--red);color:var(--red);background:var(--red-soft);animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .unit{font-size:14px;font-weight:800;color:var(--ink-soft)}
+  .fb{font-size:13px;font-weight:800;line-height:1.55;border-radius:12px;padding:8px 10px;margin-top:8px}
+  .fb.good{background:var(--green-soft);color:#0a7a44}
+  .fb.bad{background:var(--red-soft);color:#b7301d}
+  .fb.tip{background:var(--orange-soft);color:#a25c00}
+
+  .pcard{border:2px solid #eaf1fb;border-radius:18px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+  .pgrid{display:flex;gap:6px}
+  .pgrid .item{width:7px;height:7px;border-radius:2px;background:#ffd9a8}
+
+  /* ---------- 总结 ---------- */
+  .big{font-size:22px;font-weight:900;text-align:center;letter-spacing:.5px}
+  .rule{background:linear-gradient(180deg,#fffdf5,#fff7e3);border:2px solid #ffe3a8;border-radius:18px;padding:12px 14px;font-size:15.5px;font-weight:900;line-height:1.7;text-align:center}
+  .rule em{font-style:normal;color:var(--orange)}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .li{display:flex;gap:9px;font-size:14px;line-height:1.55;font-weight:600;color:#3b4d69}
+  .li .k{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+  /* ---------- 家长面板 ---------- */
+  .overlay{position:fixed;inset:0;background:rgba(30,42,60,.45);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+  .overlay.on{display:flex}
+  .panel{background:#fff;width:100%;max-width:520px;max-height:82vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px 26px}
+  .panel h3{margin:0 0 10px;font-size:16px}
+  .panel h4{margin:16px 0 6px;font-size:14px;color:var(--blue)}
+  .panel p,.panel li{font-size:13.5px;line-height:1.7;color:#3b4d69;margin:0 0 6px}
+  .panel ul{padding-left:18px;margin:0 0 8px}
+  .panel b{color:var(--ink)}
+  .closeLine{display:flex;justify-content:flex-end}
+
+  /* 站点返回栏（仅博客版） */
+  .app{height:auto}
+  .backbar{width:100%;max-width:500px;flex:0 0 auto;padding:0 2px 6px}
+  .backbar a{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:#3d3d3a;text-decoration:none;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.05)}
+  .backbar a:hover{background:#fff}
+</style>
+</head>
+<body>
+<div class="backbar"><a href="/categories/xiaoyudi/math/">← 返回小羽滴 · 数学</a></div>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="levelName" id="levelName">准备开始</div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="tr">
+      <div class="starNum" id="stars">⭐ 0</div>
+      <button class="iconBtn" id="btnInfo" aria-label="给家长看">👀</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stage" id="stage"></div>
+    <div class="bottom" id="bottom"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="closeLine"><button class="iconBtn" id="btnClose">✕</button></div>
+    <h3>给家长 / 老师：孩子为什么写成 120÷8</h3>
+    <p>这道题是三年级典型的<b>「归总问题」</b>（先求总量，再重新分配）。孩子直接算 120÷8，问题不在粗心，而在三个认知环节没接上：</p>
+    <h4>1. 没看见「藏起来的量」——总数</h4>
+    <p>题面只给了 6 个/盒、120 盒。总数（720 个）<b>没有写在题里</b>，要自己算出来。很多孩子只盯着题目里出现的两个数，<b>「题目里没给的数」对他们不是潜在的中间量</b>。所以她手上只有 120 和 8 两个数可用。</p>
+    <h4>2. 单位（意义）没有对齐，只是数在相除</h4>
+    <p>120 的单位是「<b>盒</b>」，8 的单位是「<b>个/盒</b>」。相除要有意义：只有「总数÷每盒个数＝盒数」这类关系才成立。她做的是「盒÷个」，结果 15 连单位都说不出来——所以能一眼验证：15 盒 × 8 个 = 120 个，可我们有 720 个，剩 600 个没装。</p>
+    <h4>3. 把「变少」当成了解法</h4>
+    <p>她知道「每盒多装 → 盒数变少」，于是找了一个会让结果变小的运算：除以更大的数 8。这是<b>用表层趋势代替数量关系</b>，也是为什么她「觉得自己想通了」。同类错误还会长成 120÷2、120＋8 等不同样子。</p>
+    <h4>本页的设计依据</h4>
+    <ul>
+      <li><b>降低外在认知负荷</b>：一屏只放一件事，去掉装饰性动效干扰，数字与算式紧贴在一起（避免注意力分裂）。</li>
+      <li><b>样例学习（worked example）</b>：新手先看完整示范，再动手——比直接做难题更省工作记忆。</li>
+      <li><b>交替实例（example → problem 交替 + 脚手架递减）</b>：示范 → 填空（给出三个小步骤）→ 独立作答（只给答案空）。</li>
+      <li><b>正例 / 反例对比</b>：把 120÷8 摆在她面前做「验算冲击」，让错误变得可检验，而不只是被纠正。</li>
+      <li><b>变式迁移</b>：把「多装」换成「少装」，把月饼换成苹果、鸡蛋，防止只记住这一道题的表面。</li>
+    </ul>
+    <h4>家里可以这样接着说</h4>
+    <p>1. 每做完一道两步题，只问一句：「<b>你第一步求的是什么量？</b>」<br>
+       2. 养成写单位的习惯：120<b>盒</b> ÷ 8<b>个/盒</b> 一眼就看出不对。<br>
+       3. 每道题答完花 10 秒验算：新答案 × 新的每份数 = 原来的总数吗？</p>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   状态
+   ========================================================= */
+const TOTAL_SCREENS = 6;
+const st = { screen:0, stars:0, done:new Array(TOTAL_SCREENS).fill(false) };
+
+const stage  = document.getElementById('stage');
+const bottom = document.getElementById('bottom');
+const levelName = document.getElementById('levelName');
+const dotsEl = document.getElementById('dots');
+const starsEl = document.getElementById('stars');
+
+function star(n){
+  st.stars += n;
+  starsEl.textContent = '⭐ ' + st.stars;
+  starsEl.classList.add('bump');
+  setTimeout(()=>starsEl.classList.remove('bump'),200);
+}
+function paintTop(){
+  dotsEl.innerHTML = '';
+  for(let i=0;i<TOTAL_SCREENS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (st.done[i] ? ' ok' : (i===st.screen ? ' on' : ''));
+    dotsEl.appendChild(d);
+  }
+}
+function btn(label, fn, cls, parent){
+  const b = document.createElement('button');
+  b.className = 'btn ' + (cls||'');
+  b.textContent = label;
+  b.onclick = fn;
+  (parent||bottom).appendChild(b);
+  return b;
+}
+function go(i){
+  st.screen = i;
+  stage.innerHTML = ''; bottom.innerHTML = ''; stage.scrollTop = 0;
+  paintTop();
+  SCREENS[i]();
+}
+function finishAndNext(i){
+  st.done[i] = true;
+  paintTop();
+  if(i+1 < TOTAL_SCREENS) go(i+1); else go(TOTAL_SCREENS-1);
+}
+/* 月饼盒小网格 */
+function boxGrid(n, cols){
+  return '<div class="grid" style="grid-template-columns:repeat('+cols+',11px)" data-n="'+n+'"></div>';
+}
+function fillGrid(gridEl, delay){
+  const n = +gridEl.dataset.n;
+  for(let i=0;i<n;i++){
+    const b = document.createElement('div');
+    b.className = 'b';
+    b.style.animationDelay = (i*(delay||10)) + 'ms';
+    gridEl.appendChild(b);
+    setTimeout(()=>b.classList.add('in'), 0);
+  }
+}
+
+/* =========================================================
+   S0 · 读题：找出「藏起来的量」
+   ========================================================= */
+function S0(){
+  levelName.textContent = '第 1 关 · 读懂题目';
+  stage.innerHTML = `
+    <div class="qbox">
+      <span class="qtag">题目</span>
+      食品厂将做好的月饼装盒打包。如果<span class="hl">每盒装 6 个</span>，可以装
+      <span class="hl">120 盒</span>；如果<span class="hl">每盒多装 2 个</span>，可以装多少盒？
+    </div>
+    <div class="rel">
+      <div class="node total" id="nodeTotal">总数<small>一共多少个月饼</small><span style="font-size:22px;font-weight:900">?</span></div>
+      <div class="downArrow">↓</div>
+      <div class="relRow">
+        <div class="node"><small>每盒个数</small><b>6</b> 个</div>
+        <div class="op">×</div>
+        <div class="node"><small>盒数</small><b>120</b> 盒</div>
+      </div>
+      <div class="relcap">总数 = 每盒个数 × 盒数</div>
+    </div>
+    <div class="ask">先想一件事：题目里有一个数量<b>没有直接告诉我们</b>，它是哪个？</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-k="a">每盒装 6 个 —— 题目说了</button>
+      <button class="chip" data-k="b">120 盒 —— 题目说了</button>
+      <button class="chip" data-k="c">一共多少个月饼（总数）—— 没直接说</button>
+    </div>
+    <div id="fbBox"></div>
+  `;
+  const chips = stage.querySelector('#chips');
+  chips.addEventListener('click', e=>{
+    const c = e.target.closest('.chip'); if(!c || c.disabled) return;
+    const k = c.dataset.k;
+    if(k === 'c'){
+      c.classList.add('ok'); c.innerHTML = '一共多少个月饼（总数）—— 没直接说 <span class="mark">✓</span>';
+      [...chips.children].forEach(x=>{ if(x!==c){ x.classList.add('no'); x.disabled = true; } });
+      c.disabled = true;
+      const nt = stage.querySelector('#nodeTotal');
+      nt.classList.add('got');
+      nt.innerHTML = '总数<small>一共多少个月饼</small><span style="font-size:22px;font-weight:900;color:#0f9d58">720 个</span>';
+      stage.querySelector('#fbBox').innerHTML =
+        '<div class="fb good">对！总数就是那个<b>藏起来的量</b>。它要自己先算出来：<b>6 × 120 = 720（个）</b>。<br>找不到总数，就只能拿题目里的两个数乱除了。</div>';
+      const b = btn('下一步 →', ()=>{ star(1); finishAndNext(0); }, 'green');
+      b.style.flex = '1';
+    }else{
+      c.classList.add('no');
+      stage.querySelector('#fbBox').innerHTML =
+        '<div class="fb tip">这个数量是<b>题目直接给的</b>。要找的是「谁也没说、要自己算」的那一个。</div>';
+    }
+  });
+  const b = btn('先看老师做一遍', ()=>go(1), 'ghost');
+  b.style.flex = '0 0 auto';
+}
+
+/* =========================================================
+   S1 · 示范：完整解一遍（worked example）
+   ========================================================= */
+function S1(){
+  levelName.textContent = '第 2 关 · 看老师做一遍';
+  stage.innerHTML = `
+    <div class="ask">旧包装：6 个一盒，装 120 盒</div>
+    <div class="gridWrap">
+      ${boxGrid(120, 20)}
+      <div class="gridCount" id="c1">0 盒</div>
+      <div class="legend"><span>🟨 = 1 个盒子</span></div>
+    </div>
+    <div id="steps"></div>
+  `;
+  const steps = stage.querySelector('#steps');
+  const gridWrap = stage.querySelector('.gridWrap');
+  const c1 = stage.querySelector('#c1');
+  let step = 0;
+
+  function addStep(html, cls){
+    const d = document.createElement('div');
+    d.className = 'stepCard' + (cls ? ' ' + cls : '');
+    d.innerHTML = html;
+    steps.appendChild(d);
+    d.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }
+
+  fillGrid(stage.querySelector('.grid'), 8);
+  // 计数器滚动
+  let k = 0;
+  const timer = setInterval(()=>{
+    k += 6; if(k >= 120){ k = 120; clearInterval(timer); }
+    c1.textContent = k + ' 盒';
+  }, 40);
+
+  const b1 = btn('第 ① 步：先求总数', ()=>{
+    addStep('<div class="num">1</div><div class="body"><div class="title">总数（一共多少个月饼）</div><div class="val">6 × 120 = <span style="color:#2f6fed">720</span> 个</div></div>');
+    b1.remove();
+    const b2 = btn('第 ② 步：现在每盒装几个？', ()=>{
+      addStep('<div class="num">2</div><div class="body"><div class="title">新的每盒个数</div><div class="val">6 + 2 = <span style="color:#2f6fed">8</span> 个</div></div>');
+      gridWrap.insertAdjacentHTML('beforeend',
+        '<div style="font-size:12.5px;font-weight:800;color:#e07a00">↑ 每盒从 6 个变成 8 个</div>');
+      b2.remove();
+      const b3 = btn('第 ③ 步：能装多少盒？', ()=>{
+        addStep('<div class="num">3</div><div class="body"><div class="title">盒数（720 个重新装盒）</div><div class="val">720 ÷ 8 = <span style="color:#0f9d58">90</span> 盒</div></div>', 'key');
+        gridWrap.insertAdjacentHTML('beforeend',
+          '<div style="width:100%;text-align:center;font-size:13px;font-weight:900;color:#0f9d58;padding-top:2px">重新装：8 个一盒 ↓</div>' + boxGrid(90, 18) + '<div class="gridCount">90 盒</div>');
+        fillGrid(gridWrap.querySelectorAll('.grid')[1], 14);
+        b3.remove();
+        const ans = document.createElement('div');
+        ans.className = 'fb good';
+        ans.style.marginTop = '2px';
+        ans.innerHTML = '答：可以装 <b>90 盒</b>。<br>🧠 记住这一句：<b>月饼一个没多、一个没少（还是 720 个），每盒装得多了，盒数就少了。</b>';
+        stage.appendChild(ans);
+        const b4 = btn('我来试试新题 →', ()=>{ star(1); finishAndNext(1); }, 'green');
+        b4.scrollIntoView({block:'nearest', behavior:'smooth'});
+      });
+    });
+    b2.scrollIntoView({block:'nearest', behavior:'smooth'});
+  });
+}
+
+/* =========================================================
+   S2 · 跟着做：填空（脚手架）
+   ========================================================= */
+function S2(){
+  levelName.textContent = '第 3 关 · 跟着做一遍';
+  const P = { perA:5, nA:80, d:3 };  // 5个/袋 装80袋 ; 每袋多装3个
+  const total = P.perA * P.nA;       // 400
+  const newPer = P.perA + P.d;       // 8
+  const ans = total / newPer;        // 50
+
+  stage.innerHTML = `
+    <div class="qbox"><span class="qtag">新题</span>
+      乒乓球装袋。如果每袋装 <span class="hl">5 个</span>，可以装 <span class="hl">80 袋</span>；
+      如果每袋<span class="hl">多装 3 个</span>，可以装多少袋？
+    </div>
+    <div class="ask">这次不给答案，只给你三个小步子。填一填：</div>
+
+    <div class="pcard">
+      <div class="stepCard"><div class="num">1</div><div class="body">
+        <div class="title">先求总数：一共有多少个乒乓球？</div>
+        <div class="inpRow">
+          <span class="unit">5 × 80 =</span>
+          <input class="inp" id="i1" inputmode="numeric" placeholder="?">
+          <span class="unit">个</span>
+        </div>
+        <div id="f1"></div>
+      </div></div>
+
+      <div class="stepCard" style="opacity:.45" id="s2"><div class="num">2</div><div class="body">
+        <div class="title">每袋多装 3 个，现在每袋装几个？</div>
+        <div class="inpRow">
+          <span class="unit">5 + 3 =</span>
+          <input class="inp" id="i2" inputmode="numeric" placeholder="?" disabled>
+          <span class="unit">个</span>
+        </div>
+        <div id="f2"></div>
+      </div></div>
+
+      <div class="stepCard" style="opacity:.45" id="s3"><div class="num">3</div><div class="body">
+        <div class="title">总数 ÷ 每袋个数 = 袋数</div>
+        <div class="inpRow">
+          <span class="unit" id="e3">400 ÷ 8 =</span>
+          <input class="inp" id="i3" inputmode="numeric" placeholder="?" disabled>
+          <span class="unit">袋</span>
+        </div>
+        <div id="f3"></div>
+      </div></div>
+    </div>
+    <div id="finale"></div>
+  `;
+  const i1 = stage.querySelector('#i1'), i2 = stage.querySelector('#i2'), i3 = stage.querySelector('#i3');
+
+  function check(inp, right, fbEl, onOk){
+    const v = parseInt(inp.value, 10);
+    if(isNaN(v)){ fbEl.innerHTML = '<div class="fb tip">先写一个数吧～</div>'; return; }
+    if(v === right){
+      inp.classList.remove('no'); inp.classList.add('ok'); inp.disabled = true;
+      fbEl.innerHTML = '<div class="fb good">✓ 对！</div>';
+      star(1); onOk && onOk();
+    }else{
+      inp.classList.remove('ok'); inp.classList.add('no');
+      fbEl.innerHTML = '<div class="fb bad">再想想：' +
+        (inp === i1 ? '这是<b>总数</b>，要用乘法：5 个一袋，80 袋。'
+        : inp === i2 ? '「多装 3 个」就是<b>比 5 个再多 3 个</b>，用加法。'
+        : '现在有 <b>400 个</b>，每袋 <b>8 个</b>，一共能装几袋？用除法。') + '</div>';
+      setTimeout(()=>inp.classList.remove('no'), 400);
+    }
+  }
+
+  i1.addEventListener('input', ()=>check(i1, total, stage.querySelector('#f1'), ()=>{
+    const s2 = stage.querySelector('#s2'); s2.style.opacity = 1; i2.disabled = false; i2.focus();
+  }));
+
+  i2.addEventListener('input', ()=>check(i2, newPer, stage.querySelector('#f2'), ()=>{
+    const s3 = stage.querySelector('#s3'); s3.style.opacity = 1; i3.disabled = false;
+    stage.querySelector('#e3').textContent = total + ' ÷ ' + newPer + ' =';
+    i3.focus();
+  }));
+
+  const hintBtn = btn('给个提示', ()=>{
+    stage.querySelector('#f1').innerHTML =
+      '<div class="fb tip">三句话：① 先求总数 ② 再算新的每袋几个 ③ 最后总数÷每袋个数。</div>';
+  }, 'ghost small');
+  hintBtn.style.marginLeft = 'auto';
+
+  i3.addEventListener('input', ()=>check(i3, ans, stage.querySelector('#f3'), ()=>{
+    hintBtn.remove();
+    stage.querySelector('#finale').innerHTML =
+      '<div class="fb good">答：可以装 <b>' + ans + ' 袋</b>。<br>你有没有发现：乒乓球还是 ' + total +
+      ' 个，一袋装得多了，袋数就少了。</div>';
+    const b = btn('继续 →', ()=>finishAndNext(2), 'green');
+    b.scrollIntoView({block:'nearest', behavior:'smooth'});
+  }));
+}
+
+/* =========================================================
+   S3 · 辨对错：正例 vs 反例
+   ========================================================= */
+function S3(){
+  levelName.textContent = '第 4 关 · 抓出错误算式';
+  stage.innerHTML = `
+    <div class="ask">回到月饼题。有两个算式，只有一个是真能算出答案的：</div>
+    <div class="twoCol">
+      <div class="colBox bad">
+        <div class="cap" style="color:#b7301d">❌ 算式 A</div>
+        <div class="math strike">120 ÷ 8 = 15（盒）</div>
+      </div>
+      <div class="colBox good">
+        <div class="cap" style="color:#0a7a44">✅ 算式 B</div>
+        <div class="math">6 × 120 = 720<br>720 ÷ 8 = 90（盒）</div>
+      </div>
+    </div>
+    <div class="ask">算式 A 看起来很顺：每盒多装，盒数变少 → 就除以 8。它错在哪？</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-k="x">120 ÷ 8 算错了，应该是 20</button>
+      <button class="chip" data-k="y">120 是「盒数」、8 是「每盒几个」，两个数不能直接相除</button>
+      <button class="chip" data-k="z">应该用 120 × 8 才对</button>
+    </div>
+    <div id="fbBox"></div>
+  `;
+  const chips = stage.querySelector('#chips');
+  chips.addEventListener('click', e=>{
+    const c = e.target.closest('.chip'); if(!c) return;
+    if(c.dataset.k === 'y'){
+      c.classList.add('ok'); c.innerHTML = '120 是「盒数」、8 是「每盒几个」，两个数不能直接相除 <span class="mark">✓</span>';
+      [...chips.children].forEach(x=>x.disabled = true);
+      star(1);
+      showProof();
+    }else{
+      c.classList.add('no');
+      stage.querySelector('#fbBox').innerHTML =
+        '<div class="fb tip">'+(c.dataset.k==='x'
+          ? '不是算错，120 ÷ 8 确实等于 15。<b>问题在于除的两个数「单位对不上」</b>。'
+          : '乘出来是「盒子 × 个数」，只会更大；我们要的是盒数。')+'</div>';
+    }
+  });
+
+  function showProof(){
+    stage.querySelector('#fbBox').innerHTML = `
+      <div class="fb tip">最狠的一招：<b>把答案装回去数一数</b>（验算）。</div>
+      <div class="barWrap">
+        <div class="barLbl"><span>工厂一共做了 720 个月饼</span><span>720 个</span></div>
+        <div class="bar full" id="barFull"></div>
+      </div>
+      <div class="barWrap">
+        <div class="barLbl"><span>算式 A 只装了 15 盒 × 8 个</span><span>120 个</span></div>
+        <div class="bar part" id="barPart"></div>
+      </div>
+      <div class="fb bad">15 × 8 = 120 个，可我们有 <b>720 个</b>！还有 <b>600 个</b>月饼没装进盒子。<br>
+      所以 120 ÷ 8 求出的是「15」，但它<b>什么都不是</b> —— 连单位都说不出来。</div>
+      <div class="fb good">真正的关系只有两种：<br>每盒个数 × 盒数 = 总数　｜　总数 ÷ 每盒个数 = 盒数<br>
+      碰到「每盒多装几个」，<b>先回到总数</b>，再重新分。</div>
+    `;
+    setTimeout(()=>{ stage.querySelector('#barPart').style.width = '16.7%'; }, 120);
+    stage.querySelector('#barPart').scrollIntoView({block:'nearest', behavior:'smooth'});
+    const b = btn('继续 →', ()=>finishAndNext(3), 'green');
+  }
+}
+
+/* =========================================================
+   S4 · 自己来：独立练习（代表例 + 变式）
+   ========================================================= */
+const PRACTICE = [
+  { emoji:'🍎', name:'苹果装箱', perA:4, nA:90, d:+2, unitCont:'箱',
+    text:'果园把苹果装箱。如果每箱装 <b>4 个</b>，可以装 <b>90 箱</b>；如果每箱<b>多装 2 个</b>，可以装多少箱？' },
+  { emoji:'🥚', name:'鸡蛋装盘', perA:10, nA:40, d:-2, unitCont:'盘',
+    text:'鸡蛋装盘。如果每盘装 <b>10 个</b>，可以装 <b>40 盘</b>；如果每盘<b>少装 2 个</b>，可以装多少盘？' }
+];
+
+function S4(){
+  levelName.textContent = '第 5 关 · 自己来';
+  stage.innerHTML = '<div class="ask">最后两题，自己列算式。答完记得<b>验算</b>一下。</div>';
+  let solved = 0;
+
+  PRACTICE.forEach((p, idx)=>{
+    const total = p.perA * p.nA;
+    const newPer = p.perA + p.d;
+    const ans = total / newPer;
+    const card = document.createElement('div');
+    card.className = 'pcard';
+    card.innerHTML = `
+      <div class="qbox" style="font-size:14px">
+        <span class="qtag">第 ${idx+1} 题 · ${p.name}</span>
+        ${p.text}
+      </div>
+      <div class="inpRow">
+        <span class="unit">可以装</span>
+        <input class="inp" inputmode="numeric" placeholder="?">
+        <span class="unit">${p.unitCont}</span>
+        <button class="btn ghost small" data-hint>提示</button>
+      </div>
+      <div class="fb-slot"></div>
+    `;
+    stage.appendChild(card);
+    const inp = card.querySelector('.inp');
+    const slot = card.querySelector('.fb-slot');
+
+    card.querySelector('[data-hint]').onclick = ()=>{
+      slot.innerHTML = `<div class="fb tip">三步走：<br>
+        ① 总数 = ${p.perA} × ${p.nA} = <b>${total}</b> 个<br>
+        ② 新的每${p.unitCont==='箱'?'箱':'盘'} = ${p.perA} ${p.d>0?'+':'−'} ${Math.abs(p.d)} = <b>${newPer}</b> 个<br>
+        ③ ${total} ÷ ${newPer} = ?</div>`;
+    };
+    let ok = false;
+    inp.addEventListener('input', ()=>{
+      if(ok) return;
+      const v = parseInt(inp.value, 10);
+      if(isNaN(v)) return;
+      if(v === ans){
+        ok = true;
+        inp.classList.add('ok'); inp.disabled = true;
+        slot.innerHTML = `<div class="fb good">✓ 答对了：<b>${ans} ${p.unitCont}</b>。
+          验算：${ans} × ${newPer} = ${ans*newPer} 个，正好是原来的总数 ${total} 个 ✔</div>`;
+        const hb = card.querySelector('[data-hint]'); if(hb) hb.remove();
+        star(2); solved++;
+        if(solved === PRACTICE.length){
+          const b = btn('闯关完成 🎉', ()=>finishAndNext(4), 'green');
+          b.scrollIntoView({block:'nearest', behavior:'smooth'});
+        }
+      }else{
+        inp.classList.add('no');
+        slot.innerHTML = `<div class="fb bad">再想想 —— 你第一步求的是<b>总数</b>吗？<br>
+          ${total} 个重新装，每${p.unitCont} <b>${newPer}</b> 个，能装几${p.unitCont}？</div>`;
+        setTimeout(()=>inp.classList.remove('no'), 420);
+      }
+    });
+  });
+}
+
+/* =========================================================
+   S5 · 总结
+   ========================================================= */
+function S5(){
+  levelName.textContent = '通关 · 记住这三步';
+  st.done[5] = true; paintTop();
+  stage.innerHTML = `
+    <div class="big">🎉 通关！⭐ ${st.stars}</div>
+    <div class="rule">
+      遇到「<em>每盒装几个 → 换一种装法</em>」的题：<br>
+      ① 先求<em>总数</em>（每份数 × 份数）<br>
+      ② 再求<em>新的每份数</em>（多了就加，少了就减）<br>
+      ③ 最后 <em>总数 ÷ 新的每份数</em>
+    </div>
+    <div class="list">
+      <div class="li"><div class="k">1</div><div><b>总数不会变。</b>装法变了，月饼一个没多、一个没少。</div></div>
+      <div class="li"><div class="k">2</div><div><b>两个数不能乱除。</b>除的时候问自己：这两个数「单位」对得上吗？</div></div>
+      <div class="li"><div class="k">3</div><div><b>答案能装回去数一数。</b>盒数 × 每盒个数 应该等于总数，不等就是错了。</div></div>
+    </div>
+    <div class="rel" style="margin-top:2px">
+      <div class="node total got">总数<small>总数不变</small><span style="font-size:20px;font-weight:900;color:#0f9d58">720 个</span></div>
+      <div class="downArrow">↓ 每盒 6 个 → 每盒 8 个 ↓</div>
+      <div class="relRow">
+        <div class="node"><small>旧装法</small><b>120</b> 盒</div>
+        <div class="op">→</div>
+        <div class="node"><small>新装法</small><b>90</b> 盒</div>
+      </div>
+      <div class="relcap">每盒装得越多，盒数就越少</div>
+    </div>
+    <div class="fb good" style="text-align:center">
+      再来一道同类的题，你会先做什么？<b>先求总数。</b>
+    </div>
+  `;
+  btn('再玩一遍', ()=>{
+    st.stars = 0; st.done = new Array(TOTAL_SCREENS).fill(false); starsEl.textContent = '⭐ 0'; go(0);
+  }, 'ghost');
+  btn('看答案：90 盒', ()=>{
+    if(stage.querySelector('#ansReveal')) return;
+    stage.querySelector('.rule').insertAdjacentHTML('afterend',
+      '<div class="fb tip" id="ansReveal">原题解法：<b>6 × 120 = 720（个）　720 ÷ (6+2) = 720 ÷ 8 = 90（盒）</b><br>答：可以装 90 盒。</div>');
+    stage.querySelector('#ansReveal').scrollIntoView({block:'nearest', behavior:'smooth'});
+  }, 'green');
+}
+
+/* =========================================================
+   启动
+   ========================================================= */
+const SCREENS = [S0, S1, S2, S3, S4, S5];
+const overlay = document.getElementById('overlay');
+document.getElementById('btnInfo').onclick = ()=>overlay.classList.add('on');
+document.getElementById('btnClose').onclick = ()=>overlay.classList.remove('on');
+overlay.addEventListener('click', e=>{ if(e.target === overlay) overlay.classList.remove('on'); });
+
+go(0);
+</script>
+</body>
+</html>
