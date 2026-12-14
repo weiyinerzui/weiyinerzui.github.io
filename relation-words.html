@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>关系句不是数量 · 花圃与操场</title>
+<style>
+  :root{
+    --ink:#26364f; --ink-soft:#7b8ba6; --line:#c3d2e6;
+    --blue:#2f6fed; --blue-soft:#e7f0ff;
+    --green:#0f9d58; --green-soft:#e3f7ec;
+    --orange:#e07a00; --orange-soft:#fff2dd;
+    --red:#e2452f; --red-soft:#ffeceb;
+    --violet:#7a5af8; --violet-soft:#efecff;
+    --pink:#e0509c; --pink-soft:#ffe9f3;
+    --teal:#0e9aa7; --teal-soft:#e2f6f8;
+    --card:#fff;
+    --shadow:0 2px 0 #e2e9f4, 0 10px 24px rgba(38,54,79,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{height:100%}
+  body{
+    margin:0;height:100%;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(1100px 560px at 12% -12%, #e9f6f1 0%, transparent 58%),
+      radial-gradient(820px 460px at 102% -4%, #ffeef6 0%, transparent 52%),
+      #fbf9f5;
+    display:flex;flex-direction:column;align-items:center;
+    padding:10px 12px calc(16px + env(safe-area-inset-bottom));
+    user-select:none;-webkit-user-select:none;overflow:hidden;
+  }
+  .app{width:100%;max-width:500px;display:flex;flex-direction:column;flex:1;min-height:0;height:100%}
+
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:2px 4px 10px}
+  .levelName{font-size:13px;font-weight:700;color:var(--ink-soft);letter-spacing:.5px}
+  .dots{display:flex;gap:6px;margin-top:6px}
+  .dot{width:9px;height:9px;border-radius:50%;background:#dfe6f1;transition:.25s}
+  .dot.on{background:var(--pink);transform:scale(1.15)}
+  .dot.ok{background:#8fd8b0}
+  .tr{display:flex;align-items:center;gap:8px}
+  .starNum{font-size:14px;font-weight:800;color:#b8860b;background:#fff8e1;border-radius:999px;padding:6px 12px;box-shadow:0 2px 0 #f2e4bd;transition:.2s}
+  .starNum.bump{transform:scale(1.14)}
+  .iconBtn{border:none;background:#fff;border-radius:12px;width:38px;height:38px;font-size:17px;cursor:pointer;box-shadow:var(--shadow);color:var(--ink)}
+  .iconBtn:active{transform:translateY(1px)}
+
+  .card{background:var(--card);border-radius:24px;padding:14px 14px 12px;box-shadow:0 3px 0 #e6ecf6,0 16px 34px rgba(38,54,79,.09);display:flex;flex-direction:column;flex:1;min-height:0}
+  .stage{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  .bottom{padding-top:10px;display:flex;gap:8px}
+
+  .btn{border:none;border-radius:16px;padding:14px 16px;font-size:16px;font-weight:800;font-family:inherit;
+       background:var(--blue);color:#fff;box-shadow:0 3px 0 #1f56c4;cursor:pointer;flex:1;transition:.12s}
+  .btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1f56c4}
+  .btn.green{background:var(--green);box-shadow:0 3px 0 #0a7a44}
+  .btn.green:active{box-shadow:0 1px 0 #0a7a44}
+  .btn.ghost{background:#fff;color:var(--ink);box-shadow:0 3px 0 #dce4f0;border:1px solid #e7eef8}
+  .btn.ghost:active{box-shadow:0 1px 0 #dce4f0}
+  .btn.small{padding:10px 12px;font-size:14px;flex:0 0 auto;border-radius:12px}
+
+  .qbox{background:linear-gradient(180deg,#fdf7fb,#fff0f7);border:1px solid #f7dde9;border-radius:18px;padding:12px 13px;font-size:15px;line-height:1.65;font-weight:600}
+  .qbox .hl{background:linear-gradient(180deg,transparent 62%,#ffe3a8 62%);padding:0 2px;border-radius:3px}
+  .qtag{display:inline-block;font-size:11px;font-weight:800;color:var(--pink);background:var(--pink-soft);border-radius:999px;padding:3px 9px;margin-bottom:6px;letter-spacing:.5px}
+  .ask{font-size:14px;font-weight:800;color:var(--ink);line-height:1.5}
+  .sub{font-size:13px;color:var(--ink-soft);line-height:1.6;font-weight:600}
+
+  .chips{display:flex;flex-direction:column;gap:8px}
+  .chip{border:2px solid #e3ebf6;background:#fff;border-radius:14px;padding:12px 13px;font-size:14.5px;font-weight:700;
+        text-align:left;cursor:pointer;font-family:inherit;color:var(--ink);transition:.15s;line-height:1.4}
+  .chip:active{transform:scale(.99)}
+  .chip.ok{border-color:var(--green);background:var(--green-soft)}
+  .chip.no{border-color:var(--red);background:var(--red-soft);opacity:.85}
+  .chip .mark{float:right;font-weight:900}
+  .chip[disabled]{pointer-events:none}
+
+  /* ---- 行块：一行一根条 ---- */
+  .rowStack{display:flex;flex-direction:column;gap:3px;width:100%}
+  .rowBar{width:100%;height:15px;border-radius:5px;background:linear-gradient(180deg,#b8e0b0,#8fc98a);
+          border:1px solid #7bb875;display:flex;align-items:center;justify-content:center;
+          font-size:10px;font-weight:800;color:#2c6b31;transition:.3s}
+  .rowBar.cut{background:#f1f3f7;border:1px dashed #c9d2e0;color:#9aa7ba;text-decoration:line-through}
+  .rowBar.grow{animation:up .3s ease-out both}
+
+  /* ---- 花圃面积对比 ---- */
+  .beds{display:flex;gap:8px;justify-content:center;align-items:flex-end}
+  .bed{flex:1;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:5px}
+  .bedRows{width:100%;display:flex;flex-direction:column;gap:2px}
+  .seg{border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:800;
+       color:#fff;text-shadow:0 1px 1px rgba(0,0,0,.18);transition:.4s}
+  .seg.rose{background:linear-gradient(180deg,#ff9ec4,#e0509c)}
+  .seg.peony{background:linear-gradient(180deg,#c0a4ff,#7a5af8)}
+  .seg.bad{background:linear-gradient(180deg,#ffb0a3,#e2452f)}
+  .bedCap{width:100%;font-size:11px;font-weight:800;color:var(--ink-soft);text-align:center;line-height:1.35}
+  .bedTotal{font-size:11.5px;font-weight:900;color:var(--ink);background:#fff;border:1px solid #e6eefb;border-radius:999px;padding:2px 8px}
+
+  /* ---- 时间轴 / 人数条 ---- */
+  .tl{background:#fbfdff;border:1px solid #e6eefb;border-radius:16px;padding:11px}
+  .tlHead{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:var(--ink-soft);margin-bottom:5px}
+  .people{display:flex;height:34px;border-radius:10px;overflow:hidden;background:#eef2f8;position:relative}
+  .pb{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff;
+      transition:flex-grow .55s cubic-bezier(.3,1.1,.4,1), opacity .4s;white-space:nowrap;overflow:hidden}
+  .pb.boy{background:linear-gradient(180deg,#7fb2ff,#2f6fed)}
+  .pb.girl{background:linear-gradient(180deg,#ffa9cf,#e0509c)}
+  .pb.new{background:repeating-linear-gradient(135deg,#ffd1e6 0 6px,#ffe4f0 6px 12px);color:#b3306e;border-left:2px dashed #e0509c}
+  .pb.unk{background:repeating-linear-gradient(135deg,#e6ecf6 0 6px,#f2f6fc 6px 12px);color:#8395b0}
+  .split{display:flex;gap:4px;margin-top:6px;font-size:11px;font-weight:800;color:var(--ink-soft);justify-content:space-between}
+
+  /* ---- 步骤卡 ---- */
+  .stepCard{border:2px solid #f2ecf9;border-radius:16px;padding:11px 13px;background:#fff;display:flex;gap:10px;align-items:flex-start;animation:up .28s ease-out}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .stepCard .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:var(--violet-soft);color:var(--violet);
+                 font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .stepCard .body{flex:1;min-width:0}
+  .stepCard .title{font-size:13px;font-weight:800;color:var(--ink-soft);letter-spacing:.5px;margin-bottom:3px}
+  .stepCard .val{font-size:16.5px;font-weight:900;line-height:1.5}
+  .stepCard.key{border-color:#cfe7d9;background:var(--green-soft)}
+  .stepCard.key .num{background:#c9edd9;color:#0a7a44}
+
+  .fb{font-size:13px;font-weight:800;line-height:1.55;border-radius:12px;padding:8px 10px;margin-top:8px}
+  .fb.good{background:var(--green-soft);color:#0a7a44}
+  .fb.bad{background:var(--red-soft);color:#b7301d}
+  .fb.tip{background:var(--orange-soft);color:#a25c00}
+
+  .inpRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .inp{width:78px;border:2px solid #dbe6f5;border-radius:12px;padding:9px 8px;font-size:17px;font-weight:900;font-family:inherit;
+       text-align:center;color:var(--blue);background:#fbfdff;outline:none}
+  .inp:focus{border-color:var(--blue);background:#fff}
+  .inp.ok{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+  .inp.no{border-color:var(--red);color:var(--red);background:var(--red-soft);animation:shake .3s}
+  @keyframes shake{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  .unit{font-size:13.5px;font-weight:800;color:var(--ink-soft)}
+
+  .pcard{border:2px solid #f2ecf9;border-radius:18px;padding:12px;background:#fff;display:flex;flex-direction:column;gap:8px}
+
+  .big{font-size:22px;font-weight:900;text-align:center;letter-spacing:.5px}
+  .rule{background:linear-gradient(180deg,#fffdf5,#fff7e3);border:2px solid #ffe3a8;border-radius:18px;padding:12px 14px;font-size:15px;font-weight:900;line-height:1.75}
+  .rule em{font-style:normal;color:var(--orange)}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .li{display:flex;gap:9px;font-size:14px;line-height:1.55;font-weight:600;color:#3b4d69}
+  .li .k{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--pink-soft);color:var(--pink);font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+
+  .overlay{position:fixed;inset:0;background:rgba(30,42,60,.45);display:none;align-items:flex-end;justify-content:center;z-index:50}
+  .overlay.on{display:flex}
+  .panel{background:#fff;width:100%;max-width:520px;max-height:82vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 18px 26px}
+  .panel h3{margin:0 0 10px;font-size:16px}
+  .panel h4{margin:16px 0 6px;font-size:14px;color:var(--pink)}
+  .panel p,.panel li{font-size:13.5px;line-height:1.7;color:#3b4d69;margin:0 0 6px}
+  .panel ul{padding-left:18px;margin:0 0 8px}
+  .panel b{color:var(--ink)}
+  .closeLine{display:flex;justify-content:flex-end}
+
+  /* 站点返回栏（仅博客版） */
+  .app{height:auto}
+  .backbar{width:100%;max-width:500px;flex:0 0 auto;padding:0 2px 6px}
+  .backbar a{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:#3d3d3a;text-decoration:none;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.05)}
+  .backbar a:hover{background:#fff}
+</style>
+</head>
+<body>
+<div class="backbar"><a href="/categories/xiaoyudi/math/">← 返回小羽滴 · 数学</a></div>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <div class="levelName" id="levelName">准备开始</div>
+      <div class="dots" id="dots"></div>
+    </div>
+    <div class="tr">
+      <div class="starNum" id="stars">⭐ 0</div>
+      <button class="iconBtn" id="btnInfo" aria-label="给家长看">👀</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="stage" id="stage"></div>
+    <div class="bottom" id="bottom"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="panel">
+    <div class="closeLine"><button class="iconBtn" id="btnClose">✕</button></div>
+    <h3>给家长 / 老师：两处错误其实是一处</h3>
+    <p>两道题看着不像，错法也一样：<b>把题目里的「关系句」当成了一个可以拿来算的数量。</b></p>
+    <h4>第 4(1) 题：牡丹花每行多少株</h4>
+    <p>题目给的是月季花 9 行，牡丹花<b>比它少 3 行</b>。孩子写 306 ÷ 3 = 102，等于默认「牡丹花只有 3 行」——把「少的 3 行」当成了「牡丹花的行数」。真正的行数要算：9 − 3 = 6 行，再 306 ÷ 6 = 51 株。</p>
+    <p>这个错最容易被放过：3 × 102 = 306，<b>数字验算居然是对的</b>。所以验算必须对着条件看——牡丹花到底几行，而不是「乘回去等于 306」。</p>
+    <h4>第 5 题：男女生各多少名</h4>
+    <p>「又来了 18 名女生后，男女生同样多」说的是<b>变化之后</b>的状态。孩子写 72 ÷ 2 = 36，把这份「同样多」搬到了原来，又用 36 − 18 = 18 去减女生——结果 36 + 18 = 54，比原来的 72 少了 18 名，<b>凭空蒸发了一个班的人</b>。</p>
+    <p>正确路径有时间顺序：原来 72 人 →（来了 18 名女生）→ 现在 90 人，男 = 女 = 45 → 男生没变还是 45，女生原来 45 − 18 = 27。验算：45 + 27 = 72。</p>
+    <h4>共同的思维缺口</h4>
+    <ul>
+      <li><b>关系词 ≠ 数量。</b>「比…少 3 行」「同样多」「是…的 2 倍」描述的是两个量之间的关系，本身不能当数用，必须先把它还原成真正的量。</li>
+      <li><b>没有「先算中间量」的习惯。</b>和月饼那题一样，题目里没直接写出来的量（行数、现在的人数），需要先求出来。</li>
+      <li><b>验算只看数，不看条件。</b>3×102=306 通过，但不符合题意；36+18=54 则连数都不对。</li>
+    </ul>
+    <h4>本页的设计依据</h4>
+    <ul>
+      <li><b>降低外在认知负荷</b>：一屏一件事；行数、人数都用同一套条形/面积图表示，让「量」直接看得见，不用在脑子里同时扛住文字与数字。</li>
+      <li><b>样例学习 → 脚手架递减</b>：完整示范（花圃）→ 填空（换数据）→ 反例辨析 → 完整示范（操场）→ 独立变式。同一结构反复交替，而不是讲完就撒手。</li>
+      <li><b>正例 / 反例对比</b>：把 306÷3=102 画成「3 行 × 102 株」，与「6 行 × 51 株」并排——总面积一样，行数不对，一眼看出错在哪。</li>
+      <li><b>变式迁移</b>：操场那道改成「走了 14 名男生」，方向反了，防止背套路。</li>
+    </ul>
+    <h4>家里可以接着问的三句</h4>
+    <p>1.「这句话说的是<b>谁和谁的关系</b>？」<br>
+       2.「这个数<b>能直接拿来算吗</b>？它到底是多少？」<br>
+       3.「把答案代回题目，<b>每句话都对得上吗</b>？」</p>
+  </div>
+</div>
+
+<script>
+const TOTAL_SCREENS = 7;
+const st = { screen:0, stars:0, done:new Array(TOTAL_SCREENS).fill(false) };
+
+const stage  = document.getElementById('stage');
+const bottom = document.getElementById('bottom');
+const levelName = document.getElementById('levelName');
+const dotsEl = document.getElementById('dots');
+const starsEl = document.getElementById('stars');
+
+function star(n){
+  st.stars += n;
+  starsEl.textContent = '⭐ ' + st.stars;
+  starsEl.classList.add('bump');
+  setTimeout(()=>starsEl.classList.remove('bump'),200);
+}
+function paintTop(){
+  dotsEl.innerHTML = '';
+  for(let i=0;i<TOTAL_SCREENS;i++){
+    const d = document.createElement('div');
+    d.className = 'dot' + (st.done[i] ? ' ok' : (i===st.screen ? ' on' : ''));
+    dotsEl.appendChild(d);
+  }
+}
+function btn(label, fn, cls, parent){
+  const b = document.createElement('button');
+  b.className = 'btn ' + (cls||'');
+  b.textContent = label;
+  b.onclick = fn;
+  (parent||bottom).appendChild(b);
+  return b;
+}
+function go(i){
+  st.screen = i;
+  stage.innerHTML = ''; bottom.innerHTML = ''; stage.scrollTop = 0;
+  paintTop();
+  SCREENS[i]();
+}
+function finishAndNext(i){
+  st.done[i] = true;
+  paintTop();
+  go(Math.min(i+1, TOTAL_SCREENS-1));
+}
+function scrollTo(el){ el && el.scrollIntoView({block:'nearest', behavior:'smooth'}); }
+
+/* 行块：n 行，返回 HTML */
+function rowStack(n, cls){
+  let h = '<div class="rowStack">';
+  for(let i=1;i<=n;i++) h += '<div class="rowBar '+(cls||'')+'">行 ' + i + '</div>';
+  return h + '</div>';
+}
+/* 花圃面积：rows 行，每行 per 株；scale = px / 株 */
+function bed(name, rows, per, scale, cls){
+  let inner = '';
+  for(let i=0;i<rows;i++){
+    inner += '<div class="seg '+cls+'" style="height:'+Math.max(9, per*scale-2)+'px">'+per+'</div>';
+  }
+  return '<div class="bed">'+
+      '<div class="bedRows">'+inner+'</div>'+
+      '<div class="bedTotal">共 '+(rows*per)+' 株</div>'+
+      '<div class="bedCap">'+name+'<br>'+rows+' 行 × 每行 '+per+' 株</div>'+
+    '</div>';
+}
+
+/* =========================================================
+   S0 · 关系句不是数量
+   ========================================================= */
+function S0(){
+  levelName.textContent = '第 1 关 · 读懂关系句';
+  stage.innerHTML = `
+    <div class="qbox"><span class="qtag">题目 4(1)</span>
+      公园新栽月季花和牡丹花各 <span class="hl">306 株</span>，月季花栽了 <span class="hl">9 行</span>，
+      牡丹花比月季花<span class="hl">少 3 行</span>，牡丹花每行有多少株？
+    </div>
+    <div class="ask">先只盯住这一句：<b>「牡丹花比月季花少 3 行」</b>。这里的「3 行」是什么？</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-k="a">牡丹花有 3 行</button>
+      <button class="chip" data-k="b">牡丹花比月季花<b>少掉</b>的行数</button>
+      <button class="chip" data-k="c">牡丹花每行有 3 株</button>
+    </div>
+    <div id="fb"></div>
+    <div id="visual"></div>
+  `;
+  const chips = stage.querySelector('#chips');
+  chips.addEventListener('click', e=>{
+    const c = e.target.closest('.chip'); if(!c || c.disabled) return;
+    if(c.dataset.k === 'b'){
+      c.classList.add('ok'); c.innerHTML = '牡丹花比月季花<b>少掉</b>的行数 <span class="mark">✓</span>';
+      [...chips.children].forEach(x=>{ x.disabled = true; if(x!==c) x.classList.add('no'); });
+      star(1);
+      stage.querySelector('#fb').innerHTML =
+        '<div class="fb good">对。「少 3 行」是<b>两个行数之间的关系</b>，不是行数本身。<br>' +
+        '牡丹花的行数要自己减出来：<b>9 − 3 = 6（行）</b>。下面的图看一遍就明白了 👇</div>';
+      stage.querySelector('#visual').innerHTML = `
+        <div class="beds">
+          <div class="bed">
+            <div class="rowStack" id="roseStack"></div>
+            <div class="bedCap">月季花<br>9 行</div>
+          </div>
+          <div class="bed" style="justify-content:center">
+            <div style="font-size:12px;font-weight:900;color:#e07a00;text-align:center;line-height:1.6">
+              少的 3 行<br><span style="font-size:20px">↓</span><br>9 − 3 = 6
+            </div>
+          </div>
+          <div class="bed">
+            <div class="rowStack" id="peonyStack"></div>
+            <div class="bedCap">牡丹花<br>6 行</div>
+          </div>
+        </div>
+        <div class="fb tip">看得见：牡丹花的行数<b>不是 3 行</b>，是 9 行里少掉 3 行、剩下 6 行。</div>
+      `;
+      // 画出被划掉的 3 行 + 牡丹花 6 行
+      const rose = stage.querySelector('#roseStack');
+      rose.innerHTML = '';
+      for(let i=1;i<=9;i++){
+        const d = document.createElement('div');
+        d.className = 'rowBar' + (i>6 ? ' cut' : '');
+        d.textContent = '行 ' + i;
+        rose.appendChild(d);
+      }
+      const pe = stage.querySelector('#peonyStack');
+      for(let i=1;i<=6;i++){
+        const d = document.createElement('div');
+        d.className = 'rowBar grow';
+        d.style.animationDelay = (i*90)+'ms';
+        d.textContent = '行 ' + i;
+        pe.appendChild(d);
+      }
+      const b = btn('下一步：算每行株数 →', ()=>finishAndNext(0), 'green');
+    }else{
+      c.classList.add('no');
+      stage.querySelector('#fb').innerHTML =
+        '<div class="fb bad">'+(c.dataset.k==='a'
+          ? '如果牡丹花只有 3 行，那它比月季花少了 <b>6</b> 行，跟题目说的「少 3 行」对不上。'
+          : '「3」是行数之间的关系，跟每行多少株没有关系。')+'</div>';
+    }
+  });
+}
+
+/* =========================================================
+   S1 · 示范：完整解一遍 306 ÷ (9−3)
+   ========================================================= */
+function S1(){
+  levelName.textContent = '第 2 关 · 看老师做一遍';
+  stage.innerHTML = `
+    <div class="qbox" style="font-size:14px"><span class="qtag">题目 4(1)</span>
+      月季花、牡丹花<b>各 306 株</b>；月季花 9 行，牡丹花比月季花少 3 行。牡丹花每行多少株？
+    </div>
+    <div id="steps"></div>
+    <div id="vis"></div>
+  `;
+  const steps = stage.querySelector('#steps');
+
+  function addStep(no, title, html, cls){
+    const d = document.createElement('div');
+    d.className = 'stepCard' + (cls ? ' ' + cls : '');
+    d.innerHTML = '<div class="num">'+no+'</div><div class="body"><div class="title">'+title+'</div><div class="val">'+html+'</div></div>';
+    steps.appendChild(d);
+    scrollTo(d);
+  }
+
+  const b1 = btn('第 ① 步：牡丹花有几行？', ()=>{
+    addStep(1, '行数（牡丹花）', '9 − 3 = <span style="color:#e0509c">6</span> 行');
+    b1.remove();
+    const b2 = btn('第 ② 步：牡丹花每行多少株？', ()=>{
+      addStep(2, '每行株数 = 总株数 ÷ 行数', '306 ÷ 6 = <span style="color:#0f9d58">51</span> 株', 'key');
+      stage.querySelector('#vis').innerHTML = `
+        <div class="beds">
+          ${bed('月季花', 9, 34, 0.62, 'rose')}
+          ${bed('牡丹花', 6, 51, 0.62, 'peony')}
+        </div>
+        <div class="fb tip">两片花圃的<b>株数一样多（各 306 株）</b>，所以两条一样高。<br>
+        牡丹花行数少了，每行的株数就得多——一行 51 株。</div>
+      `;
+      scrollTo(stage.querySelector('#vis'));
+      b2.remove();
+      const ans = document.createElement('div');
+      ans.className = 'fb good';
+      ans.innerHTML = '答：牡丹花每行有 <b>51 株</b>。<br>验算：6 行 × 51 株 = <b>306 株</b> ✔ 正好是题目说的 306 株。';
+      stage.appendChild(ans);
+      scrollTo(ans);
+      const b3 = btn('我来试试新题 →', ()=>{ star(1); finishAndNext(1); }, 'green');
+    });
+    scrollTo(b2);
+  });
+}
+
+/* =========================================================
+   S2 · 跟着做：填空
+   ========================================================= */
+function S2(){
+  levelName.textContent = '第 3 关 · 跟着做一遍';
+  // 郁金香、向日葵各 480 株；郁金香 8 行；向日葵多 2 行 → 10 行 → 48 株
+  const total = 480, base = 8, diff = 2, rows = base + diff, per = total / rows;
+  stage.innerHTML = `
+    <div class="qbox"><span class="qtag">新题</span>
+      花圃里新栽郁金香和向日葵各 <span class="hl">480 株</span>。郁金香栽了 <span class="hl">8 行</span>，
+      向日葵比郁金香<span class="hl">多 2 行</span>。向日葵每行有多少株？
+    </div>
+    <div class="ask">还是三小步，填一填：</div>
+    <div class="pcard">
+      <div class="stepCard"><div class="num">1</div><div class="body">
+        <div class="title">向日葵有几行？（「多 2 行」要加）</div>
+        <div class="inpRow"><span class="unit">8 + 2 =</span>
+          <input class="inp" id="i1" inputmode="numeric" placeholder="?"><span class="unit">行</span></div>
+        <div id="f1"></div>
+      </div></div>
+      <div class="stepCard" style="opacity:.45" id="s2"><div class="num">2</div><div class="body">
+        <div class="title">向日葵每行多少株？</div>
+        <div class="inpRow"><span class="unit" id="e2">480 ÷ 10 =</span>
+          <input class="inp" id="i2" inputmode="numeric" placeholder="?" disabled><span class="unit">株</span></div>
+        <div id="f2"></div>
+      </div></div>
+    </div>
+    <div id="finale"></div>
+  `;
+  const i1 = stage.querySelector('#i1'), i2 = stage.querySelector('#i2');
+
+  function check(inp, right, fbEl, onOk){
+    const v = parseInt(inp.value, 10);
+    if(isNaN(v)) return;
+    if(v === right){
+      inp.classList.remove('no'); inp.classList.add('ok'); inp.disabled = true;
+      fbEl.innerHTML = '<div class="fb good">✓</div>';
+      star(1); onOk && onOk();
+    }else{
+      inp.classList.remove('ok'); inp.classList.add('no');
+      fbEl.innerHTML = '<div class="fb bad">' + (inp===i1
+        ? '「比郁金香多 2 行」＝ 8 行再加上 2 行。'
+        : '向日葵一共 480 株，平均分到 <b>'+rows+' 行</b>里，每行多少株？') + '</div>';
+      setTimeout(()=>inp.classList.remove('no'), 420);
+    }
+  }
+  i1.addEventListener('input', ()=>check(i1, rows, stage.querySelector('#f1'), ()=>{
+    stage.querySelector('#s2').style.opacity = 1; i2.disabled = false;
+    stage.querySelector('#e2').textContent = total + ' ÷ ' + rows + ' =';
+    i2.focus();
+  }));
+  i2.addEventListener('input', ()=>check(i2, per, stage.querySelector('#f2'), ()=>{
+    stage.querySelector('#finale').innerHTML =
+      '<div class="fb good">答：向日葵每行有 <b>'+per+' 株</b>。<br>验算：'+rows+' 行 × '+per+' 株 = '+(rows*per)+' 株 ✔</div>' +
+      '<div class="beds" style="margin-top:10px">'+
+        bed('郁金香', 8, 60, 0.4, 'rose') + bed('向日葵', 10, 48, 0.4, 'peony') +
+      '</div>';
+    scrollTo(stage.querySelector('#finale'));
+    const b = btn('继续 →', ()=>finishAndNext(2), 'green');
+  }));
+}
+
+/* =========================================================
+   S3 · 辨错：306÷3 错在哪
+   ========================================================= */
+function S3(){
+  levelName.textContent = '第 4 关 · 抓出错误算式';
+  stage.innerHTML = `
+    <div class="ask">回到第 4(1) 题。这是刚才那道题的两种写法：</div>
+    <div class="pcard" style="gap:6px">
+      <div class="fb bad" style="margin:0;font-size:14px">❌ 错解：306 ÷ 3 = 102（株）</div>
+      <div class="fb good" style="margin:0;font-size:14px">✅ 正解：9 − 3 = 6（行）　306 ÷ 6 = 51（株）</div>
+    </div>
+    <div class="ask">错解里的「3」是题目里的哪个数？</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-k="x">牡丹花的行数</button>
+      <button class="chip" data-k="y">牡丹花比月季花<b>少掉</b>的行数，不是牡丹花的行数</button>
+      <button class="chip" data-k="z">牡丹花每行的株数</button>
+    </div>
+    <div id="fb"></div>
+  `;
+  const chips = stage.querySelector('#chips');
+  chips.addEventListener('click', e=>{
+    const c = e.target.closest('.chip'); if(!c) return;
+    if(c.dataset.k === 'y'){
+      c.classList.add('ok'); c.innerHTML = '牡丹花比月季花<b>少掉</b>的行数，不是牡丹花的行数 <span class="mark">✓</span>';
+      [...chips.children].forEach(x=>x.disabled = true);
+      star(1);
+      reveal();
+    }else{
+      c.classList.add('no');
+      stage.querySelector('#fb').innerHTML =
+        '<div class="fb bad">如果牡丹花真是 3 行，那它比 9 行少了 6 行，题目可不是这么说的。</div>';
+    }
+  });
+
+  function reveal(){
+    stage.querySelector('#fb').innerHTML = `
+      <div class="fb tip">三种摆法都是 306 株，只是行数不同 👇</div>
+      <div class="beds" style="margin-top:6px">
+        ${bed('月季花（题目）', 9, 34, 0.5, 'rose')}
+        ${bed('错解 306÷3', 3, 102, 0.5, 'bad')}
+        ${bed('正解 306÷6', 6, 51, 0.5, 'peony')}
+      </div>
+      <div class="fb bad" style="margin-top:10px">
+        发现没有：<b>三片花圃的株数都是 306 株</b>，所以 3 × 102 = 306 <b>居然也对得上</b>！<br>
+        可是错解让牡丹花只栽 <b>3 行</b>，那就比月季花少 6 行了 —— 不符合题目说的「少 3 行」。
+      </div>
+      <div class="fb good">
+        所以验算要<b>对着题目的条件查</b>，不能只看「乘回去等于 306」：<br>
+        行数对不对？6 行 ✔（9 − 3）　每行 51 株 ✔（6 × 51 = 306）
+      </div>
+    `;
+    scrollTo(stage.querySelector('#fb'));
+    const b = btn('下一题：操场上的男女生 →', ()=>finishAndNext(3), 'green');
+  }
+}
+
+/* =========================================================
+   S4 · 示范：操场上的男女生（时间顺序）
+   ========================================================= */
+function S4(){
+  levelName.textContent = '第 5 关 · 看清「后来」';
+  stage.innerHTML = `
+    <div class="qbox"><span class="qtag">题目 5</span>
+      操场上原来有 <span class="hl">72 名学生</span>，又来了 <span class="hl">18 名女生</span>后，
+      男生和女生的人数<span class="hl">同样多</span>。操场上原来男生、女生各有多少名？
+    </div>
+    <div class="ask">「同样多」说的是<b>什么时候</b>的事？</div>
+    <div class="chips" id="chips">
+      <button class="chip" data-k="x">原来 72 名的时候</button>
+      <button class="chip" data-k="y">又来了 18 名女生<b>以后</b>的时候</button>
+    </div>
+    <div id="fb"></div>
+    <div id="steps"></div>
+  `;
+  const chips = stage.querySelector('#chips');
+  chips.addEventListener('click', e=>{
+    const c = e.target.closest('.chip'); if(!c || c.disabled) return;
+    if(c.dataset.k === 'y'){
+      c.classList.add('ok'); c.innerHTML = '又来了 18 名女生<b>以后</b>的时候 <span class="mark">✓</span>';
+      [...chips.children].forEach(x=>{ x.disabled = true; if(x!==c) x.classList.add('no'); });
+      star(1);
+      stage.querySelector('#fb').innerHTML =
+        '<div class="fb good">对。<b>原来</b>男女生并不知道各多少，是<b>后来</b>才一样多。所以要先把「后来」算出来。</div>';
+      runSteps();
+    }else{
+      c.classList.add('no');
+      stage.querySelector('#fb').innerHTML =
+        '<div class="fb bad">如果原来就一样多，那后来又来了 18 名女生，怎么可能还是一样多？</div>';
+    }
+  });
+
+  function runSteps(){
+    const steps = stage.querySelector('#steps');
+
+    function addBar(title, inner, capL, capR){
+      const d = document.createElement('div');
+      d.className = 'tl';
+      d.style.marginTop = '2px';
+      d.innerHTML =
+        '<div class="tlHead"><span>'+title+'</span></div>'+
+        '<div class="people">'+inner+'</div>'+
+        (capL||capR ? '<div class="split"><span>'+(capL||'')+'</span><span>'+(capR||'')+'</span></div>' : '');
+      steps.appendChild(d);
+      scrollTo(d);
+    }
+    function addStep(no, title, html, cls){
+      const d = document.createElement('div');
+      d.className = 'stepCard' + (cls ? ' ' + cls : '');
+      d.innerHTML = '<div class="num">'+no+'</div><div class="body"><div class="title">'+title+'</div><div class="val">'+html+'</div></div>';
+      steps.appendChild(d);
+      scrollTo(d);
+    }
+
+    addBar('原来', '<div class="pb unk" style="flex:1 0 0">72 名，男女生各多少还不知道</div>',
+           '一共 72 名', '');
+
+    const b1 = btn('第 ① 步：后来一共多少人？', ()=>{
+      addBar('后来（来了 18 名女生）',
+        '<div class="pb unk" style="flex:72 0 0">原来 72</div>'+
+        '<div class="pb new" style="flex:18 0 0">新来 18</div>',
+        '原来的 72 名', '新来 18 名');
+      addStep(1, '后来总人数', '72 + 18 = <span style="color:#0e9aa7">90</span> 人');
+      b1.remove();
+      const b2 = btn('第 ② 步：后来男、女生各多少？', ()=>{
+        addBar('后来（男 = 女）',
+          '<div class="pb boy" style="flex:45 0 0">男 45</div>'+
+          '<div class="pb girl" style="flex:45 0 0">女 45</div>',
+          '90 名平分成两份', '各 45 名');
+        addStep(2, '后来人数（平分）', '90 ÷ 2 = <span style="color:#2f6fed">45</span> 人', 'key');
+        b2.remove();
+        const b3 = btn('第 ③ 步：原来各有多少？', ()=>{
+          addBar('后来 = 原来男生 + 原来女生 + 新来 18',
+            '<div class="pb boy" style="flex:45 0 0">男 45</div>'+
+            '<div class="pb girl" style="flex:27 0 0">女 27</div>'+
+            '<div class="pb new" style="flex:18 0 0">新来 18</div>',
+            '男生没变，还是 45 名', '女生 27 + 新来 18 = 45');
+          addStep(3, '回到原来',
+            '男生：<b>没有变，还是 45 人</b><br>女生：45 − 18 = <span style="color:#e0509c">27</span> 人');
+          b3.remove();
+          const ans = document.createElement('div');
+          ans.className = 'fb good';
+          ans.innerHTML = '答：原来男生 <b>45 名</b>，女生 <b>27 名</b>。<br>' +
+            '验算：45 + 27 = <b>72</b> ✔ 原来的总数；27 + 18 = 45 ✔ 后来男女生一样多。';
+          stage.appendChild(ans);
+          scrollTo(ans);
+          const b4 = btn('我来试试反过来的一道 →', ()=>{ star(1); finishAndNext(4); }, 'green');
+        });
+        scrollTo(b3);
+      });
+      scrollTo(b2);
+    });
+  }
+}
+
+/* =========================================================
+   S5 · 反思 + 独立变式（方向反过来）
+   ========================================================= */
+function S5(){
+  levelName.textContent = '第 6 关 · 自己来';
+  // 原来 86 名；走了 14 名男生后男女生同样多 → 后来 72，各 36；原来女生 36，男生 50
+  const start = 86, left = 14, later = start - left, each = later / 2, boy = each + left, girl = each;
+
+  stage.innerHTML = `
+    <div class="pcard">
+      <div class="ask">先看看刚才那个错法，问题出在哪：</div>
+      <div class="fb bad" style="margin:0">72 ÷ 2 = 36　36 − 18 = 18<br><span style="font-weight:900">答：男生 36 名，女生 18 名</span></div>
+      <div class="tl" id="wrongTl">
+        <div class="tlHead"><span>按她的答案排一排</span><span>一共 54 名</span></div>
+        <div class="people">
+          <div class="pb boy" style="flex:36 0 0">男 36</div>
+          <div class="pb girl" style="flex:18 0 0">女 18</div>
+        </div>
+        <div class="split"><span>男 36 + 女 18 = 54</span><span>可是原来有 72 名</span></div>
+      </div>
+      <div id="fbWhy"></div>
+      <div class="btn ghost small" id="whyBtn" style="align-self:flex-start">为什么少了 18 名？</div>
+    </div>
+
+    <div class="pcard">
+      <div class="qbox" style="font-size:14px"><span class="qtag">换你来做</span>
+        操场上原来有 <b>86 名学生</b>，走了 <b>14 名男生</b>后，男生和女生的人数同样多。
+        操场上原来男生、女生各有多少名？
+      </div>
+      <div class="sub">注意：这次是「走了」，走的还是<b>男生</b>。</div>
+      <div class="inpRow"><span class="unit">原来男生</span>
+        <input class="inp" id="ib" inputmode="numeric" placeholder="?"><span class="unit">名</span></div>
+      <div class="inpRow"><span class="unit">原来女生</span>
+        <input class="inp" id="ig" inputmode="numeric" placeholder="?"><span class="unit">名</span></div>
+      <div class="inpRow"><button class="btn ghost small" id="hintBtn">给个提示</button></div>
+      <div id="fbP"></div>
+    </div>
+    <div id="finale"></div>
+  `;
+
+  const whyBtn = stage.querySelector('#whyBtn');
+  whyBtn.onclick = ()=>{
+    whyBtn.remove();
+    stage.querySelector('#fbWhy').innerHTML =
+      '<div class="fb tip">她算出的 54 名，比原来的 72 名<b>少了 18 名</b> —— 少的正是那 18 名新来的女生，' +
+      '因为她在「平分」时把她们算进去了一次，减的时候又把她们减掉了一次。<br>' +
+      '<b>人数不会凭空消失</b>，这就是最好的验算信号。</div>';
+    scrollTo(stage.querySelector('#fbWhy'));
+  };
+
+  const ib = stage.querySelector('#ib'), ig = stage.querySelector('#ig');
+  const fb = stage.querySelector('#fbP');
+  let okb = false, okg = false;
+
+  const hintBtn = stage.querySelector('#hintBtn');
+  hintBtn.onclick = ()=>{
+    fb.innerHTML = '<div class="fb tip">① 走了 14 名男生后，操场上一共 ' + start + ' − ' + left + ' = <b>' + later + '</b> 人<br>' +
+      '② 这时男 = 女，各 ' + later + ' ÷ 2 = <b>' + each + '</b> 人<br>' +
+      '③ 男生原来要多 14 名：' + each + ' + 14 = ?　女生没变：' + each + ' 人</div>';
+    scrollTo(fb);
+  };
+
+  function judge(inp, right, isBoy){
+    const v = parseInt(inp.value, 10);
+    if(isNaN(v)) return;
+    if(v === right){
+      inp.classList.add('ok'); inp.disabled = true;
+      if(isBoy) okb = true; else okg = true;
+      star(1);
+      if(okb && okg){
+        fb.innerHTML = '<div class="fb good">全对：原来男生 <b>' + boy + ' 名</b>，女生 <b>' + girl + ' 名</b>。<br>' +
+          '验算：' + boy + ' + ' + girl + ' = ' + (boy+girl) + ' ✔ 原来一共 ' + start + ' 名；' +
+          boy + ' − ' + left + ' = ' + (boy-left) + ' ✔ 走后和女生一样多。</div>';
+        scrollTo(fb);
+        if(hintBtn) hintBtn.remove();
+        const b = btn('通关总结 🎉', ()=>finishAndNext(5), 'green');
+      }else{
+        fb.innerHTML = '<div class="fb good">这一项对了，还有一项 👇</div>';
+      }
+    }else{
+      inp.classList.remove('ok'); inp.classList.add('no');
+      fb.innerHTML = '<div class="fb bad">先算「后来一共多少人」（' + start + ' ' + (isBoy?'−':'−') + ' ' + left +
+        '），再平分，最后别忘了把走掉的 ' + left + ' 名男生补回来。</div>';
+      setTimeout(()=>inp.classList.remove('no'), 420);
+    }
+  }
+  ib.addEventListener('input', ()=>judge(ib, boy, true));
+  ig.addEventListener('input', ()=>judge(ig, girl, false));
+}
+
+/* =========================================================
+   S6 · 总结
+   ========================================================= */
+function S6(){
+  levelName.textContent = '通关 · 两句话';
+  st.done[6] = true; paintTop();
+  stage.innerHTML = `
+    <div class="big">🎉 通关！⭐ ${st.stars}</div>
+    <div class="rule">
+      ① 「比…<em>多</em>几 / <em>少</em>几」不是数量，<br>
+      &nbsp;&nbsp;&nbsp;只是<b>关系</b>——先把真正的量算出来，再除。<br><br>
+      ② 「同样多」说的是<em>变化以后</em>那一刻：<br>
+      &nbsp;&nbsp;&nbsp;先算变化后的总数 → 平分 → 再还原。
+    </div>
+    <div class="list">
+      <div class="li"><div class="k">1</div><div><b>关系词不能当数用。</b>少 3 行 ≠ 3 行；多了 18 人 ≠ 一共 18 人。</div></div>
+      <div class="li"><div class="k">2</div><div><b>先问「现在是几个人 / 几行」。</b>中间那一步算出来，题就只剩一步了。</div></div>
+      <div class="li"><div class="k">3</div><div><b>验算要对着条件查。</b>3 × 102 = 306 也算得通，可牡丹花不是 3 行。数字对 ≠ 题意对。</div></div>
+    </div>
+    <div class="beds" style="margin-top:4px">
+      ${bed('月季花', 9, 34, 0.45, 'rose')}
+      ${bed('牡丹花', 6, 51, 0.45, 'peony')}
+    </div>
+    <div class="fb good" style="text-align:center">两片一样高：株数相同，行数不同，每行株数就不同。</div>
+  `;
+  btn('再玩一遍', ()=>{
+    st.stars = 0; st.done = new Array(TOTAL_SCREENS).fill(false); starsEl.textContent = '⭐ 0'; go(0);
+  }, 'ghost');
+  btn('看两道题的解答', ()=>{
+    if(stage.querySelector('#ansBox')) return;
+    stage.querySelector('.rule').insertAdjacentHTML('afterend',
+      '<div class="fb tip" id="ansBox"><b>4(1)</b> 9 − 3 = 6（行）　306 ÷ 6 = <b>51（株）</b><br>' +
+      '<b>5</b> 72 + 18 = 90（人）　90 ÷ 2 = 45（人）　男生 <b>45</b> 名，女生 45 − 18 = <b>27</b> 名</div>');
+    scrollTo(stage.querySelector('#ansBox'));
+  }, 'green');
+}
+
+const SCREENS = [S0, S1, S2, S3, S4, S5, S6];
+const overlay = document.getElementById('overlay');
+document.getElementById('btnInfo').onclick = ()=>overlay.classList.add('on');
+document.getElementById('btnClose').onclick = ()=>overlay.classList.remove('on');
+overlay.addEventListener('click', e=>{ if(e.target === overlay) overlay.classList.remove('on'); });
+
+go(0);
+</script>
+</body>
+</html>
