@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>数学小侦探：寻找隐藏的秘密线索（进阶版）</title>
+<style>
+  :root {
+    --bg: #FFF9F2;
+    --card: #FFFFFF;
+    --primary: #FF7B54;
+    --primary-dark: #E55B34;
+    --secondary: #4EA8DE;
+    --secondary-dark: #2B84BC;
+    --success: #4BB543;
+    --success-bg: #EBF9E9;
+    --warn: #F4A261;
+    --warn-bg: #FFF4E6;
+    --error: #E63946;
+    --error-bg: #FDECEF;
+    --purple: #9B72CF;
+    --purple-bg: #F4EEFA;
+    --pink: #FF6B9D;
+    --text: #3D342F;
+    --muted: #7D7068;
+    --border: #F0E4D7;
+    --shadow: 0 8px 24px rgba(120, 85, 60, 0.08);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 10%, #FFE8D6 0%, transparent 25%),
+      radial-gradient(circle at 90% 85%, #E0F4FF 0%, transparent 28%);
+    overflow-x: hidden;
+  }
+
+  /* Confetti Canvas & Floating Praise */
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .praise-toast {
+    position: fixed;
+    top: 22%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    background: linear-gradient(135deg, #FF7B54, #FF6B9D);
+    color: #fff;
+    font-size: 24px;
+    font-weight: 900;
+    padding: 12px 28px;
+    border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(255, 107, 157, 0.38);
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .praise-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .app-container {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 20px 16px 64px;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #FFB26B, #FF7B54);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 10px rgba(255, 123, 84, 0.3);
+  }
+
+  .brand-title {
+    font-size: 20px;
+    font-weight: 800;
+    margin: 0;
+    color: var(--text);
+  }
+
+  .brand-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .top-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .star-badge {
+    background: #FFF6D6;
+    border: 2px solid #FFD166;
+    color: #9A6700;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: #F7F1EB;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 700;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { background: #EFE4D8; transform: translateY(-1px); }
+
+  /* Progress Map */
+  .progress-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .nav-step {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-step:hover { transform: translateY(-2px); border-color: #FFD0B8; }
+  .nav-step.active {
+    border-color: var(--primary);
+    background: #FFF3EC;
+    box-shadow: 0 4px 14px rgba(255, 123, 84, 0.18);
+  }
+  .nav-step.done {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+
+  .nav-step .step-emoji { font-size: 22px; display: block; margin-bottom: 2px; }
+  .nav-step .step-name { font-size: 13px; font-weight: 800; display: block; }
+  .nav-step .step-tag {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-top: 2px;
+  }
+  .nav-step.done::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--success);
+    color: #fff;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 18px;
+    font-weight: 800;
+  }
+
+  /* Sub-progress bar for 3 alternating pairs */
+  .pair-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .pair-chip {
+    flex: 1;
+    min-width: 150px;
+    background: #FAF5F0;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  .pair-chip:hover { border-color: #FFD0B8; }
+  .pair-chip.active {
+    background: #FFF2E8;
+    border-color: var(--primary);
+    color: var(--primary-dark);
+  }
+  .pair-chip.done {
+    background: var(--success-bg);
+    border-color: #9AD995;
+    color: #1E6B18;
+  }
+
+  /* Main Card */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px 24px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .mode-example { background: #E3F2FD; color: #1565C0; }
+  .mode-practice { background: #FFF0E6; color: #D94E1F; }
+  .mode-independent { background: #FCE8F3; color: #AD1457; }
+  .mode-boss { background: var(--purple-bg); color: #6B3FA0; }
+
+  .level-title {
+    font-size: 21px;
+    font-weight: 900;
+    margin: 0 0 14px;
+    color: var(--text);
+  }
+
+  .problem-box {
+    background: #FFFBF6;
+    border: 2px dashed #F3C6A5;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+
+  .hl-num {
+    background: #FFE5B4;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #9A4D00;
+  }
+  .hl-key {
+    background: #D8F3DC;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #1B6B36;
+  }
+  .hl-trap {
+    background: #FFD6E0;
+    padding: 2px 7px;
+    border-radius: 8px;
+    font-weight: 800;
+    color: #A61C3C;
+  }
+
+  /* Visual Stage */
+  .visual-stage {
+    background: #F8FBFF;
+    border: 2px solid #D9ECFA;
+    border-radius: 16px;
+    padding: 16px;
+    margin: 14px 0;
+    text-align: center;
+  }
+
+  .visual-caption {
+    font-size: 14px;
+    color: var(--secondary-dark);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  /* Mistake comparison box */
+  .mistake-card {
+    background: var(--error-bg);
+    border: 2px solid #F7B5BE;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .mistake-title {
+    font-weight: 800;
+    color: var(--error);
+    font-size: 16px;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Stepper in Worked Example */
+  .step-card {
+    background: #FFFFFF;
+    border: 2px solid #E7DFD8;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 10px 0;
+    transition: all 0.25s;
+  }
+  .step-card.revealed {
+    border-color: var(--secondary);
+    background: #F4FAFF;
+  }
+  .step-card.bridge {
+    border-color: #FFB703;
+    background: #FFFDF0;
+  }
+  .step-header {
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .step-badge {
+    background: var(--secondary);
+    color: #fff;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+  }
+  .step-badge.gold { background: #F59E0B; }
+  .step-badge.green { background: var(--success); }
+
+  .equation {
+    font-size: 19px;
+    font-weight: 900;
+    color: #1D4E89;
+    background: #FFFFFF;
+    display: inline-block;
+    padding: 5px 14px;
+    border-radius: 12px;
+    border: 2px solid #CFE5F7;
+    margin: 4px 0;
+  }
+
+  /* Interactive Choices & Inputs */
+  .question-prompt {
+    font-size: 17px;
+    font-weight: 800;
+    margin: 14px 0 10px;
+    color: var(--text);
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .choice-btn {
+    text-align: left;
+    background: #FFFFFF;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .choice-btn:hover {
+    border-color: var(--primary);
+    background: #FFF8F4;
+    transform: translateX(3px);
+  }
+  .choice-btn.correct {
+    border-color: var(--success);
+    background: var(--success-bg);
+    color: #1E6B18;
+  }
+  .choice-btn.wrong {
+    border-color: var(--error);
+    background: var(--error-bg);
+    color: #A61C3C;
+  }
+
+  .calc-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #FAF6F2;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    margin: 8px 0;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .num-input {
+    width: 82px;
+    padding: 8px 10px;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+    border: 2px solid #D5C5B8;
+    border-radius: 10px;
+    outline: none;
+    color: var(--text);
+    background: #fff;
+  }
+  .num-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,123,84,0.18); }
+
+  .op-select {
+    padding: 8px 10px;
+    font-size: 18px;
+    font-weight: 800;
+    border: 2px solid #D5C5B8;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+  }
+
+  /* Feedback Box */
+  .feedback {
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-top: 10px;
+    font-size: 15px;
+    font-weight: 700;
+    display: none;
+    animation: fadeIn 0.25s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--success-bg); border: 2px solid #9AD995; color: #1E6B18; }
+  .feedback.err { background: var(--warn-bg); border: 2px solid #F7C59F; color: #9C4200; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 20px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(255, 123, 84, 0.3);
+  }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--secondary);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(78, 168, 222, 0.3);
+  }
+  .btn-secondary:hover { background: var(--secondary-dark); transform: translateY(-1px); }
+  .btn-ghost {
+    background: #F3ECE5;
+    color: var(--text);
+  }
+  .btn-ghost:hover { background: #E7DDD3; }
+
+  /* Visual Mini Diagrams */
+  .box-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 8px 0;
+  }
+  .mooncake-box {
+    background: #FFF2CC;
+    border: 2px solid #E6B800;
+    border-radius: 12px;
+    padding: 8px 10px;
+    min-width: 88px;
+  }
+  .dots { font-size: 17px; letter-spacing: 2px; }
+  .box-label { font-size: 12px; font-weight: 800; color: #8A6100; margin-top: 4px; }
+
+  .flower-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+    margin: 8px 0;
+  }
+  .flower-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .row-bar {
+    height: 18px;
+    border-radius: 9px;
+    display: inline-block;
+  }
+
+  .scale-box {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+  }
+  .team-card {
+    background: #fff;
+    border: 2px solid #CFE5F7;
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-width: 165px;
+  }
+
+  /* Tip Banner */
+  .secret-rule {
+    background: linear-gradient(135deg, #FFF7E0, #FFEED9);
+    border: 2px solid #FFD166;
+    border-radius: 16px;
+    padding: 13px 16px;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #7A4B00;
+  }
+
+  /* Certificate */
+  .cert-card {
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF3DC 100%);
+    border: 6px double #F4A261;
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+    position: relative;
+  }
+  .cert-title {
+    font-size: 28px;
+    font-weight: 900;
+    color: #D95D39;
+    margin: 8px 0;
+  }
+  .cert-name-input {
+    font-size: 22px;
+    font-weight: 900;
+    text-align: center;
+    border: none;
+    border-bottom: 3px solid #FF7B54;
+    background: transparent;
+    color: #3D342F;
+    width: 180px;
+    outline: none;
+    margin: 6px 0 12px;
+  }
+  .badge-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+  }
+  .medal {
+    background: #fff;
+    border: 2px solid #FFD166;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #8A5A00;
+  }
+
+  /* Parent Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(40, 30, 20, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 20px;
+    max-width: 640px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 24px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-top: 0; color: var(--primary-dark); }
+  .modal ul { padding-left: 20px; }
+  .modal li { margin-bottom: 8px; }
+
+  @media (max-width: 600px) {
+    .progress-nav { grid-template-columns: repeat(2, 1fr); }
+    .problem-box { font-size: 16px; }
+    .equation { font-size: 17px; }
+    .card { padding: 18px 14px; }
+    .praise-toast { font-size: 19px; padding: 10px 22px; }
+  }
+
+  /* 站点返回栏（仅博客版） */
+  .backbar{width:100%;max-width:880px;flex:0 0 auto;padding:0 2px 12px}
+  .backbar a{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:#3d3d3a;text-decoration:none;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.05)}
+  .backbar a:hover{background:#fff}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="praise-toast" id="praiseToast">🌸 太棒啦！</div>
+
+<div class="backbar"><a href="/categories/xiaoyudi/math/">← 返回小羽滴 · 数学</a></div>
+<div class="app-container">
+  <!-- Top Bar -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🔍</div>
+      <div>
+        <h1 class="brand-title">数学小侦探：寻找隐藏线索</h1>
+        <p class="brand-sub">每关 3 组“示范 → 实战”交替闯关，答对有漫天散花奖励！</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="star-badge">⭐ <span id="starCount">0</span> 颗星</div>
+      <button class="icon-btn" id="soundToggle" title="音效开关">🔊 音效开</button>
+      <button class="icon-btn" id="parentGuideBtn">👩‍🏫 家长指南</button>
+    </div>
+  </div>
+
+  <!-- Progress Navigation -->
+  <div class="progress-nav" id="progressNav">
+    <div class="nav-step active" data-level="0">
+      <span class="step-emoji">🥮</span>
+      <span class="step-name">第1关 单位放大镜</span>
+      <span class="step-tag">3组交替 · 先求总数</span>
+    </div>
+    <div class="nav-step" data-level="1">
+      <span class="step-emoji">🌺</span>
+      <span class="step-name">第2关 翻译小助手</span>
+      <span class="step-tag">3组交替 · 相差→实际</span>
+    </div>
+    <div class="nav-step" data-level="2">
+      <span class="step-emoji">⚖️</span>
+      <span class="step-name">第3关 时空魔法秤</span>
+      <span class="step-tag">3组交替 · 变化后平分</span>
+    </div>
+    <div class="nav-step" data-level="3">
+      <span class="step-emoji">🐻</span>
+      <span class="step-name">第4关 抓错小法官</span>
+      <span class="step-tag">混合终极挑战</span>
+    </div>
+  </div>
+
+  <!-- Main Stage -->
+  <div class="card" id="mainStage"></div>
+</div>
+
+<!-- Parent Guide Modal -->
+<div class="modal-backdrop" id="parentModal">
+  <div class="modal">
+    <h3>👩‍🏫 给爸爸妈妈的陪练说明（认知负荷 + 交替实例 + 支架撤除）</h3>
+    <p>这三道错题的共性是：<strong>急着拿题面数字直接列式，跳过了求“隐藏中间量（秘密桥梁）”的步骤</strong>。本进阶版严格按学习科学设计，每一关都包含 <strong>3 组“示范 → 实战”交替实例</strong>（共 9 道实战 + 3 道抓错）：</p>
+    <ul>
+      <li><strong>第 1 组（原错题同构）</strong>：完整错题回放 + 直观图示示范 → 紧跟同构实战（含桥梁选择题提示）。</li>
+      <li><strong>第 2 组（反向变式）</strong>：把“多装”换成“少装”、把“少几行”换成“多几组”、把“又来了”换成“拿走了”，打破孩子死记硬背加减号的机械定势。</li>
+      <li><strong>第 3 组（支架撤除 · 独立挑战）</strong>：示范更精简，实战撤掉选择题提示，让孩子独立识别桥梁并写出两步算式，检验真正掌握！</li>
+    </ul>
+    <p><strong>建议节奏：</strong>不必一次刷完 4 关，每天陪孩子玩 1 关（约 8~10 分钟），保持专注度和散花成就感，效果最好！</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="closeModalBtn">明白啦，开始陪娃闯关！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Confetti & Flower Burst Engine =================
+const confettiCanvas = document.getElementById('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
+let particles = [];
+let animFrameId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const flowerEmojis = ['🌸', '🌺', '🌼', '⭐', '✨', '🎀', '🌷', '🎉'];
+const confettiColors = ['#FF7B54', '#FF6B9D', '#FFD166', '#4EA8DE', '#4BB543', '#B388EB', '#FF9F1C'];
+const praiseWords = ['🌸 太棒啦！', '✨ 神算小侦探！', '🎉 思路超清晰！', '⭐ 完美破案！', '🌺 越来越厉害啦！', '🏆 火眼金睛！'];
+
+let toastTimer = null;
+function showPraise(text) {
+  const el = document.getElementById('praiseToast');
+  el.textContent = text || praiseWords[Math.floor(Math.random() * praiseWords.length)];
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function spawnParticles(originX, originY, count, spreadPower) {
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+    const speed = (4 + Math.random() * 9) * spreadPower;
+    const isEmoji = Math.random() < 0.42;
+    particles.push({
+      x: originX,
+      y: originY,
+      vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 3,
+      vy: Math.sin(angle) * speed - Math.random() * 2,
+      gravity: 0.22 + Math.random() * 0.12,
+      drag: 0.985,
+      size: isEmoji ? (18 + Math.random() * 14) : (7 + Math.random() * 7),
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.2,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      emoji: isEmoji ? flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)] : null,
+      shape: Math.random() < 0.5 ? 'rect' : 'circle',
+      alpha: 1,
+      decay: 0.008 + Math.random() * 0.008
+    });
+  }
+}
+
+function burstConfetti(size = 'small', customPraise = '') {
+  const w = confettiCanvas.width;
+  const h = confettiCanvas.height;
+  showPraise(customPraise);
+
+  if (size === 'small') {
+    spawnParticles(w * 0.5, h * 0.42, 42, 0.95);
+  } else {
+    spawnParticles(w * 0.2, h * 0.65, 55, 1.25);
+    spawnParticles(w * 0.8, h * 0.65, 55, 1.25);
+    setTimeout(() => spawnParticles(w * 0.5, h * 0.35, 50, 1.1), 220);
+  }
+
+  if (!animFrameId) animateConfetti();
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vx *= p.drag;
+    p.vy = p.vy * p.drag + p.gravity;
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rotation += p.rotSpeed;
+    p.alpha -= p.decay;
+
+    if (p.alpha <= 0 || p.y > confettiCanvas.height + 40) {
+      particles.splice(i, 1);
+      continue;
+    }
+
+    cctx.save();
+    cctx.globalAlpha = Math.max(0, p.alpha);
+    cctx.translate(p.x, p.y);
+    cctx.rotate(p.rotation);
+
+    if (p.emoji) {
+      cctx.font = `${p.size}px serif`;
+      cctx.textAlign = 'center';
+      cctx.textBaseline = 'middle';
+      cctx.fillText(p.emoji, 0, 0);
+    } else {
+      cctx.fillStyle = p.color;
+      if (p.shape === 'rect') {
+        cctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.6);
+      } else {
+        cctx.beginPath();
+        cctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+        cctx.fill();
+      }
+    }
+    cctx.restore();
+  }
+
+  if (particles.length > 0) {
+    animFrameId = requestAnimationFrame(animateConfetti);
+  } else {
+    cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    animFrameId = null;
+  }
+}
+
+// ================= Gentle Web Audio =================
+let soundEnabled = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!ctx) ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    if (type === 'ok') {
+      [523.25, 659.25, 783.99].forEach((f, idx) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + idx * 0.08);
+        g.gain.setValueAtTime(0.11, now + idx * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.28);
+        o.start(now + idx * 0.08); o.stop(now + idx * 0.08 + 0.28);
+      });
+    } else if (type === 'err') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(280, now);
+      o.frequency.setValueAtTime(220, now + 0.12);
+      g.gain.setValueAtTime(0.09, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      o.start(now); o.stop(now + 0.3);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.12, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.38);
+      });
+    }
+  } catch (e) {}
+}
+
+// ================= App State =================
+const state = {
+  currentLevel: 0, // 0, 1, 2, 3 (boss), 4 (cert)
+  pairIndex: 0,    // 0, 1, 2 within each level
+  subPhase: 'example', // 'example' | 'practice'
+  exampleStep: 0,
+  practiceStage: 0, // 0: bridge choice (skipped if independent), 1: step1, 2: step2, 3: done
+  completedPairs: { 0: [false, false, false], 1: [false, false, false], 2: [false, false, false] },
+  completedBoss: false,
+  stars: 0,
+  earnedStarsMap: {},
+  bossIndex: 0
+};
+
+function addStar(key, amount = 1) {
+  if (!state.earnedStarsMap[key]) {
+    state.earnedStarsMap[key] = true;
+    state.stars += amount;
+    document.getElementById('starCount').textContent = state.stars;
+  }
+}
+
+function isLevelDone(lvIdx) {
+  if (lvIdx === 3) return state.completedBoss;
+  return state.completedPairs[lvIdx].every(Boolean);
+}
+
+// ================= Level Data (3 Alternating Pairs per Level) =================
+const levels = [
+  {
+    id: 0,
+    emoji: '🥮',
+    name: '第1关：单位放大镜',
+    rule: '🔍 侦探口诀：盒数/排数/天数不能直接除以“每份个数”！必须先用乘法算出【不变的总数】，再用总数除以新的每份数量！',
+    pairs: [
+      {
+        label: '第1组 · 原题同构（多装）',
+        independent: false,
+        example: {
+          title: '示范 1：月饼装盒之谜',
+          problemHTML: '食品厂将做好的月饼装盒打包，如果每盒装 <span class="hl-num">6 个</span>，可以装 <span class="hl-num">120 盒</span>；如果每盒<span class="hl-key">多装 2 个</span>，可以装多少盒？',
+          wrongText: '粗心小熊直接算：120 ÷ 8 = 15（盒）',
+          wrongReason: '警报！120 是【盒】，8 是每盒【个】！单位不同不能直接相除！必须先拆开盒子算一共有多少个月饼！',
+          visualHTML: `
+            <div class="visual-caption">👀 先拆盒求“总个数”，再重新装进大盒子！</div>
+            <div class="box-visual">
+              <div class="mooncake-box"><div class="dots">🥮🥮🥮<br>🥮🥮🥮</div><div class="box-label">1盒 = 6个</div></div>
+              <div style="font-size:20px;font-weight:900;color:#FF7B54;">× 120盒 =</div>
+              <div class="mooncake-box" style="background:#FFE6D5;border-color:#FF7B54;"><div class="dots">🥮×720</div><div class="box-label" style="color:#C94218;">总数：720个</div></div>
+              <div style="font-size:20px;font-weight:900;color:#4EA8DE;">÷ 8个 =</div>
+              <div class="mooncake-box" style="background:#E3F2FD;border-color:#4EA8DE;"><div class="dots">📦×90</div><div class="box-label" style="color:#1565C0;">90 盒！</div></div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 秘密桥梁', badgeClass: 'gold', title: '先算一共有多少个月饼（单位：个）', eq: '120 × 6 = 720（个）', explain: '换盒子时，月饼的总个数永远不变！' },
+            { badge: '第2步 · 翻译条件', badgeClass: '', title: '每盒“多装 2 个”，现在每盒装几个？', eq: '6 + 2 = 8（个）', explain: '原来每盒 6 个，现在变成每盒 8 个。' },
+            { badge: '第3步 · 单位对齐再除', badgeClass: 'green', title: '总个数 ÷ 现在每盒个数 = 盒数', eq: '720 ÷ 8 = 90（盒）', explain: '验算：90 × 8 = 720（个），和 120 × 6 = 720 完全一样！' }
+          ]
+        },
+        practice: {
+          title: '实战 1：草莓蛋糕装盒',
+          problemHTML: '甜品店把小蛋糕装盒，如果每盒装 <span class="hl-num">4 个</span>，可以装 <span class="hl-num">15 盒</span>；如果每盒<span class="hl-key">多装 2 个</span>，可以装多少盒？',
+          bridgeQuestion: '先别急着算！第一步必须先算出哪个【秘密桥梁】？',
+          bridgeOptions: [
+            { text: '直接用 15 盒 ÷ 6 个，算出能装几盒', ok: false, tip: '小心掉坑！15 是【盒】，6 是【个】，单位不一样，不能直接除哦！' },
+            { text: '先算一共有多少个小蛋糕（15 × 4）', ok: true, tip: '一眼锁定不变的【总个数】！' },
+            { text: '先算 15 - 4 = 11 个蛋糕', ok: false, tip: '15 是盒数，4 是每盒个数，相减没有意义哦。想想 15 盒、每盒 4 个，一共多少个？' }
+          ],
+          defaultOp1: '*', defaultOp2: '/',
+          step1Label: '第一步：先算一共有多少个小蛋糕？', step1Unit: '个',
+          checkStep1: (a, op, b, ans) => (op === '*' && ((a === 4 && b === 15) || (a === 15 && b === 4)) && ans === 60)
+            ? { ok: true, msg: '完全正确！一共有 60 个小蛋糕！' }
+            : { ok: false, msg: '提示：每盒 4 个，装了 15 盒，求总数用乘法：15 × 4 = ？' },
+          step2Label: '第二步：每盒多装 2 个（变成每盒 4+2=6 个），60 个蛋糕可以装多少盒？', step2Unit: '盒',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 60 && b === 6 && ans === 10) return { ok: true, msg: '完美通关！验算：10 盒 × 6 个 = 60 个！' };
+            if (a === 15) return { ok: false, msg: '哎呀！不能拿 15 盒去除，要用总数【60 个】除以每盒【6 个】哦！' };
+            if (b === 2) return { ok: false, msg: '注意是“多装 2 个”，现在每盒是 4 + 2 = 6 个，不是 2 个！' };
+            return { ok: false, msg: '提示：用总数 60 除以现在每盒装的 6 个，60 ÷ 6 = ？' };
+          }
+        }
+      },
+      {
+        label: '第2组 · 反向变式（少装）',
+        independent: false,
+        example: {
+          title: '示范 2：操场排队变阵型',
+          problemHTML: '同学们排队做操，如果每排站 <span class="hl-num">8 人</span>，可以站 <span class="hl-num">12 排</span>；如果每排<span class="hl-trap">少站 2 人</span>，可以站多少排？',
+          wrongText: '粗心小熊直接算：12 ÷ 6 = 2（排）',
+          wrongReason: '警报！每排站的人变少了，排数应该变多才对，怎么反而变成 2 排了？因为 12 是【排】，不能直接除以每排【6 人】！',
+          visualHTML: `
+            <div class="visual-caption">👀 这次是“少站 2 人”，一样先求总人数！</div>
+            <div class="box-visual">
+              <div class="mooncake-box"><div class="dots">👧×8</div><div class="box-label">1排 = 8人</div></div>
+              <div style="font-size:20px;font-weight:900;color:#FF7B54;">× 12排 =</div>
+              <div class="mooncake-box" style="background:#FFE6D5;border-color:#FF7B54;"><div class="dots">👧×96</div><div class="box-label" style="color:#C94218;">总人数：96人</div></div>
+              <div style="font-size:20px;font-weight:900;color:#4EA8DE;">÷ (8-2)人 =</div>
+              <div class="mooncake-box" style="background:#E3F2FD;border-color:#4EA8DE;"><div class="dots">🚩×16</div><div class="box-label" style="color:#1565C0;">16 排！</div></div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 秘密桥梁', badgeClass: 'gold', title: '先算一共有多少名同学（总人数不变）', eq: '12 × 8 = 96（人）', explain: '不管怎么换队形，操场上的总人数不变。' },
+            { badge: '第2步 · 看清“少”字', badgeClass: '', title: '每排“少站 2 人”，现在每排站几人？', eq: '8 - 2 = 6（人）', explain: '注意这次是“少站”，所以用减法！' },
+            { badge: '第3步 · 单位对齐再除', badgeClass: 'green', title: '总人数 ÷ 现在每排人数 = 排数', eq: '96 ÷ 6 = 16（排）', explain: '验算：16 × 6 = 96（人），完全一致！' }
+          ]
+        },
+        practice: {
+          title: '实战 2：彩笔重新分袋',
+          problemHTML: '文具店把彩笔装袋，如果每袋装 <span class="hl-num">9 支</span>，可以装 <span class="hl-num">10 袋</span>；如果每袋<span class="hl-trap">少装 3 支</span>，可以装多少袋？',
+          bridgeQuestion: '先找秘密桥梁！这道题第一步应该先算什么？',
+          bridgeOptions: [
+            { text: '先算 10 袋 ÷ 6 支', ok: false, tip: '10 是【袋】，6 是【支】，单位对不上，不能直接除哦！' },
+            { text: '先算一共有多少支彩笔（10 × 9）', ok: true, tip: '太稳了！先用乘法把总数“拆”出来！' },
+            { text: '先算 10 + 9 = 19 支彩笔', ok: false, tip: '有 10 袋、每袋 9 支，求总数要用乘法，不是加法哦！' }
+          ],
+          defaultOp1: '*', defaultOp2: '/',
+          step1Label: '第一步：先算一共有多少支彩笔？', step1Unit: '支',
+          checkStep1: (a, op, b, ans) => (op === '*' && ((a === 9 && b === 10) || (a === 10 && b === 9)) && ans === 90)
+            ? { ok: true, msg: '答对啦！一共有 90 支彩笔！' }
+            : { ok: false, msg: '提示：每袋 9 支，装了 10 袋，总数是 10 × 9 = ？' },
+          step2Label: '第二步：每袋少装 3 支（变成每袋 9-3=6 支），90 支彩笔可以装多少袋？', step2Unit: '袋',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 90 && b === 6 && ans === 15) return { ok: true, msg: '太棒了！验算：15 袋 × 6 支 = 90 支！' };
+            if (b === 3) return { ok: false, msg: '小心！不是除以 3，是每袋“少装 3 支”，现在每袋装 9 - 3 = 6 支！' };
+            if (b === 12) return { ok: false, msg: '看清题目哦，这次是“少装 3 支”，要减 3 变成 6 支，不是加 3！' };
+            return { ok: false, msg: '提示：用总数 90 除以现在每袋装的 6 支，90 ÷ 6 = ？' };
+          }
+        }
+      },
+      {
+        label: '第3组 · 独立挑战（无提示）',
+        independent: true,
+        example: {
+          title: '速览示范 3：读故事书计划',
+          problemHTML: '小美读一本故事书，每天读 <span class="hl-num">9 页</span>，<span class="hl-num">8 天</span>正好读完；如果每天<span class="hl-trap">少读 3 页</span>，需要几天读完？',
+          wrongText: '常见陷阱：直接用 8 天 ÷ 6 页',
+          wrongReason: '记住【单位放大镜】：书的总页数不变！先算总页数，再除以新速度！',
+          visualHTML: `
+            <div class="visual-caption">⚡ 速览桥梁：每天9页 × 8天 = 72页 → 72页 ÷ (9-3)页 = 12天</div>
+          `,
+          steps: [
+            { badge: '第1步 · 总页数', badgeClass: 'gold', title: '先求这本书一共有多少页', eq: '9 × 8 = 72（页）', explain: '总页数是连接前后的秘密桥梁。' },
+            { badge: '第2步 · 求新天数', badgeClass: 'green', title: '每天少读 3 页变成 9 - 3 = 6 页，需要几天？', eq: '72 ÷ 6 = 12（天）', explain: '验算：12 × 6 = 72（页），完全正确！' }
+          ]
+        },
+        practice: {
+          title: '独立实战 3：果汁装箱大考验',
+          problemHTML: '超市把果汁装箱，如果每箱装 <span class="hl-num">6 瓶</span>，可以装 <span class="hl-num">15 箱</span>；如果每箱<span class="hl-key">多装 3 瓶</span>，可以装多少箱？',
+          defaultOp1: '*', defaultOp2: '/',
+          step1Label: '第一步（自己找桥梁）：先算一共有多少瓶果汁？', step1Unit: '瓶',
+          checkStep1: (a, op, b, ans) => (op === '*' && ((a === 6 && b === 15) || (a === 15 && b === 6)) && ans === 90)
+            ? { ok: true, msg: '独立找桥梁成功！一共有 90 瓶果汁！' }
+            : { ok: false, msg: '提示：想想不变的总数是什么？每箱 6 瓶，装 15 箱，15 × 6 = ？' },
+          step2Label: '第二步：每箱多装 3 瓶（先心里算出 6+3=9 瓶），90 瓶可以装多少箱？', step2Unit: '箱',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 90 && b === 9 && ans === 10) return { ok: true, msg: '第1关三连胜大通关！你已经彻底掌握【单位放大镜】啦！' };
+            if (a === 15) return { ok: false, msg: '别拿 15 箱去除哦！用总瓶数 90 除以现在每箱的 9 瓶！' };
+            if (b === 3) return { ok: false, msg: '注意是“多装 3 瓶”，现在每箱装 6 + 3 = 9 瓶！' };
+            return { ok: false, msg: '提示：用总数 90 除以现在每箱装的 9 瓶，90 ÷ 9 = ？' };
+          }
+        }
+      }
+    ]
+  },
+
+  {
+    id: 1,
+    emoji: '🌺',
+    name: '第2关：翻译小助手',
+    rule: '🔍 侦探口诀：看到“比……少几”或“比……多几”，它只是【相差数】，千万别直接拿来当除数！一定要先用加减法翻译成【实际数】！',
+    pairs: [
+      {
+        label: '第1组 · 原题同构（少几行）',
+        independent: false,
+        example: {
+          title: '示范 1：公园牡丹花之谜',
+          problemHTML: '公园新栽月季花和牡丹花各 <span class="hl-num">306 株</span>，月季花栽了 <span class="hl-num">9 行</span>，牡丹花<span class="hl-trap">比月季花少 3 行</span>，牡丹花每行有多少株？',
+          wrongText: '粗心小熊直接算：306 ÷ 3 = 102（株）',
+          wrongReason: '警报！“少 3 行”不是说牡丹花只有 3 行！它是说牡丹花比 9 行少了 3 行，必须先翻译出来！',
+          visualHTML: `
+            <div class="visual-caption">👀 把“少 3 行”翻译成真正的行数！</div>
+            <div class="flower-rows">
+              <div class="flower-row">🌹 月季花： <span class="row-bar" style="width:180px;background:#FF8FA3;"></span> 9 行</div>
+              <div class="flower-row">🌺 牡丹花： <span class="row-bar" style="width:120px;background:#FFB703;"></span><span class="row-bar" style="width:60px;background:repeating-linear-gradient(45deg,#eee,#eee 5px,#fff 5px,#fff 10px);border:1px dashed #999;"></span> 少 3 行 → 实际是 <b>6 行</b>！</div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 翻译相差数', badgeClass: 'gold', title: '算出牡丹花实际栽了多少行', eq: '9 - 3 = 6（行）', explain: '月季花 9 行，少 3 行就是 6 行。' },
+            { badge: '第2步 · 求每行株数', badgeClass: 'green', title: '306 株牡丹花平均栽成 6 行，每行有几株？', eq: '306 ÷ 6 = 51（株）', explain: '验算：51 × 6 = 306（株），刚好对上！' }
+          ]
+        },
+        practice: {
+          title: '实战 1：图书馆放漫画书',
+          problemHTML: '书架上有童话书和漫画书各 <span class="hl-num">240 本</span>，童话书放了 <span class="hl-num">8 层</span>，漫画书<span class="hl-trap">比童话书少 2 层</span>，漫画书每层放多少本？',
+          bridgeQuestion: '先别急着除！题目里的“少 2 层”是相差数，第一步必须先算什么？',
+          bridgeOptions: [
+            { text: '直接用 240 ÷ 2，算出每层放 120 本', ok: false, tip: '抓住陷阱啦！“少 2 层”不是漫画书只有 2 层，而是比 8 层少了 2 层！' },
+            { text: '先算漫画书实际放了几层（8 - 2）', ok: true, tip: '火眼金睛！先把相差数翻译成实际层数！' },
+            { text: '先算 240 ÷ 8，算出漫画书每层几本', ok: false, tip: '8 层是童话书的，题目问的是漫画书每层放多少本哦！' }
+          ],
+          defaultOp1: '-', defaultOp2: '/',
+          step1Label: '第一步：翻译“比童话书少 2 层”，漫画书实际放了几层？', step1Unit: '层',
+          checkStep1: (a, op, b, ans) => (op === '-' && a === 8 && b === 2 && ans === 6)
+            ? { ok: true, msg: '太棒了！漫画书实际放了 6 层！' }
+            : { ok: false, msg: '提示：童话书 8 层，漫画书比它少 2 层，8 - 2 = ？' },
+          step2Label: '第二步：240 本漫画书平均放进这 6 层，每层放多少本？', step2Unit: '本',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 240 && b === 6 && ans === 40) return { ok: true, msg: '完全正确！验算：40 × 6 = 240 本！' };
+            if (b === 2) return { ok: false, msg: '小心！不能除以 2，漫画书实际是 6 层，要用 240 ÷ 6！' };
+            return { ok: false, msg: '提示：用 240 除以刚才算出的 6 层，240 ÷ 6 = ？' };
+          }
+        }
+      },
+      {
+        label: '第2组 · 反向变式（多几组）',
+        independent: false,
+        example: {
+          title: '示范 2：手工折千纸鹤',
+          problemHTML: '一班和二班各折了 <span class="hl-num">168 只</span>千纸鹤，一班分成 <span class="hl-num">4 组</span>，二班<span class="hl-key">比一班多 2 组</span>，二班每组折了多少只？',
+          wrongText: '粗心小熊直接算：168 ÷ 2 = 84（只）',
+          wrongReason: '警报！“多 2 组”不是说二班只有 2 组！而且这次是“多”，所以要用加法翻译成实际组数！',
+          visualHTML: `
+            <div class="visual-caption">👀 这次是“多 2 组”，用加法翻译！</div>
+            <div class="flower-rows">
+              <div class="flower-row">🕊️ 一班： <span class="row-bar" style="width:110px;background:#4EA8DE;"></span> 4 组</div>
+              <div class="flower-row">🕊️ 二班： <span class="row-bar" style="width:110px;background:#FFB703;"></span><span class="row-bar" style="width:55px;background:#4BB543;"></span> 多 2 组 → 实际是 <b>6 组</b>！</div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 翻译相差数', badgeClass: 'gold', title: '算出二班实际分成了多少组', eq: '4 + 2 = 6（组）', explain: '一班 4 组，二班比它多 2 组，所以是 6 组。' },
+            { badge: '第2步 · 求每组只数', badgeClass: 'green', title: '168 只千纸鹤平均分给 6 组，每组折几只？', eq: '168 ÷ 6 = 28（只）', explain: '验算：28 × 6 = 168（只），一模一样！' }
+          ]
+        },
+        practice: {
+          title: '实战 2：体育课放跳绳',
+          problemHTML: '三(1)班和三(2)班各有 <span class="hl-num">210 根</span>跳绳，三(1)班放进 <span class="hl-num">5 个筐</span>，三(2)班<span class="hl-key">比三(1)班多用 2 个筐</span>，三(2)班平均每个筐放多少根？',
+          bridgeQuestion: '先翻译“多用 2 个筐”！第一步要先算什么？',
+          bridgeOptions: [
+            { text: '直接用 210 ÷ 2 = 105 根', ok: false, tip: '“多用 2 个筐”只是相差数，不是三(2)班只用了 2 个筐哦！' },
+            { text: '先算 5 - 2 = 3 个筐', ok: false, tip: '看清关键词哦，这次是“多用 2 个筐”，比 5 个筐还要多！' },
+            { text: '先算三(2)班实际用了几个筐（5 + 2）', ok: true, tip: '太机灵了！看清了“多”字用加法！' }
+          ],
+          defaultOp1: '+', defaultOp2: '/',
+          step1Label: '第一步：算出三(2)班实际用了多少个筐？', step1Unit: '个',
+          checkStep1: (a, op, b, ans) => (op === '+' && ((a === 5 && b === 2) || (a === 2 && b === 5)) && ans === 7)
+            ? { ok: true, msg: '答对了！三(2)班实际用了 7 个筐！' }
+            : { ok: false, msg: '提示：三(1)班 5 个筐，三(2)班多用 2 个筐，5 + 2 = ？' },
+          step2Label: '第二步：210 根跳绳平均放进这 7 个筐，每个筐放多少根？', step2Unit: '根',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 210 && b === 7 && ans === 30) return { ok: true, msg: '超级棒！验算：30 × 7 = 210 根！' };
+            if (b === 2) return { ok: false, msg: '不能除以 2 哦，要用实际筐数 7 来除！' };
+            return { ok: false, msg: '提示：用 210 除以刚才算出的 7 个筐，210 ÷ 7 = ？' };
+          }
+        }
+      },
+      {
+        label: '第3组 · 独立挑战（无提示）',
+        independent: true,
+        example: {
+          title: '速览示范 3：面包店烤饼干',
+          problemHTML: '草莓味和牛奶味饼干各烤了 <span class="hl-num">180 块</span>，草莓味装了 <span class="hl-num">9 盘</span>，牛奶味<span class="hl-trap">比草莓味少装 4 盘</span>，牛奶味每盘有多少块？',
+          wrongText: '常见陷阱：直接用 180 ÷ 4',
+          wrongReason: '记住【翻译小助手】：先翻译“少装 4 盘”得到实际盘数，再除以实际盘数！',
+          visualHTML: `
+            <div class="visual-caption">⚡ 速览桥梁：9 - 4 = 5（盘） → 180 ÷ 5 = 36（块）</div>
+          `,
+          steps: [
+            { badge: '第1步 · 实际盘数', badgeClass: 'gold', title: '算出牛奶味饼干实际装了多少盘', eq: '9 - 4 = 5（盘）', explain: '把相差数翻译成实际盘数。' },
+            { badge: '第2步 · 求每盘块数', badgeClass: 'green', title: '180 块平均装 5 盘，每盘多少块？', eq: '180 ÷ 5 = 36（块）', explain: '验算：36 × 5 = 180（块），完美！' }
+          ]
+        },
+        practice: {
+          title: '独立实战 3：果园装橘子',
+          problemHTML: '大筐和小筐里各有 <span class="hl-num">320 个</span>橘子，大筐装了 <span class="hl-num">7 袋</span>，小筐<span class="hl-key">比大筐多装 1 袋</span>，小筐平均每袋装多少个？',
+          defaultOp1: '+', defaultOp2: '/',
+          step1Label: '第一步（自己翻译）：先算小筐实际装了多少袋？', step1Unit: '袋',
+          checkStep1: (a, op, b, ans) => (op === '+' && ((a === 7 && b === 1) || (a === 1 && b === 7)) && ans === 8)
+            ? { ok: true, msg: '独立翻译成功！小筐实际装了 8 袋！' }
+            : { ok: false, msg: '提示：大筐 7 袋，小筐比大筐多装 1 袋，7 + 1 = ？' },
+          step2Label: '第二步：320 个橘子平均装进这 8 袋，每袋装多少个？', step2Unit: '个',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 320 && b === 8 && ans === 40) return { ok: true, msg: '第2关三连胜大通关！再也没有相差数能骗到你啦！' };
+            if (b === 1) return { ok: false, msg: '不能除以 1 哦！“多装 1 袋”翻译出来是 8 袋，要用 320 ÷ 8！' };
+            return { ok: false, msg: '提示：用 320 除以实际袋数 8，320 ÷ 8 = ？' };
+          }
+        }
+      }
+    ]
+  },
+
+  {
+    id: 2,
+    emoji: '⚖️',
+    name: '第3关：时空魔法秤',
+    rule: '🔍 侦探口诀：看到“又来了/拿走了……之后，同样多”，原来的总数不能直接除以 2！必须先算出【变化后“同样多”那一刻的新总数】，再除以 2，最后别忘验算！',
+    pairs: [
+      {
+        label: '第1组 · 原题同构（又来了）',
+        independent: false,
+        example: {
+          title: '示范 1：操场男女生人数之谜',
+          problemHTML: '操场上<span class="hl-trap">原来有 72 名</span>学生，<span class="hl-key">又来了 18 名女生后</span>，男生和女生的人数<span class="hl-key">同样多</span>。操场上原来男生、女生各有多少名？',
+          wrongText: '粗心小熊直接算：72 ÷ 2 = 36（名），女生 36 - 18 = 18（名）',
+          wrongReason: '警报！验算一下就穿帮：36 + 18 = 54 名，根本不是 72 名！因为 72 人时他们并不一样多，是【又来 18 人之后】才一样多！',
+          visualHTML: `
+            <div class="visual-caption">👀 看天平：什么时候才平？</div>
+            <div class="scale-box">
+              <div class="team-card">
+                <div style="font-size:13px;color:#888;font-weight:800;">⏰ 原来（不平！）</div>
+                <div style="font-size:16px;font-weight:900;margin-top:4px;">共 72 人</div>
+                <div style="font-size:13px;color:#E63946;margin-top:4px;">不能直接 ÷ 2！</div>
+              </div>
+              <div style="display:flex;align-items:center;font-size:18px;font-weight:900;color:#4EA8DE;">+18女生 →</div>
+              <div class="team-card" style="border-color:#4BB543;background:#EBF9E9;">
+                <div style="font-size:13px;color:#1E6B18;font-weight:800;">⚖️ 现在（一样多！）</div>
+                <div style="font-size:16px;font-weight:900;margin-top:4px;">共 72+18 = 90 人</div>
+                <div style="font-size:13px;color:#1E6B18;margin-top:4px;">男45 = 女45（才能 ÷ 2）</div>
+              </div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 新总数', badgeClass: 'gold', title: '又来了 18 名女生后，现在一共多少人？', eq: '72 + 18 = 90（名）', explain: '达到 90 人时，男女生才同样多！' },
+            { badge: '第2步 · 平分新总数', badgeClass: '', title: '现在同样多（男生人数没变），原来男生有：', eq: '90 ÷ 2 = 45（名）', explain: '现在男生 45 名，现在女生也是 45 名。' },
+            { badge: '第3步 · 倒推+验算', badgeClass: 'green', title: '把后来的 18 名女生送回去，原来女生有：', eq: '45 - 18 = 27（名）', explain: '验算：原来男 45 + 原来女 27 = 72（名），完美！' }
+          ]
+        },
+        practice: {
+          title: '实战 1：篮子里的苹果和梨',
+          problemHTML: '篮子里<span class="hl-trap">原来有 50 个</span>水果（苹果和梨），妈妈<span class="hl-key">又放进去 10 个梨后</span>，苹果和梨的个数<span class="hl-key">同样多</span>。原来苹果有多少个？',
+          bridgeQuestion: '什么时候苹果和梨才“同样多”？第一步必须先算什么？',
+          bridgeOptions: [
+            { text: '直接用原来的 50 ÷ 2 = 25 个', ok: false, tip: '原来 50 个的时候它们并不一样多哦，是“又放进 10 个梨之后”才一样多！' },
+            { text: '先算放进 10 个梨之后，现在一共多少个水果（50 + 10）', ok: true, tip: '超级准确！先算出天平平衡那一刻的新总数！' },
+            { text: '先算 50 - 10 = 40 个水果', ok: false, tip: '妈妈是“又放进去”10 个梨，水果变多了，要用加法哦！' }
+          ],
+          defaultOp1: '+', defaultOp2: '/',
+          step1Label: '第一步：放进 10 个梨后，现在篮子里一共有多少个水果？', step1Unit: '个',
+          checkStep1: (a, op, b, ans) => (op === '+' && ((a === 50 && b === 10) || (a === 10 && b === 50)) && ans === 60)
+            ? { ok: true, msg: '答对了！现在一共 60 个，这时苹果和梨同样多！' }
+            : { ok: false, msg: '提示：原来 50 个，又放进去 10 个，50 + 10 = ？' },
+          step2Label: '第二步：现在苹果和梨同样多（苹果数量没变），原来苹果有多少个？', step2Unit: '个',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 60 && b === 2 && ans === 30) return { ok: true, msg: '太厉害了！原来苹果 30 个（原来梨 30-10=20 个，验算 30+20=50 个）！' };
+            if (a === 50) return { ok: false, msg: '不能拿原来的 50 除以 2 哦，要拿【现在的新总数 60】除以 2！' };
+            return { ok: false, msg: '提示：把新总数 60 平均分成 2 份，60 ÷ 2 = ？' };
+          }
+        }
+      },
+      {
+        label: '第2组 · 反向变式（拿走了）',
+        independent: false,
+        example: {
+          title: '示范 2：树上的小鸟',
+          problemHTML: '两棵树上<span class="hl-trap">原来共有 46 只</span>小鸟，从第一棵树上<span class="hl-trap">飞走了 6 只后</span>，两棵树上的小鸟<span class="hl-key">同样多</span>。第二棵树上原来有多少只？',
+          wrongText: '粗心小熊直接算：46 ÷ 2 = 23（只）',
+          wrongReason: '警报！46 只的时候两棵树并不一样多！这次是“飞走了 6 只”，总数变少了，要先减 6 算出新总数再除以 2！',
+          visualHTML: `
+            <div class="visual-caption">👀 这次是“飞走了 6 只”，先减出平衡的新总数！</div>
+            <div class="scale-box">
+              <div class="team-card">
+                <div style="font-size:13px;color:#888;font-weight:800;">⏰ 原来（不平！）</div>
+                <div style="font-size:16px;font-weight:900;margin-top:4px;">共 46 只</div>
+                <div style="font-size:13px;color:#E63946;margin-top:4px;">第一棵树多 6 只</div>
+              </div>
+              <div style="display:flex;align-items:center;font-size:18px;font-weight:900;color:#FF7B54;">-6只 →</div>
+              <div class="team-card" style="border-color:#4BB543;background:#EBF9E9;">
+                <div style="font-size:13px;color:#1E6B18;font-weight:800;">⚖️ 现在（一样多！）</div>
+                <div style="font-size:16px;font-weight:900;margin-top:4px;">共 46-6 = 40 只</div>
+                <div style="font-size:13px;color:#1E6B18;margin-top:4px;">每棵树 20 只！</div>
+              </div>
+            </div>
+          `,
+          steps: [
+            { badge: '第1步 · 新总数', badgeClass: 'gold', title: '飞走 6 只后，现在两棵树一共有多少只小鸟？', eq: '46 - 6 = 40（只）', explain: '注意这次是“飞走了”，所以用减法！' },
+            { badge: '第2步 · 平分新总数', badgeClass: 'green', title: '现在同样多（第二棵树没变），第二棵树原来有：', eq: '40 ÷ 2 = 20（只）', explain: '第一棵树原来是 20 + 6 = 26 只。验算：26 + 20 = 46 只！' }
+          ]
+        },
+        practice: {
+          title: '实战 2：花瓶里的红花和黄花',
+          problemHTML: '花瓶里<span class="hl-trap">原来有 38 朵</span>花（红花和黄花），拿走了 <span class="hl-trap">4 朵红花后</span>，红花和黄花<span class="hl-key">同样多</span>。原来黄花有多少朵？',
+          bridgeQuestion: '先看清时间变化！拿走 4 朵红花后才“同样多”，第一步先算什么？',
+          bridgeOptions: [
+            { text: '直接用 38 ÷ 2 = 19 朵', ok: false, tip: '38 朵的时候红花和黄花不一样多，不能直接除以 2 哦！' },
+            { text: '先算 38 + 4 = 42 朵', ok: false, tip: '看清动作哦！是“拿走了”4 朵，花变少了，不是变多了！' },
+            { text: '先算拿走 4 朵后，现在还剩多少朵花（38 - 4）', ok: true, tip: '稳稳拿捏！先算出天平平衡时的新总数！' }
+          ],
+          defaultOp1: '-', defaultOp2: '/',
+          step1Label: '第一步：拿走 4 朵红花后，现在花瓶里一共有多少朵花？', step1Unit: '朵',
+          checkStep1: (a, op, b, ans) => (op === '-' && a === 38 && b === 4 && ans === 34)
+            ? { ok: true, msg: '答对啦！现在一共有 34 朵，红花和黄花一样多！' }
+            : { ok: false, msg: '提示：原来 38 朵，拿走了 4 朵，38 - 4 = ？' },
+          step2Label: '第二步：现在红花和黄花同样多（黄花没被拿走），原来黄花有多少朵？', step2Unit: '朵',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 34 && b === 2 && ans === 17) return { ok: true, msg: '太棒了！原来黄花 17 朵（原来红花 17+4=21 朵，验算 21+17=38 朵）！' };
+            if (a === 38) return { ok: false, msg: '不能拿原来的 38 除以 2 哦，要用现在的新总数 34 除以 2！' };
+            return { ok: false, msg: '提示：把新总数 34 平均分成 2 份，34 ÷ 2 = ？' };
+          }
+        }
+      },
+      {
+        label: '第3组 · 独立挑战（无提示）',
+        independent: true,
+        example: {
+          title: '速览示范 3：姐妹存钱罐',
+          problemHTML: '姐姐和妹妹<span class="hl-trap">原来共有 84 元</span>，妈妈<span class="hl-key">又给了妹妹 16 元后</span>，两人的钱<span class="hl-key">同样多</span>。姐姐原来有多少元？',
+          wrongText: '常见陷阱：直接用 84 ÷ 2',
+          wrongReason: '记住【时空魔法秤】：先算出变化后平衡的新总数，再除以 2！',
+          visualHTML: `
+            <div class="visual-caption">⚡ 速览桥梁：84 + 16 = 100（元） → 100 ÷ 2 = 50（元）</div>
+          `,
+          steps: [
+            { badge: '第1步 · 新总数', badgeClass: 'gold', title: '妈妈给了妹妹 16 元后，两人现在一共有多少元？', eq: '84 + 16 = 100（元）', explain: '这时两人的钱同样多。' },
+            { badge: '第2步 · 平分新总数', badgeClass: 'green', title: '姐姐的钱没变，所以姐姐原来有：', eq: '100 ÷ 2 = 50（元）', explain: '妹妹原来有 50 - 16 = 34 元。验算：50 + 34 = 84 元！' }
+          ]
+        },
+        practice: {
+          title: '独立实战 3：收集贴纸大考验',
+          problemHTML: '小美和小丽<span class="hl-trap">原来共有 64 张</span>贴纸，小丽<span class="hl-key">又买了 12 张后</span>，两人的贴纸<span class="hl-key">同样多</span>。小美原来有多少张？',
+          defaultOp1: '+', defaultOp2: '/',
+          step1Label: '第一步（自己找桥梁）：小丽又买 12 张后，现在两人一共有多少张贴纸？', step1Unit: '张',
+          checkStep1: (a, op, b, ans) => (op === '+' && ((a === 64 && b === 12) || (a === 12 && b === 64)) && ans === 76)
+            ? { ok: true, msg: '独立找桥梁成功！现在一共有 76 张贴纸！' }
+            : { ok: false, msg: '提示：原来 64 张，又买了 12 张，新总数是 64 + 12 = ？' },
+          step2Label: '第二步：现在两人同样多（小美没买新贴纸），小美原来有多少张？', step2Unit: '张',
+          checkStep2: (a, op, b, ans) => {
+            if (op === '/' && a === 76 && b === 2 && ans === 38) return { ok: true, msg: '第3关三连胜大通关！小美原来 38 张，小丽原来 38-12=26 张，38+26=64 张！' };
+            if (a === 64) return { ok: false, msg: '别拿原来的 64 除以 2 哦，要拿新总数 76 除以 2！' };
+            return { ok: false, msg: '提示：用新总数 76 除以 2，76 ÷ 2 = ？' };
+          }
+        }
+      }
+    ]
+  }
+];
+
+const bossQuestions = [
+  {
+    typeTag: '案件 1 / 3 · 帮粗心小熊抓错',
+    problem: '文具店把铅笔捆成捆，如果每捆扎 5 支，可以扎 20 捆；如果每捆多扎 5 支，可以扎多少捆？',
+    bearWork: '粗心小熊写：20 ÷ (5 + 5) = 2（捆）',
+    question: '小熊错在哪里？应该怎么改？',
+    options: [
+      { text: '小熊把“20捆”直接拿去除以“10支”啦！应该先算总支数 20 × 5 = 100 支，再算 100 ÷ 10 = 10 捆。', ok: true, tip: '破案成功！单位放大镜立大功！' },
+      { text: '小熊算对了，就是 2 捆。', ok: false, tip: '再看看单位哦：20 是“捆”，10 是每捆“支”，单位对不上！' },
+      { text: '应该用 20 ÷ 5 = 4 捆。', ok: false, tip: '还是拿 20 捆去除以支数啦，必须先算一共有多少支铅笔！' }
+    ]
+  },
+  {
+    typeTag: '案件 2 / 3 · 帮粗心小熊抓错',
+    problem: '红队和蓝队各有 120 名队员，红队站成 6 排，蓝队比红队少站 2 排，蓝队每排有多少人？',
+    bearWork: '粗心小熊写：120 ÷ 2 = 60（人）',
+    question: '小熊掉进了哪个陷阱？',
+    options: [
+      { text: '小熊忘了乘法，应该用 120 × 2。', ok: false, tip: '120 人要平均分排，是用除法，但除数不对哦！' },
+      { text: '小熊把“少 2 排”当成“只有 2 排”啦！应该先算蓝队有 6 - 2 = 4 排，再算 120 ÷ 4 = 30 人。', ok: true, tip: '破案成功！翻译小助手立大功！' },
+      { text: '应该用 120 ÷ 6 = 20 人。', ok: false, tip: '6 排是红队的，题目问的是蓝队每排多少人哦！' }
+    ]
+  },
+  {
+    typeTag: '案件 3 / 3 · 帮粗心小熊抓错',
+    problem: '书包里原来有 36 本书（绘本和练习册），又放进 4 本练习册后，绘本和练习册同样多。原来绘本有多少本？',
+    bearWork: '粗心小熊写：36 ÷ 2 = 18（本）',
+    question: '怎么向小熊解释他错在哪了？',
+    options: [
+      { text: '应该先算 36 - 4 = 32 本，再除以 2。', ok: false, tip: '是“又放进”4 本，书变多了，要加 4 才达到“同样多”哦！' },
+      { text: '36 本的时候它们并不一样多！要先算放进 4 本后的新总数 36 + 4 = 40 本，再 40 ÷ 2 = 20 本（绘本）。', ok: true, tip: '破案成功！时空魔法秤立大功！验算：绘本 20 本，原来练习册 16 本，20 + 16 = 36 本！' },
+      { text: '小熊算得对，36 ÷ 2 就是 18 本。', ok: false, tip: '验算一下：如果绘本 18 本，那练习册原来只有 14 本，18 + 14 = 32 本，不是 36 本呀！' }
+    ]
+  }
+];
+
+// ================= Rendering Logic =================
+function updateNav() {
+  const steps = document.querySelectorAll('.nav-step');
+  steps.forEach((el, idx) => {
+    el.classList.remove('active', 'done');
+    if (isLevelDone(idx)) el.classList.add('done');
+    if (state.currentLevel === idx) el.classList.add('active');
+  });
+}
+
+function renderPairBar(lv) {
+  return `
+    <div class="pair-bar">
+      ${lv.pairs.map((p, idx) => {
+        const done = state.completedPairs[lv.id][idx];
+        const active = state.pairIndex === idx;
+        return `
+          <div class="pair-chip ${active ? 'active' : ''} ${done ? 'done' : ''}" data-pidx="${idx}">
+            <span>${p.label}</span>
+            <span>${done ? '✅' : (active ? '🚩' : '○')}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function wirePairBar() {
+  document.querySelectorAll('.pair-chip').forEach(chip => {
+    chip.onclick = () => {
+      state.pairIndex = Number(chip.dataset.pidx);
+      state.subPhase = 'example';
+      state.exampleStep = 0;
+      state.practiceStage = 0;
+      render();
+    };
+  });
+}
+
+function render() {
+  updateNav();
+  const stage = document.getElementById('mainStage');
+
+  if (state.currentLevel === 4) {
+    renderCertificate(stage);
+    return;
+  }
+
+  if (state.currentLevel === 3) {
+    renderBossLevel(stage);
+    return;
+  }
+
+  const lv = levels[state.currentLevel];
+  const pair = lv.pairs[state.pairIndex];
+
+  if (state.subPhase === 'example') {
+    renderExample(stage, lv, pair);
+  } else {
+    renderPractice(stage, lv, pair);
+  }
+}
+
+function renderExample(stage, lv, pair) {
+  const ex = pair.example;
+  let stepsHTML = '';
+  ex.steps.forEach((s, idx) => {
+    if (idx <= state.exampleStep) {
+      stepsHTML += `
+        <div class="step-card ${idx === 0 ? 'bridge' : 'revealed'}">
+          <div class="step-header">
+            <span class="step-badge ${s.badgeClass}">${s.badge}</span>
+            <span>${s.title}</span>
+          </div>
+          <div class="equation">${s.eq}</div>
+          <div style="font-size:15px;color:#5A4D44;margin-top:4px;">💡 ${s.explain}</div>
+        </div>
+      `;
+    }
+  });
+
+  const isLastStep = state.exampleStep >= ex.steps.length - 1;
+
+  stage.innerHTML = `
+    ${renderPairBar(lv)}
+    <div class="mode-pill mode-example">🎓 交替学习 (${state.pairIndex + 1}/3) · 侦探示范</div>
+    <h2 class="level-title">${lv.emoji} ${ex.title}</h2>
+    <div class="problem-box">${ex.problemHTML}</div>
+
+    <div class="mistake-card">
+      <div class="mistake-title">🚨 避坑提醒：${ex.wrongText}</div>
+      <div style="font-size:15px;color:#7A1C28;">${ex.wrongReason}</div>
+    </div>
+
+    <div class="visual-stage">${ex.visualHTML}</div>
+
+    <div>${stepsHTML}</div>
+
+    ${isLastStep ? `<div class="secret-rule">${lv.rule}</div>` : ''}
+
+    <div class="btn-row">
+      ${!isLastStep
+        ? `<button class="btn btn-secondary" id="nextStepBtn">👉 看下一步解法 (${state.exampleStep + 2}/${ex.steps.length})</button>`
+        : `<button class="btn btn-primary" id="goPracticeBtn">🔥 看懂啦！进入实战 ${state.pairIndex + 1} →</button>`
+      }
+    </div>
+  `;
+
+  wirePairBar();
+
+  const nextBtn = document.getElementById('nextStepBtn');
+  if (nextBtn) {
+    nextBtn.onclick = () => {
+      playTone('ok');
+      state.exampleStep++;
+      render();
+    };
+  }
+  const goBtn = document.getElementById('goPracticeBtn');
+  if (goBtn) {
+    goBtn.onclick = () => {
+      playTone('ok');
+      addStar(`ex_${lv.id}_${state.pairIndex}`, 1);
+      state.subPhase = 'practice';
+      state.practiceStage = pair.independent ? 1 : 0;
+      render();
+    };
+  }
+}
+
+function renderPractice(stage, lv, pair) {
+  const pr = pair.practice;
+  let bodyHTML = '';
+
+  if (state.practiceStage === 0) {
+    bodyHTML = `
+      <div class="question-prompt">🕵️‍♀️ 任务 1：${pr.bridgeQuestion}</div>
+      <div class="choice-grid" id="bridgeChoices">
+        ${pr.bridgeOptions.map((opt, idx) => `
+          <button class="choice-btn" data-idx="${idx}">
+            <span style="background:#FFF0E6;color:#D94E1F;padding:2px 9px;border-radius:8px;">${['A','B','C'][idx]}</span>
+            <span>${opt.text}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="bridgeFb"></div>
+    `;
+  } else {
+    bodyHTML += pair.independent
+      ? `<div class="feedback ok show" style="margin-bottom:12px;background:#FCE8F3;border-color:#F48FB1;color:#880E4F;">🌟 独立挑战模式：这次撤掉选择题提示，靠自己找出“秘密桥梁”列出两步算式吧！</div>`
+      : `<div class="feedback ok show" style="margin-bottom:12px;">✅ 秘密桥梁已锁定！现在动手算一算吧：</div>`;
+
+    bodyHTML += `
+      <div class="question-prompt">✍️ ${pr.step1Label}</div>
+      <div class="calc-row">
+        <input type="number" class="num-input" id="s1a" placeholder="数字" ${state.practiceStage > 1 ? 'disabled' : ''} />
+        <select class="op-select" id="s1op" ${state.practiceStage > 1 ? 'disabled' : ''}>
+          <option value="+">+</option>
+          <option value="-">-</option>
+          <option value="*">×</option>
+          <option value="/">÷</option>
+        </select>
+        <input type="number" class="num-input" id="s1b" placeholder="数字" ${state.practiceStage > 1 ? 'disabled' : ''} />
+        <span>=</span>
+        <input type="number" class="num-input" id="s1ans" placeholder="答案" ${state.practiceStage > 1 ? 'disabled' : ''} />
+        <span>（${pr.step1Unit}）</span>
+        ${state.practiceStage === 1 ? `<button class="btn btn-secondary" id="checkS1Btn" style="padding:8px 16px;font-size:15px;">检查第1步</button>` : '<span style="color:#4BB543;">✔ 已算对</span>'}
+      </div>
+      <div class="feedback" id="s1Fb"></div>
+    `;
+
+    if (state.practiceStage >= 2) {
+      bodyHTML += `
+        <div class="question-prompt" style="margin-top:16px;">✍️ ${pr.step2Label}</div>
+        <div class="calc-row">
+          <input type="number" class="num-input" id="s2a" placeholder="数字" ${state.practiceStage > 2 ? 'disabled' : ''} />
+          <select class="op-select" id="s2op" ${state.practiceStage > 2 ? 'disabled' : ''}>
+            <option value="/">÷</option>
+            <option value="*">×</option>
+            <option value="+">+</option>
+            <option value="-">-</option>
+          </select>
+          <input type="number" class="num-input" id="s2b" placeholder="数字" ${state.practiceStage > 2 ? 'disabled' : ''} />
+          <span>=</span>
+          <input type="number" class="num-input" id="s2ans" placeholder="答案" ${state.practiceStage > 2 ? 'disabled' : ''} />
+          <span>（${pr.step2Unit}）</span>
+          ${state.practiceStage === 2 ? `<button class="btn btn-primary" id="checkS2Btn" style="padding:8px 16px;font-size:15px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美答对</span>'}
+        </div>
+        <div class="feedback" id="s2Fb"></div>
+      `;
+    }
+  }
+
+  const nextBtnText = state.pairIndex < lv.pairs.length - 1
+    ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组交替练习 →`
+    : `🎉 本关 3 组全通关！进入下一关 →`;
+
+  stage.innerHTML = `
+    ${renderPairBar(lv)}
+    <div class="mode-pill ${pair.independent ? 'mode-independent' : 'mode-practice'}">
+      ${pair.independent ? '🌟 交替学习 (3/3) · 独立挑战' : `⚡ 交替学习 (${state.pairIndex + 1}/3) · 小侦探实战`}
+    </div>
+    <h2 class="level-title">${lv.emoji} ${pr.title}</h2>
+    <div class="problem-box">${pr.problemHTML}</div>
+    ${bodyHTML}
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="backToExBtn">← 回看示范</button>
+      ${state.practiceStage === 3 ? `<button class="btn btn-primary" id="nextActionBtn">${nextBtnText}</button>` : ''}
+    </div>
+  `;
+
+  wirePairBar();
+
+  document.getElementById('backToExBtn').onclick = () => {
+    state.subPhase = 'example';
+    state.exampleStep = pair.example.steps.length - 1;
+    render();
+  };
+
+  if (state.practiceStage === 0) {
+    const btns = document.querySelectorAll('#bridgeChoices .choice-btn');
+    const fb = document.getElementById('bridgeFb');
+    btns.forEach(btn => {
+      btn.onclick = () => {
+        const idx = Number(btn.dataset.idx);
+        const opt = pr.bridgeOptions[idx];
+        btns.forEach(b => b.classList.remove('wrong', 'correct'));
+        if (opt.ok) {
+          btn.classList.add('correct');
+          playTone('ok');
+          burstConfetti('small', '🌸 找准秘密桥梁啦！');
+          fb.className = 'feedback ok show';
+          fb.textContent = '🌟 ' + opt.tip;
+          setTimeout(() => {
+            state.practiceStage = 1;
+            render();
+          }, 950);
+        } else {
+          btn.classList.add('wrong');
+          playTone('err');
+          fb.className = 'feedback err show';
+          fb.textContent = '💡 ' + opt.tip;
+        }
+      };
+    });
+  }
+
+  if (state.practiceStage === 1) {
+    document.getElementById('s1op').value = pr.defaultOp1 || '+';
+    document.getElementById('checkS1Btn').onclick = () => {
+      const a = Number(document.getElementById('s1a').value);
+      const op = document.getElementById('s1op').value;
+      const b = Number(document.getElementById('s1b').value);
+      const ans = Number(document.getElementById('s1ans').value);
+      const res = pr.checkStep1(a, op, b, ans);
+      const fb = document.getElementById('s1Fb');
+      if (res.ok) {
+        playTone('ok');
+        burstConfetti('small', '✨ 第一步算对啦！');
+        fb.className = 'feedback ok show';
+        fb.textContent = '✅ ' + res.msg;
+        setTimeout(() => {
+          state.practiceStage = 2;
+          render();
+        }, 850);
+      } else {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 ' + res.msg;
+      }
+    };
+  }
+
+  if (state.practiceStage === 2) {
+    document.getElementById('s2op').value = pr.defaultOp2 || '/';
+    document.getElementById('checkS2Btn').onclick = () => {
+      const a = Number(document.getElementById('s2a').value);
+      const op = document.getElementById('s2op').value;
+      const b = Number(document.getElementById('s2b').value);
+      const ans = Number(document.getElementById('s2ans').value);
+      const res = pr.checkStep2(a, op, b, ans);
+      const fb = document.getElementById('s2Fb');
+      if (res.ok) {
+        playTone('win');
+        addStar(`pr_${lv.id}_${state.pairIndex}`, 2);
+        state.completedPairs[lv.id][state.pairIndex] = true;
+        state.practiceStage = 3;
+        const isLastPair = state.pairIndex === lv.pairs.length - 1;
+        burstConfetti('big', isLastPair ? '🏆 本关三连胜大通关！' : '🎉 撒花庆祝！答对啦！');
+        render();
+        const fbAfter = document.getElementById('s2Fb');
+        if (fbAfter) {
+          fbAfter.className = 'feedback ok show';
+          fbAfter.textContent = '🎉 ' + res.msg;
+        }
+      } else {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 ' + res.msg;
+      }
+    };
+  }
+
+  const nextActionBtn = document.getElementById('nextActionBtn');
+  if (nextActionBtn) {
+    nextActionBtn.onclick = () => {
+      if (state.pairIndex < lv.pairs.length - 1) {
+        state.pairIndex++;
+        state.subPhase = 'example';
+        state.exampleStep = 0;
+        state.practiceStage = 0;
+      } else {
+        state.currentLevel++;
+        state.pairIndex = 0;
+        state.subPhase = 'example';
+        state.exampleStep = 0;
+        state.practiceStage = 0;
+      }
+      render();
+    };
+  }
+}
+
+function renderBossLevel(stage) {
+  const q = bossQuestions[state.bossIndex];
+  stage.innerHTML = `
+    <div class="mode-pill mode-boss">🏆 混合终极挑战 · ${q.typeTag}</div>
+    <h2 class="level-title">🐻 帮粗心小熊抓错！</h2>
+    <div class="problem-box">${q.problem}</div>
+    <div class="mistake-card">
+      <div class="mistake-title">🐻 ${q.bearWork}</div>
+    </div>
+    <div class="question-prompt">${q.question}</div>
+    <div class="choice-grid" id="bossChoices">
+      ${q.options.map((opt, idx) => `
+        <button class="choice-btn" data-idx="${idx}">
+          <span style="background:#F4EEFA;color:#6B3FA0;padding:2px 9px;border-radius:8px;">${['A','B','C'][idx]}</span>
+          <span>${opt.text}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback" id="bossFb"></div>
+    <div class="btn-row" id="bossNextRow" style="display:none;">
+      <button class="btn btn-primary" id="bossNextBtn">
+        ${state.bossIndex < bossQuestions.length - 1 ? '下一桩案件 →' : '🏅 全部破案！领取侦探奖状 →'}
+      </button>
+    </div>
+  `;
+
+  const btns = document.querySelectorAll('#bossChoices .choice-btn');
+  const fb = document.getElementById('bossFb');
+  const nextRow = document.getElementById('bossNextRow');
+
+  btns.forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.idx);
+      const opt = q.options[idx];
+      btns.forEach(b => b.classList.remove('wrong', 'correct'));
+      if (opt.ok) {
+        btn.classList.add('correct');
+        playTone('win');
+        burstConfetti('big', '🌸 破案成功！抓错小法官！');
+        addStar('boss_' + state.bossIndex, 2);
+        fb.className = 'feedback ok show';
+        fb.textContent = '🌟 ' + opt.tip;
+        nextRow.style.display = 'flex';
+      } else {
+        btn.classList.add('wrong');
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 ' + opt.tip;
+      }
+    };
+  });
+
+  document.getElementById('bossNextBtn').onclick = () => {
+    if (state.bossIndex < bossQuestions.length - 1) {
+      state.bossIndex++;
+      render();
+    } else {
+      playTone('win');
+      state.completedBoss = true;
+      state.currentLevel = 4;
+      burstConfetti('big', '🏆 恭喜晋级超级数学小侦探！');
+      render();
+    }
+  };
+}
+
+function renderCertificate(stage) {
+  stage.innerHTML = `
+    <div class="cert-card">
+      <div style="font-size:48px;">🏆🔍🌸</div>
+      <div class="cert-title">超级数学小侦探奖状</div>
+      <p style="font-size:16px;color:#7D7068;margin:4px 0;">兹证明小侦探</p>
+      <input class="cert-name-input" type="text" value="聪明小宝贝" aria-label="输入名字" />
+      <p style="font-size:16px;margin:8px 0 14px;">完成了全部 <b>9 组交替实例</b> 与 <b>3 桩抓错案件</b>，共赢得 <b>⭐ ${state.stars} 颗侦探星</b>！</p>
+      <div class="badge-row">
+        <div class="medal">🥮 单位放大镜大师</div>
+        <div class="medal">🌺 翻译小助手大师</div>
+        <div class="medal">⚖️ 时空魔法秤大师</div>
+        <div class="medal">🐻 抓错小法官</div>
+      </div>
+      <div class="secret-rule" style="text-align:left;max-width:560px;margin:16px auto;">
+        📜 <b>我的防错三步法（贴在书桌前）：</b><br>
+        1. <b>查单位</b>：盒数/排数/天数不能直接除以每份数，先算总数！<br>
+        2. <b>做翻译</b>：“少几/多几”先加减算出实际数，再往下算！<br>
+        3. <b>看时间 + 验算</b>：看清“原来”和“现在”，算完放回题目验算一遍！
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-secondary" onclick="burstConfetti('big','🌸 再撒一次花庆祝！')">🌸 再撒一次花</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ 打印/保存奖状</button>
+        <button class="btn btn-primary" id="replayBtn">🔄 再玩一遍</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('replayBtn').onclick = () => {
+    state.currentLevel = 0;
+    state.pairIndex = 0;
+    state.subPhase = 'example';
+    state.exampleStep = 0;
+    state.practiceStage = 0;
+    state.bossIndex = 0;
+    render();
+  };
+}
+
+// ================= Event Wiring =================
+document.querySelectorAll('.nav-step').forEach(el => {
+  el.onclick = () => {
+    state.currentLevel = Number(el.dataset.level);
+    state.pairIndex = 0;
+    state.subPhase = 'example';
+    state.exampleStep = 0;
+    state.practiceStage = 0;
+    if (state.currentLevel === 3) state.bossIndex = 0;
+    render();
+  };
+});
+
+document.getElementById('soundToggle').onclick = (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+};
+
+const modal = document.getElementById('parentModal');
+document.getElementById('parentGuideBtn').onclick = () => modal.classList.add('open');
+document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+// Initial Render
+render();
+</script>
+</body>
+</html>
