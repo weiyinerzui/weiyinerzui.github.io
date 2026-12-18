@@ -27,11 +27,24 @@ permalink: /truck-math-game/
 
 先做一件事：把三条关系**画成一条线**，比例就出来了。
 
-```
-小货车  ▓                 1 份
-中货车  ▓▓▓▓             2 份
-大货车  ▓▓▓▓▓▓▓▓▓▓       4 份
-```
+<div style="margin:22px 0">
+  <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+    <span style="width:52px;flex:0 0 52px;color:#6B7686;font-size:14px">小货车</span>
+    <span style="display:block;flex:1 1 auto;max-width:320px"><span style="display:block;height:24px;width:25%;border-radius:7px;background:#2F9BE0"></span></span>
+    <span style="flex:0 0 auto;color:#6B7686;font-size:14px">1 份</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+    <span style="width:52px;flex:0 0 52px;color:#6B7686;font-size:14px">中货车</span>
+    <span style="display:block;flex:1 1 auto;max-width:320px"><span style="display:block;height:24px;width:50%;border-radius:7px;background:#FFA51F"></span></span>
+    <span style="flex:0 0 auto;color:#6B7686;font-size:14px">2 份</span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+    <span style="width:52px;flex:0 0 52px;color:#6B7686;font-size:14px">大货车</span>
+    <span style="display:block;flex:1 1 auto;max-width:320px"><span style="display:block;height:24px;width:50%;border-radius:7px 0 0 7px;background:#F4544C"></span><span style="display:block;height:24px;width:50%;border-radius:0 7px 7px 0;background:#9B72CF"></span></span>
+    <span style="flex:0 0 auto;color:#6B7686;font-size:14px">4 份</span>
+  </div>
+  <p style="font-size:13px;color:#6B7686;margin:12px 0 0">紫色那一段，就是大货车比中货车<b>多出来的 16 吨</b>（正好 2 份）。</p>
+</div>
 
 小 1 份、中 2 份、大 4 份 —— 注意，**大货车正好是中货车的 2 倍**（因为 4 = 2 × 2）。
 
