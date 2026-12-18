@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>吨数侦探 · 货运码头大挑战</title>
+<style>
+/* ============================================================
+   吨数侦探 —— 认知负荷 / 交替实例 驱动的互动数学游戏
+   设计要点（可在游戏内「设计说明」查看）：
+   · 分心效应：装饰最少，当前焦点唯一高亮
+   · 标记原理：只点亮当前要用的那一条关系
+   · 冗余/双编码：图形(货箱) + 符号(数字/线段图) 双通道
+   · 完形分组：同一辆车的货箱聚在一起
+   · 渐隐：范例 → 半独立 → 独立 → 提取练习(终局不提示)
+   · 交替实例：6 关交替使用 正向/反向/辨析/变式 四种题型
+   ============================================================ */
+:root{
+  --small:#2F9BE0; --small-l:#9BD5FF; --small-d:#1B6EA8;
+  --mid:#FFA51F;   --mid-l:#FFD79A;   --mid-d:#C97A00;
+  --big:#F4544C;   --big-l:#FFAFA8;   --big-d:#B62F2A;
+  --ink:#26303F; --muted:#6B7686; --ok:#1FA971; --ok-bg:#E7F7F0;
+  --bad:#E4572E; --bad-bg:#FDEDE7; --warn:#F2A007;
+  --card:#FFFFFF; --line:#E8EDF3; --shadow:0 10px 28px rgba(40,60,90,.10);
+  --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Nunito",system-ui,sans-serif;
+  color:var(--ink); min-height:100vh; line-height:1.6;
+  background:linear-gradient(180deg,#D9F0FF 0%,#EAF7FF 42%,#FFF6E6 100%);
+  overflow-x:hidden; display:flex; flex-direction:column;
+}
+/* ---- 背景装饰（低对比、不抢焦点） ---- */
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.sun{position:absolute;top:24px;right:40px;width:64px;height:64px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#FFF6C8,#FFD34E);box-shadow:0 0 40px rgba(255,205,80,.55);animation:spin 22s linear infinite}
+.cloud{position:absolute;height:34px;background:#fff;border-radius:40px;opacity:.75;filter:blur(.2px)}
+.cloud:before,.cloud:after{content:"";position:absolute;background:#fff;border-radius:50%}
+.cloud:before{width:44px;height:44px;top:-20px;left:16px}
+.cloud:after{width:30px;height:30px;top:-13px;left:48px}
+.c1{top:70px;left:6%;width:110px;animation:drift 34s linear infinite}
+.c2{top:150px;left:60%;width:80px;opacity:.55;animation:drift 46s linear infinite}
+.c3{top:26px;left:38%;width:66px;opacity:.5;animation:drift 56s linear infinite}
+@keyframes drift{from{transform:translateX(-60px)}to{transform:translateX(28vw)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.road{position:fixed;left:0;right:0;bottom:0;height:64px;background:#5C6675;z-index:0;opacity:.16}
+.road:after{content:"";position:absolute;top:30px;left:0;right:0;height:5px;
+  background:repeating-linear-gradient(90deg,#fff 0 38px,transparent 38px 80px)}
+
+.wrap{position:relative;z-index:1;max-width:1080px;width:100%;margin:0 auto;padding:12px 14px 26px;
+  flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* ---- 顶栏 ---- */
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.5px}
+.brand .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:24px;
+  background:linear-gradient(145deg,#FFD34E,#FF9F1C);box-shadow:0 6px 14px rgba(255,159,28,.4);animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-4deg)}}
+.brand .sub{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-top:-4px}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;
+  box-shadow:var(--shadow);font-size:15px}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:none;background:#fff;box-shadow:var(--shadow);cursor:pointer;
+  font-size:19px;transition:transform .12s}
+.iconbtn.wide{width:auto;padding:0 13px;font-size:14px;font-weight:800;color:var(--ink)}
+.iconbtn:active{transform:scale(.92)}
+
+/* ---- 进度条 ---- */
+.progress{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.pdot{flex:1 1 60px;height:9px;border-radius:99px;background:#ffffffaa;box-shadow:inset 0 0 0 1px #00000010;overflow:hidden;position:relative}
+.pdot i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#FFC93C,#FF7B54);transition:width .5s ease}
+.pdot.done i{width:100%!important}
+.pdot.now i{width:100%;background:linear-gradient(90deg,#4FC3F7,#2F9BE0)}
+
+/* ---- 卡片 ---- */
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.mission{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border-left:6px solid var(--warn)}
+.mission-main{flex:1 1 340px;min-width:0}
+.tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:#FFF3D6;color:#9A6200;letter-spacing:.5px}
+.tag.type{background:#EAF4FF;color:#1B6EA8}
+.mission h1{font-size:21px;margin:0 0 4px;font-weight:900;line-height:1.35}
+.mission p{margin:0;color:var(--muted);font-size:15px}
+.mission-side{display:flex;gap:8px;align-items:center}
+
+/* ---- 按钮 ---- */
+.btn{border:none;border-radius:16px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer;
+  background:#EEF2F7;color:var(--ink);box-shadow:0 4px 0 #d6dce6;transition:transform .1s,box-shadow .1s;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d6dce6}
+.btn.primary{background:linear-gradient(145deg,#3FD08A,#1FA971);color:#fff;box-shadow:0 5px 0 #177A56}
+.btn.primary:active{box-shadow:0 2px 0 #177A56}
+.btn.hint{background:linear-gradient(145deg,#FFD75E,#F2A007);color:#5A3B00;box-shadow:0 5px 0 #C98605}
+.btn.hint:active{box-shadow:0 2px 0 #C98605}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:none;color:var(--muted)}
+.btn.big{font-size:18px;padding:14px 26px;border-radius:18px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ---- 关系卡（标记原理：只点亮当前那一条） ---- */
+.chips{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;
+  background:#fff;border-radius:16px;padding:9px 15px;font-weight:800;font-size:15px;color:var(--ink);
+  box-shadow:var(--shadow);border:2px solid transparent;transition:transform .12s}
+.chip:active{transform:scale(.96)}
+.chip .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:900}
+.chip[data-rel=half] .ic{background:var(--small)} .chip[data-rel=quad] .ic{background:var(--big)}
+.chip[data-rel=diff16] .ic,.chip[data-rel=diff24] .ic{background:var(--mid)}
+.chip.ok{border-color:#7ED9B4;background:var(--ok-bg)}
+.chip.no{border-color:#F4B4A3;background:var(--bad-bg)}
+.chip .st{font-weight:900;color:var(--muted)}
+.chip.ok .st{color:var(--ok)} .chip.no .st{color:var(--bad)}
+.chip.focus{animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 6px rgba(255,201,60,.35),var(--shadow)}}
+
+/* ---- 码头 ---- */
+main{flex:1;display:flex;flex-direction:column;gap:12px}
+.dock{flex:1;display:flex;gap:20px;justify-content:center;align-items:center;flex-wrap:wrap;margin:0;padding-bottom:88px}
+.truck{position:relative;width:250px;transition:transform .2s}
+.truck-body{position:relative;padding-bottom:30px}
+.truck.t-small{width:250px} .truck.t-mid{width:295px} .truck.t-big{width:345px}
+.truck-head{display:flex;align-items:center;gap:6px;justify-content:center;margin-bottom:8px;font-weight:900;font-size:16px}
+.tname{background:#fff;padding:3px 13px;border-radius:999px;box-shadow:var(--shadow)}
+.truck.t-small .tname{color:var(--small-d)} .truck.t-mid .tname{color:var(--mid-d)} .truck.t-big .tname{color:var(--big-d)}
+.lockchip{font-size:12px;background:#EAF4FF;color:#1B6EA8;padding:3px 9px;border-radius:999px;font-weight:800}
+.chassis{display:flex;align-items:flex-end;gap:8px}
+.bed{flex:1.6;height:66px;background:linear-gradient(#F4F7FB,#C6CEDA);border:4px solid #97A2B2;border-bottom:none;
+  border-radius:12px 12px 0 0;padding:7px;overflow:hidden;position:relative;
+  box-shadow:inset 0 6px 10px rgba(0,0,0,.10)}
+.crates{display:flex;gap:3px;align-items:flex-end;justify-content:center;height:100%}
+.crates:empty:after{content:'拖货箱上车';font-size:12px;color:#98A2B0;font-weight:700;letter-spacing:.5px}
+.crate{border-radius:5px;cursor:grab;
+  box-shadow:inset 0 -3px 0 rgba(0,0,0,.14),inset 0 2px 0 rgba(255,255,255,.35),0 2px 4px rgba(0,0,0,.18)}
+.crate.drag-src{opacity:.4}
+.cab{flex:1;height:94px;border-radius:16px 22px 0 0;position:relative;border:4px solid rgba(0,0,0,.14);border-bottom:none}
+.t-small .cab{background:linear-gradient(160deg,var(--small-l),var(--small))}
+.t-mid .cab{background:linear-gradient(160deg,var(--mid-l),var(--mid))}
+.t-big .cab{background:linear-gradient(160deg,var(--big-l),var(--big))}
+.window{position:absolute;top:13px;left:10px;right:10px;height:32px;border-radius:10px;
+  background:linear-gradient(#EAF9FF,#A5DAF7);border:3px solid rgba(0,0,0,.2)}
+.lamp{position:absolute;bottom:8px;right:9px;width:14px;height:14px;border-radius:50%;background:#FFF0B8;box-shadow:0 0 12px #FFE27A}
+.frame{position:absolute;left:1%;right:1%;bottom:21px;height:13px;border-radius:5px;
+  background:linear-gradient(#5A636F,#39404E);z-index:1}
+.wheels{position:absolute;bottom:0;left:0;right:0;height:30px;z-index:2}
+.wheel{position:absolute;bottom:0;width:30px;height:30px;border-radius:50%;background:#39404E;border:4px solid #1F2530}
+.wheel:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#98A4B6}
+.wheel.w1{left:13%} .wheel.w2{left:71%}
+.readout{display:flex;align-items:baseline;justify-content:center;gap:5px;margin:9px auto 0;width:max-content;
+  background:#fff;border:4px solid var(--small);border-radius:17px;padding:3px 18px;box-shadow:var(--shadow)}
+.t-mid .readout{border-color:var(--mid)} .t-big .readout{border-color:var(--big)}
+.readout .num{font-size:34px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.25}
+.t-small .num{color:var(--small)} .t-mid .num{color:var(--mid-d)} .t-big .num{color:var(--big-d)}
+.readout .ton{font-size:15px;color:var(--muted);font-weight:700}
+.truck.sel .readout{outline:3px dashed var(--warn);outline-offset:3px;animation:bob 1.6s ease-in-out infinite}
+.truck.locked .readout{background:#F2F6FB}
+.truck.bump{animation:bump .35s}
+@keyframes bump{30%{transform:translateY(-7px)}60%{transform:translateY(1px)}}
+.truck.drive .wheel{animation:spin .45s linear infinite}
+.truck.leave{animation:driveOut .95s forwards}
+@keyframes driveOut{to{transform:translateX(115vw);opacity:.15}}
+.truck.glowbad .readout{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* ---- 控制台 ---- */
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;position:sticky;bottom:10px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);z-index:5}
+@media (min-width:901px){ .controls{position:static;backdrop-filter:none} }
+.pile{display:flex;align-items:center;gap:8px;background:#FBF3E6;border:3px dashed #D9C3A3;border-radius:16px;padding:8px 12px}
+.pile .crate{width:26px;height:26px;background:linear-gradient(180deg,#F2B579,#C98B4B);cursor:grab}
+.pile small{color:var(--muted);font-weight:700;font-size:12px;line-height:1.2;display:block}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper .btn{padding:12px 16px;font-size:18px;min-width:56px}
+.selinfo{font-weight:800;font-size:14px;color:var(--muted);min-width:96px;text-align:center}
+.selinfo b{color:var(--ink)}
+#btnCheck{margin-left:auto}
+.dragghost{position:fixed;z-index:9999;pointer-events:none;width:26px;height:26px;border-radius:4px;
+  background:linear-gradient(180deg,#F2B579,#C98B4B);box-shadow:0 6px 14px rgba(0,0,0,.3);transform:translate(-50%,-50%)}
+
+/* ---- 提示 / 消息 ---- */
+#msgArea,#hintArea,#barArea{flex:1 1 100%}
+.hintbox{margin-top:12px;background:#FFFBEF;border:2px dashed #F3CE73;border-radius:16px;padding:12px 14px;
+  animation:fadeIn .35s ease}
+.hintbox .htitle{font-weight:900;color:#9A6200;margin-bottom:4px;font-size:14px}
+.hintbox p{margin:4px 0;font-size:15px}
+.msg{margin-top:10px;border-radius:16px;padding:11px 14px;font-weight:700;font-size:15px;display:flex;gap:9px;align-items:flex-start;
+  animation:fadeIn .3s ease}
+.msg.bad{background:var(--bad-bg);color:#A93A16;border:2px solid #F5C0AD}
+.msg.ok{background:var(--ok-bg);color:#0E7A51;border:2px solid #A8E4CB}
+.msg.info{background:#EAF4FF;color:#175F92;border:2px solid #B9DCF7}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* ---- 线段图 ---- */
+.barbox{margin-top:12px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:10px;overflow-x:auto}
+.barbox svg{display:block;min-width:430px;max-width:580px;margin:0 auto;width:100%;height:auto}
+.bm-bar{transform-origin:left center;animation:bmGrow .65s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes bmGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.bm-lab{font-size:15px;font-weight:800;fill:#3A4757}
+.bm-note{font-size:14px;font-weight:800;fill:#6B7686}
+.bm-val{font-size:14px;font-weight:900;fill:#26303F}
+
+/* ---- 选择题 ---- */
+.quiz{text-align:center}
+.quiz .q{font-size:20px;font-weight:900;margin:4px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;max-width:620px;margin:0 auto}
+.opt{border:3px solid var(--line);background:#fff;border-radius:18px;padding:16px 10px;font-size:22px;font-weight:900;cursor:pointer;
+  font-family:inherit;transition:transform .12s;box-shadow:0 4px 0 #E3E8EF;color:var(--ink)}
+.opt:active{transform:translateY(3px)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#0E7A51;box-shadow:0 4px 0 #7ED9B4;animation:pop .4s}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:#A93A16;animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.12)}}
+
+/* ---- 遮罩弹窗 ---- */
+.overlay{position:fixed;inset:0;background:rgba(28,38,52,.55);backdrop-filter:blur(4px);z-index:100;
+  display:grid;place-items:center;padding:18px;animation:fadeIn .25s}
+.modal{background:#fff;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-width:640px;width:100%;
+  max-height:92vh;overflow:auto;padding:24px 24px 20px;animation:pop .4s}
+.modal h2{margin:0 0 6px;font-size:24px;font-weight:900}
+.modal .stars{font-size:34px;letter-spacing:4px;margin:10px 0}
+.modal .body{color:#44506180;color:#445061;font-size:15px}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.modal ul{padding-left:20px;margin:8px 0}
+.starline{font-size:22px;letter-spacing:3px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:999}
+.hidden{display:none!important}
+
+/* ---- 响应式 ---- */
+@media (max-width:620px){
+  .brand{font-size:19px}
+  .dock{gap:8px;padding-bottom:70px}
+  .truck.t-big{width:min(94%,300px)} .truck.t-mid{width:min(90%,265px)} .truck.t-small{width:min(86%,232px)}
+  .bed{height:62px} .cab{height:78px}
+  .truck-head{margin-bottom:4px;font-size:14px}
+  .readout .num{font-size:28px} .readout{padding:2px 13px;border-width:3px}
+  .chip{font-size:13.5px;padding:7px 11px;gap:6px;border-radius:14px}
+  .chip .ic{width:24px;height:24px;font-size:12px}
+  .controls{gap:8px;padding:10px}
+  .pile{padding:6px 9px;gap:5px} .pile .crate{width:20px;height:20px}
+  .stepper .btn{padding:10px 13px;min-width:48px;font-size:16px}
+  .selinfo{min-width:78px;font-size:13px}
+  #btnCheck{margin-left:0;width:100%}
+  .mission h1{font-size:19px}
+  .mission{padding:13px 14px}
+  .modal{padding:18px 16px}
+  .modal h2{font-size:20px}
+}
+</style>
+</head>
+<body>
+<div class="sky"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div></div>
+<div class="road"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="logo">🚚</span><span>吨数侦探<span class="sub">货运码头 · 装货闯关</span></span></div>
+    <div class="topright">
+      <div class="pill">⭐ <span id="starCount">0</span></div>
+      <button class="iconbtn" id="btnSound" title="音效开关">🔊</button>
+      <button class="iconbtn wide" id="btnRead" title="朗读题目">朗读</button>
+      <button class="iconbtn wide" id="btnDesign" title="设计说明">说明</button>
+    </div>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <main>
+    <section class="card mission">
+      <div class="mission-main">
+        <div class="tagrow">
+          <span class="tag" id="levelTag">热身</span>
+          <span class="tag type" id="levelType">范例演示</span>
+        </div>
+        <h1 id="taskTitle">…</h1>
+        <p id="taskText">…</p>
+      </div>
+      <div class="mission-side">
+        <button class="btn hint" id="btnHint">💡 提示</button>
+      </div>
+      <div id="msgArea"></div>
+      <div id="hintArea"></div>
+      <div id="barArea"></div>
+    </section>
+
+    <section class="chips" id="chips"></section>
+
+    <section class="dock" id="dock"></section>
+
+    <section class="card controls" id="controls">
+      <div class="pile" id="pile"><span>📦</span><span class="crate" data-pile="1"></span><span class="crate" data-pile="1"></span>
+        <span class="crate" data-pile="1"></span><span class="crate" data-pile="1"></span><small>拖我上车<br>每箱 4 吨</small></div>
+      <div class="stepper">
+        <button class="btn" data-delta="-4">－箱</button>
+        <div class="selinfo">当前：<b id="selName">中货车</b></div>
+        <button class="btn" data-delta="4">＋箱</button>
+      </div>
+      <button class="btn primary big" id="btnCheck">检查一下！</button>
+    </section>
+
+    <section class="card quiz hidden" id="quiz"></section>
+  </main>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal"></div></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* ========================= 基础数据 ========================= */
+const UNIT = 4; // 每箱吨数
+const TRUCKS = {
+  small:{name:'小货车',cls:'t-small',key:'small'},
+  mid:{name:'中货车',cls:'t-mid',key:'mid'},
+  big:{name:'大货车',cls:'t-big',key:'big'}
+};
+const RELS = {
+  half:{icon:'½',text:'小货车 ＝ 中货车 ÷ 2',tip:'小货车的装载量是中货车的一半。',cls:'half'},
+  quad:{icon:'×4',text:'大货车 ＝ 小货车 × 4',tip:'大货车的装载量是小货车的 4 倍。',cls:'quad'},
+  diff16:{icon:'−16',text:'中货车 ＝ 大货车 − 16 吨',tip:'中货车的装载量比大货车少 16 吨。',cls:'diff16'},
+  diff24:{icon:'−24',text:'中货车 ＝ 大货车 − 24 吨',tip:'中货车的装载量比大货车少 24 吨。',cls:'diff24'}
+};
+
+/* ========================= 关卡（交替实例设计） =========================
+   type 顺序刻意交替：范例 → 正向 → 反向 → 辨析 → 变式 → 终局提取
+   live：是否给实时对错反馈（终局关掉 = 真正的提取练习）
+   auto：自动联动的关系（热身才开，学徒期）
+===================================================================== */
+const LEVELS = [
+  {
+    tag:'热身', type:'范例演示', title:'先和三位朋友混个脸熟',
+    desc:'拖一箱货上车，或者先点中一辆车再按「＋箱」。看货车怎么互相牵动。',
+    tasks:[
+      { type:'fill', rels:['half'], auto:['half'], live:true,
+        text:'给【中货车】装 20 吨，看看【小货车】会怎么变。',
+        goal:{mid:20},
+        hints:['关系「小 ＝ 中 ÷ 2」已经打开：给中货车装 20 吨，小货车就会自动装一半的 10 吨。'] },
+      { type:'fill', rels:['half','quad'], auto:['half','quad'], live:true,
+        text:'现在给小货车装 12 吨，另外两辆会变成多少？',
+        goal:{small:12},
+        hints:['「大 ＝ 小 × 4」也打开了：小货车 12 吨，大货车就是 12 × 4 ＝ 48 吨。'] }
+    ]
+  },
+  {
+    tag:'第 1 关', type:'正向求解', title:'小货车装多少吨？大货车装多少吨？',
+    desc:'三条关系一起用。先自己想一想，卡住了就按「提示」，提示越深星星越少哦。',
+    tasks:[
+      { type:'fill', rels:['half','quad','diff16'], auto:[], live:true,
+        text:'小货车 ＝ 中货车的一半；中货车 ＝ 大货车 − 16 吨；大货车 ＝ 小货车 × 4。三辆车各装多少吨？',
+        goal:{small:8,mid:16,big:32}, bar:{diff:16,unit:8},
+        hints:[
+          '先排排队：小货车 ＜ 中货车 ＜ 大货车。大货车和小货车差 3 份，大货车和中货车差 2 份。',
+          null, // 线段图
+          '关键一步：大货车比中货车多的 16 吨，正好等于「1 个中货车」，所以中货车 ＝ 16 吨！'
+        ] }
+    ]
+  },
+  {
+    tag:'第 2 关', type:'反向求解', title:'倒着想：已知大货车 32 吨',
+    desc:'这次反过来，从大货车往回推——这是另一种题型，别被顺序骗了。',
+    tasks:[
+      { type:'fill', rels:['half','quad','diff16'], auto:[], live:true, locked:{big:32},
+        text:'大货车装了 32 吨（不能改）。小货车和中货车各装多少吨？',
+        goal:{small:8,mid:16},
+        hints:[
+          '从「大 ＝ 小 × 4」倒推：32 ÷ 4 ＝ 8，所以小货车 8 吨。',
+          '再从「小 ＝ 中 ÷ 2」倒推：小 8 吨，中就是 8 × 2 ＝ 16 吨。'
+        ] }
+    ]
+  },
+  {
+    tag:'第 3 关', type:'辨一辨', title:'哪个是哪个？哪句是对的？',
+    desc:'换换脑子：这次不用装货，直接判断和选择。',
+    tasks:[
+      { type:'choice', rels:['half','quad','diff16'], live:true,
+        q:'小货车的装载量是（ ）吨', options:['8','16','32','24'], answer:0,
+        explain:'小货车 ＝ 中货车 ÷ 2 ＝ 16 ÷ 2 ＝ 8 吨。' },
+      { type:'choice', rels:['half','quad','diff16'], live:true,
+        q:'判断：中货车的装载量是大货车的一半', options:['对','错'], answer:0,
+        explain:'大货车 32 吨的一半正好是 16 吨，就是中货车。这句话成立！' },
+      { type:'choice', rels:['half','quad','diff16'], live:true,
+        q:'大货车比小货车多（ ）吨', options:['8','16','24','32'], answer:2,
+        explain:'32 − 8 ＝ 24 吨。也可以想：大比小多 3 份，3 × 8 ＝ 24 吨。' }
+    ]
+  },
+  {
+    tag:'第 4 关', type:'变式挑战', title:'数字变了，关系没变',
+    desc:'同样的三条关系，但差值换成 24 吨。这就是「同结构、换数字」——学会一个套路就能套用。',
+    tasks:[
+      { type:'fill', rels:['half','quad','diff24'], auto:[], live:true,
+        text:'现在改成：中货车比大货车少 24 吨。小货车、中货车、大货车各装多少吨？',
+        goal:{small:12,mid:24,big:48}, bar:{diff:24,unit:12},
+        hints:[
+          '结构完全一样：小 1 份、中 2 份、大 4 份。大比中多 2 份，这 2 份 ＝ 24 吨。',
+          null,
+          '关键一步：大货车比中货车多 24 吨，而这 24 吨正好等于 1 个中货车，所以中货车 ＝ 24 吨！'
+        ] }
+    ]
+  },
+  {
+    tag:'终局', type:'提取练习', title:'码头终极考核（不再提示）',
+    desc:'这次没有实时提示，全靠自己。考的是「能不能从脑子里调出来」。',
+    tasks:[
+      { type:'fill', rels:['half','quad','diff16'], auto:[], live:false,
+        text:'回到原题：小 ＝ 中的一半，中 ＝ 大 − 16 吨，大 ＝ 小 × 4。各是多少吨？',
+        goal:{small:8,mid:16,big:32} },
+      { type:'fill', rels:['half','quad','diff24'], auto:[], live:false, locked:{big:48},
+        text:'已知大货车 48 吨，中货车比大货车少 24 吨。小货车、中货车各是多少吨？',
+        goal:{small:12,mid:24} },
+      { type:'choice', rels:['half','quad','diff16'], live:false,
+        q:'小货车的装载量是（ ）吨', options:['8','16','32','12'], answer:0,
+        explain:'小货车 ＝ 中货车 ÷ 2 ＝ 8 吨。' },
+      { type:'choice', rels:['half','quad','diff16'], live:false,
+        q:'判断：大货车比小货车多 24 吨', options:['对','错'], answer:0,
+        explain:'32 − 8 ＝ 24 吨，说法正确。' },
+      { type:'choice', rels:['half','quad','diff16'], live:false,
+        q:'中货车比小货车多（ ）吨', options:['4','8','12','16'], answer:1,
+        explain:'16 − 8 ＝ 8 吨。' }
+    ]
+  }
+];
+
+/* ========================= 状态 ========================= */
+let muted = false;
+const state = {
+  li:-1, ti:0,
+  tons:{small:0,mid:0,big:0},
+  sel:'mid',
+  hints:0, attempts:0, wrongOnce:false,
+  stars:0, results:[],
+  busy:false
+};
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const curLevel=()=>LEVELS[state.li];
+const curTask=()=>curLevel().tasks[state.ti];
+
+/* ========================= 音效（Web Audio 合成，无外部文件） ========================= */
+const Sound=(()=>{
+  let ctx=null;
+  const ac=()=>{
+    if(!ctx){const A=window.AudioContext||window.webkitAudioContext; if(!A)return null; ctx=new A();}
+    if(ctx.state==='suspended'){ const r=ctx.resume(); if(r&&r.catch) r.catch(()=>{}); }
+    return ctx;
+  };
+  function tone({f=440,f2=null,dur=.16,type='triangle',vol=.18,delay=0}){
+    const c=ac(); if(!c||muted) return;
+    const t0=c.currentTime+delay, o=c.createOscillator(), g=c.createGain();
+    o.type=type; o.frequency.setValueAtTime(f,t0);
+    if(f2) o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+    g.gain.setValueAtTime(.0001,t0);
+    g.gain.exponentialRampToValueAtTime(vol,t0+.012);
+    g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0+dur+.05);
+  }
+  function noise({dur=.2,vol=.12,delay=0,lp=1400}){
+    const c=ac(); if(!c||muted) return;
+    const t0=c.currentTime+delay, len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate), d=buf.getChannelData(0);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource(); src.buffer=buf;
+    const f=c.createBiquadFilter(); f.type='lowpass'; f.frequency.value=lp;
+    const g=c.createGain(); g.gain.value=vol;
+    src.connect(f).connect(g).connect(c.destination); src.start(t0);
+  }
+  return {
+    click:()=>tone({f:720,f2:960,dur:.05,type:'square',vol:.07}),
+    place:()=>{tone({f:210,f2:130,dur:.12,type:'triangle',vol:.22}); noise({dur:.09,vol:.1,lp:900});},
+    take:()=>tone({f:330,f2:200,dur:.1,type:'sine',vol:.14}),
+    good:()=>[523.25,659.25,783.99].forEach((f,i)=>tone({f,dur:.2,type:'triangle',vol:.15,delay:i*.08})),
+    great:()=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({f,dur:.3,type:'triangle',vol:.16,delay:i*.09})),
+    bad:()=>tone({f:320,f2:210,dur:.26,type:'sine',vol:.13}),
+    win:()=>[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone({f,dur:.34,type:'triangle',vol:.16,delay:i*.11})),
+    engine:()=>{tone({f:70,f2:120,dur:.8,type:'sawtooth',vol:.06}); noise({dur:.8,vol:.04,lp:420});},
+    whoosh:()=>noise({dur:.45,vol:.06,lp:3200}),
+    hint:()=>tone({f:880,dur:.12,type:'sine',vol:.12})
+  };
+})();
+
+/* ========================= 彩带 ========================= */
+const confetti=(()=>{
+  const cv=$('#confetti'), ctx=cv.getContext('2d');
+  let parts=[],raf=null;
+  function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+  addEventListener('resize',resize); resize();
+  const cols=['#FF7B54','#FFC93C','#4FC3F7','#3FD08A','#F4544C','#9B72CF'];
+  function burst(n=90){
+    for(let i=0;i<n;i++) parts.push({x:innerWidth/2+(Math.random()-.5)*240,y:innerHeight*.32+Math.random()*60,
+      vx:(Math.random()-.5)*9,vy:Math.random()*-9-2,g:.28+Math.random()*.12,s:6+Math.random()*7,
+      c:cols[Math.floor(Math.random()*cols.length)],rot:Math.random()*6.28,vr:(Math.random()-.5)*.4,life:130});
+    if(!raf) raf=requestAnimationFrame(loop);
+  }
+  function loop(){
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    parts=parts.filter(p=>p.life-->0);
+    parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.5);ctx.restore();});
+    if(parts.length) raf=requestAnimationFrame(loop); else {raf=null;ctx.clearRect(0,0,innerWidth,innerHeight);}
+  }
+  return {burst};
+})();
+
+/* ========================= 朗读 ========================= */
+function speak(txt){
+  if(!('speechSynthesis' in window)) { msg('info','这台设备不支持朗读，看图也一样玩～'); return; }
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='zh-CN'; u.rate=.95; u.pitch=1.1;
+  const v=speechSynthesis.getVoices().find(v=>/zh|Chinese/i.test(v.lang+v.name));
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* ========================= 渲染：卡车 ========================= */
+function buildTruck(k){
+  const c=TRUCKS[k];
+  return `<div class="truck ${c.cls}" data-truck="${k}">
+    <div class="truck-head"><span class="tname">${c.name}</span><span class="lockchip hidden">🔒 已知</span></div>
+    <div class="truck-body">
+      <div class="chassis">
+        <div class="bed" data-drop="${k}"><div class="crates"></div></div>
+        <div class="cab"><div class="window"></div><div class="lamp"></div></div>
+      </div>
+      <div class="frame"></div>
+      <div class="wheels"><i class="wheel w1"></i><i class="wheel w2"></i></div>
+    </div>
+    <div class="readout"><span class="num">0</span><span class="ton">吨</span></div>
+  </div>`;
+}
+$('#dock').innerHTML = buildTruck('big')+buildTruck('mid')+buildTruck('small');
+
+function crateStyle(k){
+  if(k==='small') return 'background:linear-gradient(180deg,#8FD2FF,#2F9BE0)';
+  if(k==='mid')   return 'background:linear-gradient(180deg,#FFD79A,#F0A21A)';
+  return 'background:linear-gradient(180deg,#FFAFA8,#E8463E)';
+}
+function renderCrates(k){
+  const truck=$(`.truck[data-truck="${k}"]`);
+  if(!truck) return;
+  const box=truck.querySelector('.crates');
+  const tons=state.tons[k];
+  const total=Math.max(0,tons)/UNIT;
+  const full=Math.floor(total), frac=total-full;
+  box.innerHTML='';
+  if(total<=0){ return; }
+  for(let i=0;i<full;i++){
+    const d=document.createElement('div');
+    d.className='crate'; d.style.cssText=crateStyle(k); d.dataset.from=k;
+    box.appendChild(d);
+  }
+  if(frac>0.01){
+    const d=document.createElement('div');
+    d.className='crate'; d.style.cssText=crateStyle(k)+';opacity:.62';
+    d.dataset.from=k; d.dataset.frac=frac;
+    box.appendChild(d);
+  }
+  requestAnimationFrame(()=>{
+    const inner=box.clientWidth;
+    if(inner<=0) return;
+    const kids=Array.from(box.children);
+    const n=kids.length;
+    const gaps=3*(n-1);
+    let cw=Math.max(9,Math.min(36,Math.floor((inner-gaps)/n)));
+    kids.forEach(el=>{
+      const f=parseFloat(el.dataset.frac||'1');
+      const w=Math.max(6,Math.round(cw*f));
+      el.style.width=w+'px';
+      el.style.height=Math.min(46,Math.max(20,Math.round(w*1.5)))+'px';
+    });
+  });
+}
+function renderTrucks(){
+  const task=curTask()||{};
+  const locked=task.locked||{};
+  ['small','mid','big'].forEach(k=>{
+    const t=$(`.truck[data-truck="${k}"]`);
+    if(!t) return;
+    t.querySelector('.num').textContent=state.tons[k];
+    t.classList.toggle('sel',state.sel===k && locked[k]===undefined);
+    t.classList.toggle('locked',locked[k]!==undefined);
+    const lc=t.querySelector('.lockchip');
+    lc.classList.toggle('hidden',locked[k]===undefined);
+    renderCrates(k);
+  });
+  $('#selName').textContent=TRUCKS[state.sel].name;
+}
+
+/* ========================= 关系卡 & 即时反馈 ========================= */
+function relOK(r){
+  const t=state.tons;
+  if(r==='half') return Math.abs(t.small*2-t.mid)<1e-9;
+  if(r==='quad') return Math.abs(t.big-t.small*4)<1e-9;
+  if(r==='diff16') return Math.abs(t.mid-(t.big-16))<1e-9;
+  if(r==='diff24') return Math.abs(t.mid-(t.big-24))<1e-9;
+  return false;
+}
+function renderChips(){
+  const task=curTask(); if(!task) return;
+  const live = task.type==='fill' && task.live!==false;
+  $('#chips').innerHTML=task.rels.map(r=>{
+    const R=RELS[r], ok=relOK(r);
+    const cls=live?(ok?'ok':'no'):'';
+    const st=live?(ok?'✓':'○'):'';
+    return `<button class="chip ${cls}" data-rel="${r}"><span class="ic">${R.icon}</span><span>${R.text}</span><span class="st">${st}</span></button>`;
+  }).join('');
+  $$('.chip').forEach(c=>c.onclick=()=>{Sound.click();msg('info',RELS[c.dataset.rel].tip);});
+}
+
+/* ========================= 线段图（bar model） ========================= */
+function barSVG(diff,unit,showSolution){
+  const U=74,x0=96, rows=[{y:52,label:'小货车',u:1,c:'#2F9BE0'},{y:130,label:'中货车',u:2,c:'#FFA51F'},{y:208,label:'大货车',u:4,c:'#F4544C'}];
+  let s=`<svg viewBox="0 0 480 285" role="img" aria-label="线段图">`;
+  if(showSolution){
+    s+=`<text class="bm-val" x="${x0}" y="24" fill="#0E7A51">1 份 ＝ ${unit} 吨　⇒　小 ${unit} 吨 · 中 ${unit*2} 吨 · 大 ${unit*4} 吨</text>`;
+  }
+  rows.forEach((r,ri)=>{
+    const w=r.u*U, x=x0+r.u*U;
+    s+=`<text class="bm-lab" x="${x0-12}" y="${r.y+25}" text-anchor="end">${r.label}</text>`;
+    s+=`<rect class="bm-bar" x="${x0}" y="${r.y}" width="${w}" height="38" rx="9" fill="${r.c}" opacity=".92" style="animation-delay:${ri*0.12}s"/>`;
+    s+=`<text class="bm-val" x="${x0+w+12}" y="${r.y+26}">${r.u} 份</text>`;
+  });
+  // 差值部分（大货车里超出中货车的 2 份）
+  const gx=x0+2*U, gw=2*U, gy=208;
+  s+=`<rect class="bm-bar" x="${gx}" y="${gy}" width="${gw}" height="38" rx="9" fill="#9B72CF" opacity=".9" style="animation-delay:.3s"/>`;
+  s+=`<path d="M${gx},${gy-6} L${gx},${gy-20} L${gx+gw},${gy-20} L${gx+gw},${gy-6}" fill="none" stroke="#9B72CF" stroke-width="3"/>`;
+  s+=`<text class="bm-val" x="${gx+gw/2}" y="${gy-28}" text-anchor="middle" fill="#6D4BB8">差 ${diff} 吨（2 份）</text>`;
+  // 份数刻度
+  for(let i=0;i<=4;i++){
+    const x=x0+i*U;
+    s+=`<line x1="${x}" y1="254" x2="${x}" y2="264" stroke="#B9C2CE" stroke-width="2"/>`;
+    s+=`<text class="bm-note" x="${x}" y="279" text-anchor="middle">${i}</text>`;
+  }
+  s+=`<text class="bm-note" x="440" y="279" text-anchor="middle">份</text>`;
+  s+=`</svg>`;
+  return s;
+}
+
+/* ========================= 提示 ========================= */
+function showHint(){
+  const task=curTask();
+  if(task.type!=='fill'){ msg('info','这题是选择题，答案就藏在关系里，慢慢想～'); return; }
+  if(!task.hints||!task.hints.length){ msg('info','这一关先自己想一想，考验真本事！'); return; }
+  if(state.hints>=task.hints.length){ msg('info','提示已经全部用完啦，加油！'); return; }
+  const h=task.hints[state.hints];
+  state.hints++;
+  Sound.hint();
+  let html=`<div class="hintbox"><div class="htitle">💡 提示 ${state.hints} / ${task.hints.length}</div>`;
+  if(h===null){
+    const b=task.bar||{diff:16,unit:8};
+    html+=`<p>画一条线段图看看：大货车是 4 份，中货车是 2 份，它们相差 2 份。</p>
+           <div class="barbox">${barSVG(b.diff,b.unit,false)}</div>`;
+  } else {
+    html+=`<p>${h}</p>`;
+    if(task.bar && state.hints>=2){
+      html+=`<div class="barbox">${barSVG(task.bar.diff,task.bar.unit,false)}</div>`;
+    }
+  }
+  html+=`</div>`;
+  $('#hintArea').innerHTML=html;
+  if(state.hints>=task.hints.length) $('#btnHint').disabled=true;
+}
+function clearHint(){ $('#hintArea').innerHTML=''; $('#barArea').innerHTML=''; }
+
+/* ========================= 消息 ========================= */
+function msg(kind,text){
+  const ico={ok:'🎉',bad:'💡',info:'ℹ️'}[kind]||'ℹ️';
+  $('#msgArea').innerHTML=`<div class="msg ${kind}"><span>${ico}</span><span>${text}</span></div>`;
+}
+function clearMsg(){ $('#msgArea').innerHTML=''; }
+
+/* ========================= 装货逻辑 ========================= */
+function isLocked(k){ const t=curTask(); return !!(t&&t.locked&&t.locked[k]!==undefined); }
+function propagate(driver){
+  const t=curTask(); if(!t||!t.auto||!t.auto.length) return;
+  const has=r=>t.auto.includes(r);
+  const v={...state.tons};
+  const half=has('half'), quad=has('quad');
+  if(half&&quad){
+    if(driver==='mid'){ v.small=v.mid/2; v.big=v.small*4; }
+    else if(driver==='small'){ v.mid=v.small*2; v.big=v.small*4; }
+    else { v.small=v.big/4; v.mid=v.small*2; }
+  } else if(half){
+    if(driver==='mid') v.small=v.mid/2; else v.mid=v.small*2;
+  } else if(quad){
+    if(driver==='small') v.big=v.small*4; else v.small=v.big/4;
+  }
+  ['small','mid','big'].forEach(k=>{ if(!isLocked(k)) state.tons[k]=v[k]; });
+}
+function setTons(k,val,byUser){
+  if(isLocked(k)){ Sound.bad(); flashBad(k); msg('info',`${TRUCKS[k].name}的吨数是题目给定的，不能改哦。`); return; }
+  val=Math.max(0,Math.round(val*100)/100);
+  if(state.tons[k]===val) return;
+  state.tons[k]=val;
+  if(byUser) propagate(k);
+  renderTrucks(); renderChips();
+  const el=$(`.truck[data-truck="${k}"]`);
+  if(el){el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');}
+}
+function flashBad(k){
+  const el=$(`.truck[data-truck="${k}"]`);
+  if(el){el.classList.remove('glowbad');void el.offsetWidth;el.classList.add('glowbad');}
+}
+function adjust(delta){
+  const k=state.sel;
+  if(isLocked(k)){ Sound.bad(); flashBad(k); msg('info',`${TRUCKS[k].name}的吨数是题目给定的，不能改哦。`); return; }
+  Sound.place();
+  setTons(k,state.tons[k]+delta,true);
+  checkAuto(true);
+}
+
+/* ========================= 检查与过关 ========================= */
+function goalMet(task){
+  return Object.entries(task.goal).every(([k,v])=>Math.abs(state.tons[k]-v)<1e-9);
+}
+function checkAuto(silent){
+  const task=curTask(); if(!task||task.type!=='fill') return;
+  if(goalMet(task)) completeTask();
+}
+function check(){
+  const task=curTask(); if(!task||state.busy) return;
+  if(task.type==='choice') return;
+  state.attempts++;
+  if(goalMet(task)){ completeTask(); return; }
+  Sound.bad();
+  const bad=Object.keys(task.goal).filter(k=>Math.abs(state.tons[k]-task.goal[k])>1e-9);
+  bad.forEach(flashBad);
+  let tip='';
+  if(bad.includes('big')) tip=`${TRUCKS.big.name}要装${TRUCKS.small.name}的 4 倍，再核对一下。`;
+  else if(bad.includes('mid')) tip=`${TRUCKS.mid.name}要比${TRUCKS.big.name}少 ${task.rels.includes('diff24')?24:16} 吨。`;
+  else tip=`${TRUCKS.small.name}只装${TRUCKS.mid.name}的一半。`;
+  msg('bad',`还差一点：${tip}（再检查一下另外几辆车的数）`);
+}
+function completeTask(){
+  if(state.busy) return;
+  state.busy=true;
+  const task=curTask();
+  const perfect = state.attempts<=1 && state.hints===0 && !state.wrongOnce;
+  const stars = perfect ? 2 : 1;
+  state.stars+=stars;
+  state.results.push({li:state.li,ti:state.ti,stars,perfect});
+  $('#starCount').textContent=state.stars;
+  Sound.great(); confetti.burst(80);
+  // 卡车开走
+  $$('.truck').forEach((t,i)=>{ setTimeout(()=>{t.classList.add('drive','leave');t.style.transitionDelay=(i*.12)+'s';}, i*90); });
+  setTimeout(()=>{ Sound.win(); },250);
+  const L=curLevel();
+  const last = L ? state.ti>=L.tasks.length-1 : true;
+  const isFinalLevel = state.li===LEVELS.length-1;
+  const title = last
+    ? (isFinalLevel ? '🎊 全部关卡完成！' : `🎉 ${L.tag}「${L.title}」通关！`)
+    : '✅ 这一步完成！';
+  const body = last
+    ? (isFinalLevel ? '<p>码头终极考核也过了，去看看你的成绩单和思路总结吧！</p>'
+                    : `<p>本关任务全部完成。下一关题型会换一种（${nextType()}），别松懈哦～</p>`)
+    : `<p>${task.type==='choice'?'这一题答对啦':'这一车的吨数装对啦'}，继续下一个任务。</p>`;
+  msg('ok',`太棒了！${stars===2?'一次就全对，⭐⭐':'答对啦，⭐'}`);
+  setTimeout(()=>{
+    $$('.truck').forEach(t=>{t.classList.remove('drive','leave');t.style.transitionDelay='';});
+    Sound.win();
+    showModal({
+      title,
+      stars,
+      body,
+      buttons:[{label: last ? (isFinalLevel?'查看我的成绩单 →':'进入下一关 →') : '继续 →',cls:'primary',
+        fn:()=>{ if(last) nextLevel(); else nextTask(); }}]
+    });
+    state.busy=false;
+  },1350);
+}
+function nextType(){
+  const nx=LEVELS[state.li+1]; return nx?nx.type:'—';
+}
+function nextTask(){
+  const L=curLevel();
+  if(!L || state.ti>=L.tasks.length-1){ nextLevel(); return; }
+  state.ti++; state.hints=0; state.attempts=0; state.wrongOnce=false;
+  clearHint(); clearMsg(); loadTask();
+}
+function nextLevel(){
+  state.li++; state.ti=0; state.hints=0; state.attempts=0; state.wrongOnce=false;
+  if(state.li>=LEVELS.length){ showFinal(); return; }
+  clearHint(); clearMsg();
+  const L=curLevel();
+  showModal({
+    title:`${L.tag} · ${L.type}`,
+    body:`<p style="font-size:18px;font-weight:800;margin:4px 0 10px">${L.title}</p><p>${L.desc}</p>`,
+    buttons:[{label:'开始这一关 →',cls:'primary',fn:()=>{ hideModal(); loadTask(); }}]
+  });
+}
+function loadTask(){
+  const task=curTask();
+  if(!task){ showFinal(); return; }
+  // 重置吨数
+  state.tons={small:0,mid:0,big:0};
+  if(task.locked) Object.entries(task.locked).forEach(([k,v])=>state.tons[k]=v);
+  if(task.initial) Object.entries(task.initial).forEach(([k,v])=>state.tons[k]=v);
+  state.sel = task.locked && task.locked.big!==undefined ? 'small' : 'mid';
+  state.hints=0; state.attempts=0; state.wrongOnce=false;
+  $('#btnHint').disabled=false;
+  clearHint(); clearMsg();
+  const L=curLevel();
+  $('#levelTag').textContent=L.tag;
+  $('#levelType').textContent=L.type;
+  const isQuiz = task.type==='choice';
+  $('#taskTitle').textContent=L.title;
+  $('#taskText').textContent = isQuiz ? '选一选 / 判断对错，选完马上告诉你为什么。' : task.text;
+  $('#quiz').classList.toggle('hidden', !isQuiz);
+  $('#controls').classList.toggle('hidden', isQuiz);
+  $('#dock').classList.toggle('hidden', isQuiz);
+  $('#btnHint').classList.toggle('hidden', isQuiz);
+  if(isQuiz) renderQuiz(task); else $('#quiz').innerHTML='';
+  renderTrucks(); renderChips(); renderProgress();
+  Sound.engine();
+}
+function renderProgress(){
+  const total=LEVELS.reduce((a,l)=>a+l.tasks.length,0);
+  let done=0;
+  let html=LEVELS.map((L,i)=>{
+    const n=L.tasks.length, cls=i<state.li?'done':(i===state.li?'now':'');
+    const inner=`<i style="width:${i<state.li?100:(i===state.li?100:0)}%"></i>`;
+    return `<div class="pdot ${cls}" title="${L.tag} ${L.title}">${inner}</div>`;
+  }).join('');
+  $('#progress').innerHTML=html;
+}
+
+/* ========================= 选择题 ========================= */
+function renderQuiz(task){
+  $('#quiz').innerHTML=`<div class="q">${task.q}</div><div class="opts"></div><div id="qmsg"></div>`;
+  const opts=$('#quiz .opts');
+  task.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=o;
+    b.onclick=()=>{
+      if(b.disabled) return;
+      const ok=i===task.answer;
+      if(ok){
+        b.classList.add('right'); Sound.great(); confetti.burst(60);
+        $('#qmsg').innerHTML=`<div class="msg ok"><span>🎉</span><span>${task.explain}</span></div>`;
+        Array.from(opts.children).forEach(x=>x.disabled=true);
+        setTimeout(()=>completeTask(),1100);
+      }else{
+        b.classList.add('wrong'); Sound.bad(); state.wrongOnce=true;
+        $('#qmsg').innerHTML=`<div class="msg bad"><span>💡</span><span>再想想：把三条关系在脑子里对一遍。</span></div>`;
+        setTimeout(()=>b.classList.remove('wrong'),700);
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+
+/* ========================= 弹窗 ========================= */
+function showModal({title,body,buttons,stars}){
+  const m=$('#modal');
+  m.innerHTML=`<h2>${title}</h2>`+
+    (stars?`<div class="starline">${'⭐'.repeat(stars)}${'☆'.repeat(2-stars)}</div>`:'')+
+    `<div class="body">${body}</div><div class="row" id="modalBtns"></div>`;
+  $('#overlay').classList.remove('hidden');
+  const row=$('#modalBtns');
+  buttons.forEach(b=>{
+    const btn=document.createElement('button');
+    btn.className='btn '+(b.cls||''); btn.textContent=b.label;
+    btn.onclick=()=>{ Sound.click(); b.fn&&b.fn(); };
+    row.appendChild(btn);
+  });
+}
+function hideModal(){ $('#overlay').classList.add('hidden'); }
+
+/* ========================= 终局总结 ========================= */
+function showFinal(){
+  const maxStars=LEVELS.reduce((a,l)=>a+l.tasks.length*2,0);
+  const wrong=state.results.filter(r=>!r.perfect).length;
+  const grade = state.stars>=maxStars*0.9?'🏆 吨数小侦探之王！'
+              : state.stars>=maxStars*0.7?'🥇 优秀侦探'
+              : state.stars>=maxStars*0.5?'🥈 合格侦探':'🥉 再练一次就更棒';
+  const body=`
+    <p style="font-size:19px;font-weight:800">${grade}</p>
+    <div class="starline">⭐ ${state.stars} / ${maxStars}</div>
+    <div class="barbox">${barSVG(16,8,true)}</div>
+    <p><b>最终答案：大货车 32 吨，小货车 8 吨（中货车 16 吨）。</b></p>
+    <p>你是这样想出来的：</p>
+    <ul>
+      <li>小货车 ＝ 中货车 ÷ 2，中货车 ＝ 大货车 ÷ 2（因为大货车是小货车的 4 倍＝中货车的 2 倍）</li>
+      <li>大货车比中货车多 16 吨，而这 16 吨正好是「1 个中货车」</li>
+      <li>所以中货车 ＝ 16 吨，大货车 ＝ 32 吨，小货车 ＝ 8 吨</li>
+    </ul>
+    <p>${wrong===0?'全部一次通过，太厉害了！':`其中 ${wrong} 题用过提示或改正过，可以再练一次拿更多星星。`}</p>`;
+  showModal({
+    title:'🎊 恭喜通关！吨数侦探',
+    body,
+    buttons:[
+      {label:'🔁 再玩一次',cls:'primary',fn:()=>{ hideModal(); restart(); }},
+      {label:'📘 看设计说明',cls:'',fn:()=>{ showDesign(); }}
+    ]
+  });
+}
+function restart(){
+  state.li=-1;state.ti=0;state.stars=0;state.results=[];state.hints=0;state.attempts=0;state.wrongOnce=false;
+  $('#starCount').textContent='0';
+  showIntro();
+}
+
+/* ========================= 开场 & 设计说明 ========================= */
+function showIntro(){
+  showModal({
+    title:'🚚 吨数侦探 · 货运码头大挑战',
+    body:`
+      <p style="font-size:16px">码头来了三辆货车，它们的装载量藏着秘密关系：</p>
+      <ul style="font-size:16px;line-height:1.9">
+        <li>小货车的装载量 ＝ <b>中货车的一半</b></li>
+        <li>中货车的装载量 ＝ <b>大货车 − 16 吨</b></li>
+        <li>大货车的装载量 ＝ <b>小货车的 4 倍</b></li>
+      </ul>
+      <p>用「装货」把关系摸清楚：<b>大货车装（&nbsp;&nbsp;）吨，小货车装（&nbsp;&nbsp;）吨。</b></p>
+      <p style="font-size:14px;color:#6B7686">玩法：拖箱子上车 / 点车后按「＋箱」「－箱」 → 每次只显示最需要的信息 → 不会了按「💡 提示」有三级阶梯 → 6 关题型交替出现，最后一关没有提示，试试看！</p>`,
+    buttons:[{label:'开始冒险 →',cls:'primary',fn:()=>{ hideModal(); state.li=-1; state.ti=0; nextLevel(); }}]
+  });
+}
+function showDesign(){
+  showModal({
+    title:'📘 设计说明（给老师 / 家长）',
+    body:`
+      <p><b>认知负荷（Cognitive Load）</b></p>
+      <ul>
+        <li><b>分心效应</b>：背景只用低对比的云、太阳、道路，焦点永远是三辆卡车；一屏只出现一个指令。</li>
+        <li><b>标记原理</b>：关卡标签、关系卡高亮、当前选中卡车的虚线框，明确「现在该看哪里」。</li>
+        <li><b>双编码 / 冗余控制</b>：货箱图形 + 数字读数 + 线段图三条通道互相补充，但文字极短，避免冗余阅读。</li>
+        <li><b>完形分组</b>：同一辆车的货箱聚在车斗里，三辆车用固定配色（小蓝 / 中橙 / 大红）形成视觉单元。</li>
+        <li><b>渐隐（Fading）</b>：第 1 关是「范例」并自动联动 → 第 2、3 关关掉联动、需要独立推理 → 第 6 关彻底抽离提示。</li>
+        <li><b>提示阶梯</b>：关系提示 → 线段图 → 关键一步，逐级加深，且用提示会少拿一颗星（保留挑战性）。</li>
+        <li><b>即时反馈 + 自我解释</b>：学徒关给出关系 ✓/✗ 实时反馈，错误时不公布答案，而是指出「哪条关系没对上」。</li>
+      </ul>
+      <p><b>交替实例（Interleaving）</b></p>
+      <ul>
+        <li>6 关题型交替：范例 → <b>正向求解</b> → <b>反向求解</b> → <b>辨析（选择/判断）</b> → <b>变式（换数字）</b> → <b>提取练习</b>。</li>
+        <li>相邻两关不重复同一题型，阻止学生「照抄上一步策略」。</li>
+        <li>变式关保持结构不变、数字改变（16 → 24 吨），训练「同结构迁移」。</li>
+        <li>终局关闭实时反馈，做无提示的提取练习（retrieval practice），让知识真正被调出来一次。</li>
+      </ul>
+      <p><b>元认知支持</b>：星星评分、错题回顾、每关结束时的「下一关题型会换一种」提示，帮助学生监控自己的策略。</p>`,
+    buttons:[{label:'知道啦',cls:'primary',fn:()=>{ if(state.li<0) showIntro(); else hideModal(); }}]
+  });
+}
+
+/* ========================= 交互：点击 / 键盘 / 拖拽 ========================= */
+$$('.stepper .btn').forEach(b=>b.onclick=()=>adjust(parseInt(b.dataset.delta,10)));
+$('#btnCheck').onclick=()=>{ Sound.click(); check(); };
+$('#btnHint').onclick=()=>{ Sound.click(); showHint(); };
+$('#btnSound').onclick=()=>{ muted=!muted; $('#btnSound').textContent=muted?'🔇':'🔊'; if(!muted) Sound.click(); };
+$('#btnRead').onclick=()=>{ Sound.click(); speak($('#taskTitle').textContent+'。'+$('#taskText').textContent); };
+$('#btnDesign').onclick=()=>{ Sound.click(); showDesign(); };
+
+$$('.truck').forEach(t=>{
+  t.addEventListener('pointerdown',e=>{
+    if(e.target.closest('.crate')) return; // 拖箱子优先
+    const k=t.dataset.truck;
+    if(isLocked(k)){ state.sel=k; renderTrucks(); Sound.bad(); flashBad(k); msg('info',`${TRUCKS[k].name}的吨数是题目给定的，不能改。`); return; }
+    state.sel=k; renderTrucks(); Sound.click();
+  });
+});
+
+/* 拖拽装货 / 卸货 */
+let drag=null;
+document.addEventListener('pointerdown',e=>{
+  const c=e.target.closest('.crate');
+  if(!c) return;
+  const from=c.dataset.from;
+  if(from && isLocked(from)){ Sound.bad(); return; }
+  drag={from:from||null,ghost:null,x:e.clientX,y:e.clientY};
+  const g=document.createElement('div');
+  g.className='dragghost';
+  g.style.cssText=(c.style.cssText||'')+';width:'+(c.offsetWidth||26)+'px;height:'+(c.offsetHeight||26)+'px';
+  document.body.appendChild(g);
+  drag.ghost=g; moveGhost(e);
+  c.classList.add('drag-src');
+});
+function moveGhost(e){
+  if(!drag) return;
+  drag.x=e.clientX; drag.y=e.clientY;
+  drag.ghost.style.left=e.clientX+'px'; drag.ghost.style.top=e.clientY+'px';
+}
+document.addEventListener('pointermove',e=>{ if(drag) moveGhost(e); });
+document.addEventListener('pointerup',e=>{
+  if(!drag) return;
+  const el=document.elementFromPoint(e.clientX,e.clientY);
+  const bed=el&&el.closest?el.closest('[data-drop]'):null;
+  const pile=el&&el.closest?el.closest('#pile'):null;
+  const d=drag; drag=null;
+  if(d.ghost) d.ghost.remove();
+  $$('.crate.drag-src').forEach(x=>x.classList.remove('drag-src'));
+  if(d.from===null){
+    if(bed){ const k=bed.dataset.drop; if(!isLocked(k)){ Sound.place(); setTons(k,state.tons[k]+UNIT,true); checkAuto(true); } else Sound.bad(); }
+  }else{
+    if(pile){ Sound.take(); setTons(d.from,state.tons[d.from]-UNIT,true); }
+    else if(bed && bed.dataset.drop===d.from){ Sound.take(); setTons(d.from,state.tons[d.from]-UNIT,true); }
+  }
+});
+
+/* 键盘 */
+document.addEventListener('keydown',e=>{
+  if(!$('#overlay').classList.contains('hidden')) return;
+  if(e.key==='ArrowUp'){ adjust(UNIT); e.preventDefault(); }
+  else if(e.key==='ArrowDown'){ adjust(-UNIT); e.preventDefault(); }
+  else if(e.key==='1'){ state.sel='small'; renderTrucks(); }
+  else if(e.key==='2'){ state.sel='mid'; renderTrucks(); }
+  else if(e.key==='3'){ state.sel='big'; renderTrucks(); }
+  else if(e.key==='Enter'||e.key===' '){ Sound.click(); check(); e.preventDefault(); }
+});
+
+/* ========================= 启动 ========================= */
+renderProgress();
+showIntro();
+</script>
+</body>
+</html>
