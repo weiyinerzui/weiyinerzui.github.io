@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>小熊存蜂蜜 · 找规律闯关</title>
+<style>
+/* ============================================================
+   小熊存蜂蜜 · 找规律闯关
+   认知负荷 / 交替实例 驱动的互动数学游戏
+   · 一屏一件事：场景 → 算式条 → 记录表 → 问题，四块各自独立
+   · 标记原理：当前该做的动作（过一天 / 选答案）高亮
+   · 双编码：罐子实物图形 + 算式 + 表格 三通道同时在场
+   · 渐隐：范例（自动演示）→ 自己动手 → 只给表格 → 提取练习（终局无提示）
+   · 交替实例：范例 → 填表 → 规律 → 逆向 → 变式 → 提取
+   ============================================================ */
+:root{
+  --honey:#F2A007; --honey-l:#FFD98A; --honey-d:#B76B00;
+  --brown:#8A5A2B; --brown-d:#5E3A17; --leaf:#4CAF6D; --leaf-l:#A8E0BC;
+  --ink:#2B2318; --muted:#7A6E5C; --ok:#1FA971; --ok-bg:#E7F7F0;
+  --bad:#E4572E; --bad-bg:#FDEDE7; --card:#FFFFFF; --line:#EFE3D0;
+  --shadow:0 10px 28px rgba(120,80,30,.12); --r:22px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Nunito",system-ui,sans-serif;
+  color:var(--ink); min-height:100vh; line-height:1.6; display:flex; flex-direction:column;
+  background:linear-gradient(180deg,#E8F6E4 0%,#F4F8E9 38%,#FFF4DE 100%); overflow-x:hidden;
+}
+.sky{position:fixed;inset:0;pointer-events:none;z-index:0}
+.hill{position:absolute;border-radius:50% 50% 0 0;background:#CDEAC6;opacity:.75}
+.h1{width:520px;height:190px;bottom:-70px;left:-80px}
+.h2{width:420px;height:150px;bottom:-60px;right:-70px;background:#BFE3B6}
+.leaf{position:absolute;color:#8FCF9E;opacity:.5;font-size:26px;animation:sway 6s ease-in-out infinite}
+@keyframes sway{50%{transform:translateY(-10px) rotate(12deg)}}
+.ground{position:fixed;left:0;right:0;bottom:0;height:52px;background:linear-gradient(#D9C49A,#C9B183);opacity:.35;z-index:0}
+
+.wrap{position:relative;z-index:1;max-width:1080px;width:100%;margin:0 auto;padding:12px 14px 26px;
+  flex:1;display:flex;flex-direction:column;min-height:100vh}
+
+/* 顶栏 */
+.topbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px}
+.brand .logo{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:23px;
+  background:linear-gradient(145deg,#FFD34E,#F2A007);box-shadow:0 6px 14px rgba(242,160,7,.4);animation:bob 2.8s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-5deg)}}
+.brand .sub{font-size:13px;font-weight:600;color:var(--muted);display:block;margin-top:-4px}
+.topright{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{display:flex;align-items:center;gap:6px;background:#fff;border-radius:999px;padding:7px 14px;font-weight:800;box-shadow:var(--shadow);font-size:15px}
+.iconbtn{width:42px;height:42px;border-radius:14px;border:none;background:#fff;box-shadow:var(--shadow);cursor:pointer;font-size:19px;transition:transform .12s}
+.iconbtn.wide{width:auto;padding:0 13px;font-size:14px;font-weight:800;color:var(--ink)}
+.iconbtn:active{transform:scale(.92)}
+
+.progress{display:flex;gap:6px;margin:4px 0 12px;flex-wrap:wrap}
+.pdot{flex:1 1 60px;height:9px;border-radius:99px;background:#ffffffcc;overflow:hidden;position:relative;box-shadow:inset 0 0 0 1px #00000010}
+.pdot i{position:absolute;inset:0;width:0;background:linear-gradient(90deg,#FFC93C,#FF9F1C);transition:width .5s}
+.pdot.done i{width:100%!important}
+.pdot.now i{width:100%;background:linear-gradient(90deg,#7ED9A0,#3FA96B)}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 18px}
+.mission{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border-left:6px solid var(--honey)}
+.mission-main{flex:1 1 340px;min-width:0}
+.tagrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.tag{font-size:12px;font-weight:900;padding:4px 11px;border-radius:999px;background:#FFF3D6;color:#9A6200}
+.tag.type{background:#EAF4FF;color:#1B6EA8}
+.mission h1{font-size:21px;margin:0 0 4px;font-weight:900;line-height:1.35}
+.mission p{margin:0;color:var(--muted);font-size:15px}
+.mission-side{display:flex;gap:8px;align-items:center}
+
+.btn{border:none;border-radius:16px;padding:12px 18px;font-size:16px;font-weight:800;cursor:pointer;
+  background:#F1EDE4;color:var(--ink);box-shadow:0 4px 0 #ddd5c6;transition:transform .1s,box-shadow .1s;font-family:inherit}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #ddd5c6}
+.btn.primary{background:linear-gradient(145deg,#FFC93C,#F2A007);color:#fff;box-shadow:0 5px 0 #C98605}
+.btn.primary:active{box-shadow:0 2px 0 #C98605}
+.btn.go{background:linear-gradient(145deg,#6FD69A,#3FA96B);color:#fff;box-shadow:0 5px 0 #2E8551}
+.btn.go:active{box-shadow:0 2px 0 #2E8551}
+.btn.hint{background:linear-gradient(145deg,#FFD75E,#F2A007);color:#5A3B00;box-shadow:0 5px 0 #C98605}
+.btn.hint:active{box-shadow:0 2px 0 #C98605}
+.btn.ghost{background:#fff;border:2px solid var(--line);box-shadow:none;color:var(--muted)}
+.btn.big{font-size:19px;padding:14px 26px;border-radius:18px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* 条件卡 */
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0 4px}
+.chip{display:flex;align-items:center;gap:8px;border:none;cursor:pointer;font-family:inherit;background:#fff;
+  border-radius:16px;padding:9px 15px;font-weight:800;font-size:15px;box-shadow:var(--shadow);border:2px solid transparent}
+.chip .ic{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:#fff;font-size:15px}
+.chip[data-k=start] .ic{background:var(--brown)} .chip[data-k=collect] .ic{background:var(--honey)}
+.chip[data-k=eat] .ic{background:var(--bad)} .chip[data-k=target] .ic{background:var(--leaf)}
+.chip.flash{animation:glow 1s ease}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(242,160,7,.5)}50%{box-shadow:0 0 0 9px rgba(242,160,7,0)}}
+
+/* 主舞台 */
+main{flex:1;display:flex;flex-direction:column;gap:12px}
+.stage{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start}
+.bear-card{background:linear-gradient(180deg,#FFF8E8,#FFEFCF);border-radius:var(--r);padding:14px;text-align:center;
+  box-shadow:var(--shadow);position:relative;overflow:hidden}
+.bear-card .name{font-weight:900;font-size:16px;color:var(--brown-d)}
+.bear-card .tip{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+.bubble{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:9px 12px;font-size:14px;
+  font-weight:700;margin-bottom:10px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}
+.bubble:after{content:"";position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);border:9px solid transparent;
+  border-top-color:var(--line);border-bottom:0}
+.bear{width:150px;height:150px;margin:0 auto;display:block}
+.bear .armL{transform-origin:60px 96px;transition:transform .35s}
+.bear .mouth{transform-origin:70px 74px;transition:transform .3s}
+.bear.eat .mouth{transform:scaleY(1.9)}
+.bear.eat .armL{transform:rotate(-38deg)}
+.bear.hop{animation:hop .5s}
+@keyframes hop{40%{transform:translateY(-12px)}}
+
+.shelf-card{background:linear-gradient(180deg,#FFFDF8,#FFF4E2);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+.shelf-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.count{display:flex;align-items:baseline;gap:5px}
+.count .num{font-size:40px;font-weight:900;color:var(--honey-d);font-variant-numeric:tabular-nums;line-height:1.1}
+.count .unit{font-size:15px;font-weight:800;color:var(--muted)}
+.daytag{background:#fff;border:2px solid var(--line);border-radius:999px;padding:5px 13px;font-weight:900;font-size:14px}
+.goalbar{flex:1 1 180px;min-width:140px}
+.goalbar .track{height:16px;border-radius:99px;background:#F0E6D2;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+.goalbar .fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#FFD34E,#F2A007);transition:width .5s}
+.goalbar .lab{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
+.shelf{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;padding:10px;border-radius:14px;
+  background:linear-gradient(#C99A63,#B3834B);box-shadow:inset 0 3px 8px rgba(0,0,0,.22)}
+.slot{aspect-ratio:1/1.12;border-radius:8px;background:rgba(255,255,255,.16);position:relative;display:grid;place-items:center}
+.slot.goal::after{content:"";position:absolute;inset:-3px;border:2px dashed #FFE9A8;border-radius:10px;opacity:.9}
+.jar{width:78%;height:78%;border-radius:5px 5px 8px 8px;background:linear-gradient(180deg,#FFCF63,#E08A05);
+  box-shadow:inset 0 -4px 0 rgba(0,0,0,.14),inset 0 3px 0 rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.25);
+  position:relative;animation:pop .42s cubic-bezier(.3,1.5,.5,1) both}
+.jar:before{content:"";position:absolute;top:-22%;left:12%;right:12%;height:26%;border-radius:4px 4px 0 0;
+  background:linear-gradient(180deg,#FFF0C4,#E9C97F);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+.jar.eaten{animation:eat .55s forwards}
+@keyframes pop{0%{transform:scale(.2) translateY(-26px);opacity:0}60%{transform:scale(1.18)}100%{transform:scale(1);opacity:1}}
+@keyframes eat{to{transform:translate(-120px,18px) scale(.15) rotate(50deg);opacity:0}}
+.overflow{grid-column:1/-1;text-align:center;color:#fff;font-weight:900;font-size:14px;background:rgba(0,0,0,.18);border-radius:10px;padding:2px}
+
+/* 算式条 */
+.eqbar{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:12px;
+  background:#fff;border:2px dashed var(--line);border-radius:16px;padding:9px 12px;font-size:20px;font-weight:900}
+.eqbar .op{color:var(--muted)}
+.eqbar .add{color:var(--ok)} .eqbar .cut{color:var(--bad)} .eqbar .res{color:var(--honey-d);font-size:26px}
+.eqbar .tagz{font-size:12px;font-weight:800;background:#FFF3D6;color:#9A6200;border-radius:999px;padding:3px 9px;align-self:center}
+.eqbar .flash-in{animation:fin .5s}
+@keyframes fin{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* 记录表 */
+.tablecard{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px 16px;margin-top:12px}
+.tablecard h3{margin:0 0 8px;font-size:15px;font-weight:900;display:flex;align-items:center;gap:8px}
+.tablecard h3 small{font-weight:700;color:var(--muted);font-size:12.5px}
+.rtable{border-collapse:collapse;width:100%;max-width:460px;font-size:16px}
+.rtable th,.rtable td{border:2px solid var(--line);padding:7px 10px;text-align:center;font-weight:800}
+.rtable th{background:#FFF6E2;font-size:15px}
+.rtable tbody tr:nth-child(even){background:#FFFCF4}
+.rtable td.n{font-variant-numeric:tabular-nums;color:var(--honey-d);font-size:18px}
+.rtable tr.new{animation:rowin .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes rowin{from{transform:translateY(-12px) scale(.94);opacity:0}to{transform:none;opacity:1}}
+.rtable td.hl{background:#FFF3D6}
+
+/* 控制台 */
+.controls{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:12px;position:sticky;bottom:10px;
+  background:rgba(255,255,255,.96);backdrop-filter:blur(6px);z-index:5;box-shadow:var(--shadow);border-radius:var(--r);padding:14px 18px}
+@media (min-width:901px){ .controls{position:static;backdrop-filter:none} }
+.controls .hintline{font-size:14px;color:var(--muted);font-weight:700;flex:1 1 200px}
+@media (max-width:620px){ .controls .hintline{flex:1 1 100%;order:3;font-size:13px} }
+.bubble-float{position:fixed;z-index:9999;pointer-events:none;font-size:26px;font-weight:900;
+  animation:floatup 1.1s ease-out forwards;text-shadow:0 2px 0 #fff}
+@keyframes floatup{from{transform:translate(-50%,0) scale(.6);opacity:0}30%{transform:translate(-50%,-14px) scale(1.15);opacity:1}to{transform:translate(-50%,-56px) scale(1);opacity:0}}
+
+/* 提问 */
+#msgArea,#hintArea{flex:1 1 100%}
+.hintbox{margin-top:12px;background:#FFFBEF;border:2px dashed #F3CE73;border-radius:16px;padding:12px 14px;animation:fadeIn .35s}
+.hintbox .htitle{font-weight:900;color:#9A6200;margin-bottom:4px;font-size:14px}
+.hintbox p{margin:4px 0;font-size:15px}
+.msg{margin-top:10px;border-radius:16px;padding:11px 14px;font-weight:700;font-size:15px;display:flex;gap:9px;align-items:flex-start;animation:fadeIn .3s}
+.msg.bad{background:var(--bad-bg);color:#A93A16;border:2px solid #F5C0AD}
+.msg.ok{background:var(--ok-bg);color:#0E7A51;border:2px solid #A8E4CB}
+.msg.info{background:#EAF4FF;color:#175F92;border:2px solid #B9DCF7}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.quiz{margin-top:12px}
+.quiz .q{font-size:19px;font-weight:900;margin:4px 0 12px;text-align:center}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:11px;max-width:620px;margin:0 auto}
+.opt{border:3px solid var(--line);background:#fff;border-radius:18px;padding:15px 8px;font-size:24px;font-weight:900;cursor:pointer;
+  font-family:inherit;box-shadow:0 4px 0 #E7DECC;color:var(--ink);transition:transform .12s}
+.opt:active{transform:translateY(3px)}
+.opt.right{background:var(--ok-bg);border-color:var(--ok);color:#0E7A51;box-shadow:0 4px 0 #7ED9B4;animation:pop .4s}
+.opt.wrong{background:var(--bad-bg);border-color:var(--bad);color:#A93A16;animation:shake .4s}
+.opt:disabled{cursor:default}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+
+/* 弹窗 */
+.overlay{position:fixed;inset:0;background:rgba(52,36,16,.55);backdrop-filter:blur(4px);z-index:100;display:grid;place-items:center;padding:18px;animation:fadeIn .25s}
+.modal{background:#fff;border-radius:26px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-width:640px;width:100%;max-height:92vh;overflow:auto;padding:24px;animation:pop .4s}
+.modal h2{margin:0 0 6px;font-size:24px;font-weight:900}
+.modal .body{color:#4A4234;font-size:15px}
+.modal .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.modal ul{padding-left:20px;margin:8px 0}
+.starline{font-size:22px;letter-spacing:3px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:999}
+.hidden{display:none!important}
+
+@media (max-width:620px){
+  .brand{font-size:19px}
+  .stage{grid-template-columns:1fr}
+  .bear-card{display:flex;gap:12px;align-items:center;padding:12px}
+  .bear-card .left{flex:0 0 108px;text-align:center}
+  .bear{width:104px;height:104px}
+  .bear-card .right{flex:1;text-align:left}
+  .bubble{margin-bottom:0}
+  .shelf{gap:4px;padding:7px}
+  .count .num{font-size:32px}
+  .controls{gap:9px;padding:12px}
+  .controls .hintline{order:3;flex:1 1 100%}
+  .btn.big{flex:1 1 auto}
+  .eqbar{font-size:17px;gap:5px;padding:8px}
+  .eqbar .res{font-size:22px}
+  .mission h1{font-size:19px}
+  .mission{padding:13px 14px}
+  .modal{padding:18px 16px}
+  .modal h2{font-size:20px}
+  .rtable{font-size:15px}
+}
+</style>
+</head>
+<body>
+<div class="sky">
+  <div class="hill h1"></div><div class="hill h2"></div>
+  <span class="leaf" style="top:60px;left:8%">🍃</span>
+  <span class="leaf" style="top:130px;left:62%;animation-delay:1.4s">🍃</span>
+  <span class="leaf" style="top:30px;left:40%;animation-delay:2.6s">🍃</span>
+</div>
+<div class="ground"></div>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand"><span class="logo">🐻</span><span>小熊存蜂蜜<span class="sub">找规律 · 闯关</span></span></div>
+    <div class="topright">
+      <div class="pill">⭐ <span id="starCount">0</span></div>
+      <button class="iconbtn" id="btnSound" title="音效开关">🔊</button>
+      <button class="iconbtn wide" id="btnRead" title="朗读题目">朗读</button>
+      <button class="iconbtn wide" id="btnDesign" title="设计说明">说明</button>
+    </div>
+  </header>
+
+  <div class="progress" id="progress"></div>
+
+  <main>
+    <section class="card mission">
+      <div class="mission-main">
+        <div class="tagrow">
+          <span class="tag" id="levelTag">热身</span>
+          <span class="tag type" id="levelType">范例演示</span>
+        </div>
+        <h1 id="taskTitle">…</h1>
+        <p id="taskText">…</p>
+      </div>
+      <div class="mission-side"><button class="btn hint" id="btnHint">提示</button></div>
+      <div id="msgArea"></div>
+      <div id="hintArea"></div>
+    </section>
+
+    <section class="chips" id="chips"></section>
+
+    <section class="stage">
+      <div class="bear-card">
+        <div class="left">
+          <svg class="bear" viewBox="0 0 140 140" aria-label="小熊">
+            <ellipse cx="70" cy="118" rx="42" ry="15" fill="rgba(120,80,30,.16)"/>
+            <ellipse cx="70" cy="96" rx="33" ry="28" fill="#A9713C"/>
+            <ellipse cx="70" cy="98" rx="19" ry="17" fill="#E0BE8C"/>
+            <circle cx="32" cy="34" r="15" fill="#8B5A2B"/><circle cx="32" cy="34" r="8" fill="#D9A86B"/>
+            <circle cx="108" cy="34" r="15" fill="#8B5A2B"/><circle cx="108" cy="34" r="8" fill="#D9A86B"/>
+            <circle cx="70" cy="48" r="36" fill="#A9713C"/>
+            <ellipse cx="70" cy="60" rx="24" ry="19" fill="#E8CBA0"/>
+            <circle cx="56" cy="42" r="4.5" fill="#3A2412"/><circle cx="84" cy="42" r="4.5" fill="#3A2412"/>
+            <circle cx="57.4" cy="40.6" r="1.6" fill="#fff"/><circle cx="85.4" cy="40.6" r="1.6" fill="#fff"/>
+            <ellipse cx="70" cy="56" rx="7" ry="5" fill="#4A2E14"/>
+            <g class="mouth"><path d="M58,68 Q70,80 82,68 Q70,72 58,68Z" fill="#7A3B2E"/></g>
+            <g class="armL"><ellipse cx="30" cy="92" rx="10" ry="14" fill="#8B5A2B" transform="rotate(-18 30 92)"/></g>
+            <ellipse cx="110" cy="92" rx="10" ry="14" fill="#8B5A2B" transform="rotate(18 110 92)"/>
+          </svg>
+          <div class="name">小熊</div>
+        </div>
+        <div class="right">
+          <div class="bubble" id="bubble">小熊要存满 50 罐蜂蜜过冬！</div>
+          <div class="tip" id="bearTip">点「过一天」，看看今天会发生什么。</div>
+        </div>
+      </div>
+
+      <div class="shelf-card">
+        <div class="shelf-top">
+          <div class="count"><span class="num" id="jarCount">30</span><span class="unit">罐</span></div>
+          <div class="daytag" id="dayTag">第 0 天</div>
+          <div class="goalbar">
+            <div class="track"><div class="fill" id="goalFill"></div></div>
+            <div class="lab" id="goalLab">目标 50 罐，还差 20 罐</div>
+          </div>
+        </div>
+        <div class="shelf" id="shelf"></div>
+        <div class="eqbar" id="eqbar"><span class="tagz">今天</span><span>30</span><span class="op">+</span><span class="add">4</span><span class="op">−</span><span class="cut">1</span><span class="op">=</span><span class="res">30</span></div>
+        <div class="tablecard">
+          <h3>📋 记录表 <small>先填一填，再找规律</small></h3>
+          <table class="rtable">
+            <thead><tr><th>第几天</th><th>存了多少个</th></tr></thead>
+            <tbody id="rows"><tr><td>1</td><td class="n">?</td></tr><tr><td>2</td><td class="n">?</td></tr><tr><td>3</td><td class="n">?</td></tr><tr><td>4</td><td class="n">?</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls" id="controls">
+      <button class="btn go big" id="btnNextDay">▶ 过一天</button>
+      <button class="btn ghost" id="btnReset">↺ 重来</button>
+      <div class="hintline" id="ctrlHint">小熊每天装 4 罐、吃掉 1 罐。</div>
+    </section>
+
+    <section class="card quiz hidden" id="quiz"></section>
+  </main>
+</div>
+
+<div class="overlay hidden" id="overlay"><div class="modal" id="modal"></div></div>
+<canvas class="confetti" id="confetti"></canvas>
+
+<script>
+/* ===================== 数据 ===================== */
+const BASE = {start:30, target:50, collect:4, eat:1};
+const LEVELS = [
+  {
+    tag:'热身', type:'范例演示', title:'看小熊过一天',
+    desc:'先看老师做一遍：每天装 4 罐、吃掉 1 罐，表格会自己长出来。',
+    rules:{start:30,collect:4,eat:1,target:50},
+    tasks:[
+      { type:'auto', days:2, q:'第 3 天，小熊一共存了多少个罐？', options:['31','32','33','34','36'], answer:2,
+        explain:'每天多了 4 − 1 = 3 个：30 → 33 → 36。' },
+      { type:'auto', days:1, q:'那第 4 天呢？', options:['39','40','41','42','43'], answer:3,
+        explain:'36 + 3 = 42。规律：每天比前一天多 3 罐。' }
+    ]
+  },
+  {
+    tag:'第 1 关', type:'自己动手', title:'你来点，表格你来填',
+    desc:'自己点「过一天」，把第 1~4 天的数字填进表格。',
+    rules:{start:30,collect:4,eat:1,target:50},
+    tasks:[
+      { type:'sim', days:4, q:'第 4 天，小熊存了多少个罐？', options:['39','40','41','42','43'], answer:3,
+        explain:'30 + 3 × 4 = 42。' },
+      { type:'q', q:'照这样，第 5 天能存多少个？', options:['44','45','46','48'], answer:1,
+        explain:'42 + 3 = 45。每天多 3 个，往后推就行。' }
+    ]
+  },
+  {
+    tag:'第 2 关', type:'发现规律', title:'每天到底多了几个？',
+    desc:'别一个一个数了，看看表格里藏着什么规律。',
+    rules:{start:30,collect:4,eat:1,target:50},
+    tasks:[
+      { type:'q', q:'小熊每天一共多了几个罐？', options:['1','3','4','5'], answer:1,
+        explain:'装 4 个、吃掉 1 个，净多 4 − 1 = 3 个。' },
+      { type:'q', q:'照这个规律，第 10 天能存多少个？', options:['56','58','60','62'], answer:2,
+        explain:'30 + 3 × 10 = 60 个。' }
+    ]
+  },
+  {
+    tag:'第 3 关', type:'逆向思考', title:'能不能存满 50 个？',
+    desc:'倒着想：还差多少个？差几个要几天才够？',
+    rules:{start:30,collect:4,eat:1,target:50},
+    tasks:[
+      { type:'sim', until:'target', q:'第几天能存满 50 个？', options:['6','7','8','20'], answer:1,
+        explain:'第 6 天 48 个还不够，第 7 天 51 个，够了。' },
+      { type:'q', q:'还差 20 个才能存满，20 个要几天才够？', options:['6','7','8','20'], answer:1,
+        explain:'20 ÷ 3 = 6 余 2，6 天不够，要到第 7 天。' }
+    ]
+  },
+  {
+    tag:'第 4 关', type:'变式挑战', title:'数字变了，规律没变',
+    desc:'这次每天只装 3 罐（还是吃 1 罐），看看还能不能套用。',
+    rules:{start:30,collect:3,eat:1,target:50},
+    tasks:[
+      { type:'q', q:'每天装 3 个、吃掉 1 个，第几天正好存满 50 个？', options:['8','10','20','25'], answer:1,
+        explain:'每天净多 2 个，(50 − 30) ÷ 2 = 10，正好第 10 天满。' },
+      { type:'sim', until:'target', q:'第几天装满 50 个？', options:['8','9','10','20'], answer:2,
+        explain:'30 + 2 × 10 = 50，刚好装满。' }
+    ]
+  },
+  {
+    tag:'终局', type:'提取练习', title:'码头？不，是树洞终极考核',
+    desc:'这次没有实时提示也没有自动演示，全靠自己。',
+    rules:{start:30,collect:4,eat:1,target:50},
+    tasks:[
+      { type:'q', q:'第 3 天存了多少个？', options:['33','34','36','39'], answer:0, explain:'30 + 3 × 3 = 39？不对：30 + 3 = 33。' },
+      { type:'q', q:'第 12 天能存多少个？', options:['60','63','66','69'], answer:2, explain:'30 + 3 × 12 = 66 个。' },
+      { type:'q', q:'第几天能存满 50 个？', options:['6','7','8','20'], answer:1, explain:'第 7 天：48 + 3 = 51。' },
+      { type:'q', q:'每天装 3 个、吃掉 1 个，第几天存满 50 个？', options:['8','10','20','25'], answer:1, explain:'(50 − 30) ÷ 2 = 10 天。' },
+      { type:'q', q:'判断：每天存 4 个、吃掉 1 个，一天能多存 4 个', options:['对','错'], answer:1,
+        explain:'吃掉 1 个要减掉，净多 3 个，不是 4 个。' }
+    ]
+  }
+];
+
+/* ===================== 状态 ===================== */
+let muted=false;
+const state={li:-1,ti:0,jars:30,day:0,rows:[],hints:0,attempts:0,wrongOnce:false,
+  stars:0,results:[],busy:false,autoLeft:0,simLeft:0,phase:'idle',qShown:false};
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const curLevel=()=>LEVELS[state.li];
+const curTask=()=>{ const L=curLevel(); return L?L.tasks[state.ti]:null; };
+const rules=()=> (curLevel() && curLevel().rules) || BASE;
+
+/* ===================== 音效（Web Audio 合成） ===================== */
+const Sound=(()=>{
+  let ctx=null;
+  const ac=()=>{ if(!ctx){const A=window.AudioContext||window.webkitAudioContext; if(!A)return null; ctx=new A();}
+    if(ctx.state==='suspended'){const r=ctx.resume(); if(r&&r.catch)r.catch(()=>{});} return ctx; };
+  function tone({f=440,f2=null,dur=.16,type='triangle',vol=.18,delay=0}){
+    const c=ac(); if(!c||muted)return; const t0=c.currentTime+delay,o=c.createOscillator(),g=c.createGain();
+    o.type=type;o.frequency.setValueAtTime(f,t0); if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
+    g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.012);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+    o.connect(g).connect(c.destination);o.start(t0);o.stop(t0+dur+.05);
+  }
+  function noise({dur=.2,vol=.12,delay=0,lp=1600}){
+    const c=ac(); if(!c||muted)return; const t0=c.currentTime+delay,len=Math.max(1,Math.floor(c.sampleRate*dur));
+    const buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);
+    for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+    const src=c.createBufferSource();src.buffer=buf;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;
+    const g=c.createGain();g.gain.value=vol;src.connect(f).connect(g).connect(c.destination);src.start(t0);
+  }
+  return {
+    click:()=>tone({f:700,f2:900,dur:.05,type:'square',vol:.07}),
+    jar:()=>{tone({f:520,f2:760,dur:.12,type:'sine',vol:.14});tone({f:900,dur:.06,type:'sine',vol:.06,delay:.02});},
+    eat:()=>{noise({dur:.16,vol:.14,lp:900});tone({f:190,f2:110,dur:.18,type:'triangle',vol:.13});},
+    good:()=>[523.25,659.25,783.99].forEach((f,i)=>tone({f,dur:.2,type:'triangle',vol:.15,delay:i*.08})),
+    great:()=>[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone({f,dur:.3,type:'triangle',vol:.16,delay:i*.09})),
+    bad:()=>tone({f:320,f2:210,dur:.26,type:'sine',vol:.13}),
+    win:()=>[523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>tone({f,dur:.34,type:'triangle',vol:.16,delay:i*.11})),
+    hint:()=>tone({f:880,dur:.12,type:'sine',vol:.12}),
+    bee:()=>{tone({f:1180,dur:.09,type:'sine',vol:.07});tone({f:880,dur:.11,type:'sine',vol:.07,delay:.1});}
+  };
+})();
+
+/* ===================== 彩带 ===================== */
+const confetti=(()=>{
+  const cv=$('#confetti'),ctx=cv.getContext('2d');let parts=[],raf=null;
+  function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);}
+  addEventListener('resize',resize);resize();
+  const cols=['#FFC93C','#FF7B54','#4FC3F7','#3FD08A','#9B72CF','#F2A007'];
+  function burst(n=90){for(let i=0;i<n;i++)parts.push({x:innerWidth/2+(Math.random()-.5)*260,y:innerHeight*.34+Math.random()*60,
+    vx:(Math.random()-.5)*9,vy:Math.random()*-9-2,g:.28+Math.random()*.12,s:6+Math.random()*7,
+    c:cols[Math.floor(Math.random()*cols.length)],rot:Math.random()*6.28,vr:(Math.random()-.5)*.4,life:130});
+    if(!raf)raf=requestAnimationFrame(loop);}
+  function loop(){ctx.clearRect(0,0,innerWidth,innerHeight);parts=parts.filter(p=>p.life-->0);
+    parts.forEach(p=>{p.vy+=p.g;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*1.5);ctx.restore();});
+    if(parts.length)raf=requestAnimationFrame(loop);else{raf=null;ctx.clearRect(0,0,innerWidth,innerHeight);}}
+  return {burst};
+})();
+
+function speak(txt){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang='zh-CN';u.rate=.95;u.pitch=1.05;
+  const v=speechSynthesis.getVoices().find(v=>/zh|Chinese/i.test(v.lang+v.name)); if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+
+/* ===================== 渲染 ===================== */
+function buildShelf(){
+  const sh=$('#shelf'); sh.innerHTML='';
+  const total=rules().target;
+  for(let i=0;i<total;i++){
+    const d=document.createElement('div');
+    d.className='slot'+(i===total-1?' goal':'');
+    d.dataset.idx=i; sh.appendChild(d);
+  }
+}
+function renderJars(animateFrom){
+  const sh=$('#shelf'), total=rules().target, n=state.jars;
+  const slots=Array.from(sh.children);
+  slots.forEach((s,i)=>{
+    const has=s.querySelector('.jar');
+    if(i<n && !has){ const j=document.createElement('div'); j.className='jar'; s.appendChild(j); }
+    if(i>=n && has){ has.remove(); }
+  });
+  const over=n-total;
+  let ov=sh.querySelector('.overflow');
+  if(over>0){ if(!ov){ov=document.createElement('div');ov.className='overflow';sh.appendChild(ov);} ov.textContent='还多 '+over+' 罐（超出目标啦）'; }
+  else if(ov) ov.remove();
+  $('#jarCount').textContent=n;
+  $('#dayTag').textContent='第 '+state.day+' 天';
+  const pct=Math.min(100,Math.round(n/rules().target*100));
+  $('#goalFill').style.width=pct+'%';
+  const left=rules().target-n;
+  $('#goalLab').textContent=left>0?('目标 '+rules().target+' 罐，还差 '+left+' 罐'):('已经装满 '+rules().target+' 罐啦！');
+}
+function renderTable(){
+  const tb=$('#rows'); tb.innerHTML='';
+  const max=Math.max(4,state.day);
+  for(let d=1;d<=max;d++){
+    const v=state.rows.find(r=>r.day===d);
+    const tr=document.createElement('tr');
+    if(d===state.day) tr.className='new';
+    tr.innerHTML=`<td>${d}</td><td class="n ${v&&v.count===state.jars?'hl':''}">${v?v.count:'?'}</td>`;
+    tb.appendChild(tr);
+  }
+}
+function renderEq(prev){
+  const r=rules();
+  const bar=$('#eqbar');
+  bar.innerHTML=`<span class="tagz">第 ${state.day} 天</span>`+
+    `<span>${prev}</span><span class="op">+</span><span class="add">${r.collect}</span>`+
+    `<span class="op">−</span><span class="cut">${r.eat}</span><span class="op">=</span><span class="res">${state.jars}</span>`;
+  bar.querySelectorAll('.add,.cut,.res').forEach(e=>e.classList.add('flash-in'));
+}
+function renderChips(){
+  const r=rules();
+  const items=[
+    {k:'start',ic:'🍯',t:'起点 '+r.start+' 罐'},
+    {k:'collect',ic:'+',t:'每天装 '+r.collect+' 罐'},
+    {k:'eat',ic:'−',t:'每天吃 '+r.eat+' 罐'},
+    {k:'target',ic:'★',t:'目标 '+r.target+' 罐'}
+  ];
+  $('#chips').innerHTML=items.map(i=>`<div class="chip" data-k="${i.k}"><span class="ic">${i.ic}</span><span>${i.t}</span></div>`).join('');
+}
+function flashChip(k){
+  const c=$(`.chip[data-k="${k}"]`); if(!c)return;
+  c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+}
+function floatText(txt,el,color){
+  if(!el)return; const r=el.getBoundingClientRect();
+  const s=document.createElement('div'); s.className='bubble-float'; s.textContent=txt; s.style.color=color;
+  s.style.left=(r.left+r.width/2)+'px'; s.style.top=(r.top-6)+'px';
+  document.body.appendChild(s); setTimeout(()=>s.remove(),1200);
+}
+function msg(kind,text){
+  const ico={ok:'🎉',bad:'💡',info:'ℹ️'}[kind]||'ℹ️';
+  $('#msgArea').innerHTML=`<div class="msg ${kind}"><span>${ico}</span><span>${text}</span></div>`;
+}
+function clearMsg(){ $('#msgArea').innerHTML=''; }
+
+/* ===================== 核心动作：过一天 ===================== */
+function nextDay(auto){
+  if(state.busy) return;
+  const r=rules(), prev=state.jars;
+  state.day++;
+  // 装 4 罐
+  state.jars+=r.collect;
+  renderJars(); flashChip('collect'); Sound.jar();
+  floatText('+'+r.collect, $('#jarCount'), '#1FA971');
+  // 吃 1 罐
+  setTimeout(()=>{
+    state.jars-=r.eat;
+    const slot=$('#shelf').children[state.jars];
+    const jar=slot&&slot.querySelector('.jar');
+    if(jar){ jar.classList.add('eaten'); }
+    const bear=$('.bear'); bear.classList.add('eat','hop');
+    setTimeout(()=>bear.classList.remove('eat','hop'),600);
+    Sound.eat(); flashChip('eat');
+    floatText('−'+r.eat, $('#jarCount'), '#E4572E');
+    state.rows.push({day:state.day,count:state.jars});
+    renderJars(); renderEq(prev); renderTable();
+    $('#bubble').textContent='今天装了 '+r.collect+' 罐，吃掉 '+r.eat+' 罐';
+    $('#bearTip').textContent = state.jars>=r.target
+      ? '够啦！可以过冬了～'
+      : '还差 '+(r.target-state.jars)+' 罐就装满，再过几天试试？';
+    const t=curTask();
+    if(state.jars>=rules().target && state.phase!=='done'){
+      onReachTarget();
+      if(t.type==='auto'||t.type==='sim') askQuestion();
+    }else if(t.type==='auto'){
+      if(state.autoLeft>1){ state.autoLeft--; setTimeout(()=>nextDay(true),900); }
+      else { state.phase='ready'; askQuestion(); }
+    }else if(t.type==='sim' && state.simLeft>0){
+      state.simLeft--;
+      if(state.simLeft===0){
+        state.phase='ready';
+        msg('info','表格填好啦！看看第 '+(t.days||0)+' 天是几，再选出答案。');
+        updateCtrlHint();
+        askQuestion();
+      }
+    }else{
+      state.phase='ready'; updateCtrlHint();
+    }
+  }, 750);
+}
+function onReachTarget(){
+  state.phase='done';
+  Sound.win(); confetti.burst(90);
+  msg('ok','装满啦！第 '+state.day+' 天就存够 '+rules().target+' 罐（现在 '+state.jars+' 罐）。');
+  $('#bearTip').textContent='已经装满目标啦！';
+  updateCtrlHint();
+}
+function resetSim(){
+  const r=rules();
+  state.jars=r.start; state.day=0; state.rows=[]; state.phase='idle';
+  renderJars(); renderTable(); renderEq(r.start);
+  $('#bubble').textContent='小熊要存满 '+r.target+' 罐蜂蜜过冬！';
+  $('#bearTip').textContent='点「过一天」，看看今天会发生什么。';
+  updateCtrlHint();
+}
+function updateCtrlHint(){
+  const task=curTask();
+  if(state.phase==='done'){ $('#ctrlHint').textContent='已经装满目标啦！'; return; }
+  if(task&&task.type==='sim'){
+    $('#ctrlHint').textContent = task.until==='target'
+      ? '一直点「过一天」，看看第几天能装满 '+rules().target+' 罐。'
+      : '点「过一天」'+task.days+' 次，把表格填出来。';
+  } else {
+    $('#ctrlHint').textContent='小熊每天装 '+rules().collect+' 罐、吃掉 '+rules().eat+' 罐。';
+  }
+}
+
+/* ===================== 提问 ===================== */
+function askQuestion(){
+  const task=curTask();
+  state.qShown=true;
+  $('#quiz').classList.remove('hidden');
+  $('#quiz').innerHTML=`<div class="q">${task.q}</div><div class="opts"></div><div id="qmsg"></div>`;
+  const opts=$('#quiz .opts');
+  task.options.forEach((o,i)=>{
+    const b=document.createElement('button');
+    b.className='opt'; b.textContent=o;
+    b.onclick=()=>{
+      if(b.disabled)return;
+      if(i===task.answer){
+        b.classList.add('right'); Sound.great(); confetti.burst(60);
+        $('#qmsg').innerHTML=`<div class="msg ok"><span>🎉</span><span>${task.explain}</span></div>`;
+        Array.from(opts.children).forEach(x=>x.disabled=true);
+        setTimeout(()=>completeTask(),1200);
+      }else{
+        b.classList.add('wrong'); Sound.bad(); state.wrongOnce=true;
+        $('#qmsg').innerHTML=`<div class="msg bad"><span>💡</span><span>${nudge(task)}</span></div>`;
+        setTimeout(()=>b.classList.remove('wrong'),700);
+      }
+    };
+    opts.appendChild(b);
+  });
+}
+function nudge(task){
+  const r=rules();
+  if(r.collect===4&&r.eat===1){
+    if(/第几天|几天/.test(task.q)) return '用规律算：每天多 '+(r.collect-r.eat)+' 个，从 '+r.start+' 开始数几天才够 '+r.target+'。';
+    if(/每天/.test(task.q)) return '装 '+r.collect+' 个要减掉吃掉的 '+r.eat+' 个，净多多少？';
+    return '先想每天净多几个，再从 '+r.start+' 往后推。';
+  }
+  return '每天净多 '+(r.collect-r.eat)+' 个，从 '+r.start+' 开始推。';
+}
+
+/* ===================== 过关 ===================== */
+function check(){
+  const task=curTask(); if(!task||state.busy)return;
+  if(task.type==='q')return;
+  if(task.type==='sim' && state.phase!=='ready' && state.phase!=='done'){
+    Sound.bad();
+    msg('bad', task.until==='target'
+      ? '还没装满呢，继续点「过一天」，看看第几天能到 '+rules().target+' 罐。'
+      : '先点「过一天」把 '+task.days+' 天过完，表格填满了再来选。');
+    return;
+  }
+  if(!state.qShown){ askQuestion(); return; }
+}
+function completeTask(){
+  if(state.busy)return; state.busy=true;
+  const task=curTask();
+  const perfect = state.attempts<=1 && state.hints===0 && !state.wrongOnce;
+  const stars = perfect?2:1;
+  state.stars+=stars; state.results.push({li:state.li,ti:state.ti,stars,perfect});
+  $('#starCount').textContent=state.stars;
+  Sound.great(); confetti.burst(80);
+  const L=curLevel();
+  const last = state.ti>=L.tasks.length-1;
+  const isFinal = state.li===LEVELS.length-1;
+  msg('ok', perfect?'一次就全对，⭐⭐':'答对啦，⭐');
+  setTimeout(()=>{
+    Sound.win();
+    showModal({
+      title: last ? (isFinal?'🎊 全部关卡完成！':`🎉 ${L.tag}「${L.title}」通关！`) : '✅ 这一步完成！',
+      stars,
+      body: last ? (isFinal?'<p>树洞终极考核也过了，去看看你的成绩单和思路总结吧！</p>'
+                        :`<p>本关任务完成。下一关题型会换一种（${nextType()}），别松懈哦～</p>`)
+                 : '<p>继续下一个任务。</p>',
+      buttons:[{label: last ? (isFinal?'查看我的成绩单 →':'进入下一关 →') : '继续 →', cls:'primary',
+        fn:()=>{ hideModal(); if(last) nextLevel(); else nextTask(); }}]
+    });
+    state.busy=false;
+  },1350);
+}
+function nextType(){ const n=LEVELS[state.li+1]; return n?n.type:'—'; }
+function nextTask(){
+  const L=curLevel();
+  if(!L||state.ti>=L.tasks.length-1){ nextLevel(); return; }
+  state.ti++; state.hints=0; state.attempts=0; state.wrongOnce=false;
+  loadTask();
+}
+function nextLevel(){
+  state.li++; state.ti=0; state.hints=0; state.attempts=0; state.wrongOnce=false;
+  if(state.li>=LEVELS.length){ showFinal(); return; }
+  const L=curLevel();
+  showModal({
+    title:`${L.tag} · ${L.type}`,
+    body:`<p style="font-size:18px;font-weight:800;margin:4px 0 10px">${L.title}</p><p>${L.desc}</p>`,
+    buttons:[{label:'开始这一关 →',cls:'primary',fn:()=>{ hideModal(); loadTask(); }}]
+  });
+}
+function loadTask(){
+  const task=curTask();
+  if(!task){ showFinal(); return; }
+  const L=curLevel();
+  $('#levelTag').textContent=L.tag;
+  $('#levelType').textContent=L.type;
+  $('#taskTitle').textContent=L.title;
+  $('#taskText').textContent = task.type==='auto' ? '看好了，小熊这样过一天……' : (task.q||L.desc);
+  $('#btnHint').classList.toggle('hidden', task.type==='auto' && !task.hints);
+  state.hints=0; state.attempts=0; state.wrongOnce=false; state.qShown=false; state.phase='idle';
+  state.autoLeft=0; state.simLeft=(task.type==='sim'&&task.days)?task.days:0;
+  $('#btnHint').disabled=false;
+  clearMsg(); $('#hintArea').innerHTML='';
+  $('#quiz').classList.add('hidden'); $('#quiz').innerHTML='';
+  buildShelf(); renderChips(); resetSim(); renderProgress();
+  updateCtrlHint();
+  Sound.bee();
+  if(task.type==='auto'){
+    state.autoLeft=task.days;
+    state.phase='auto';
+    $('#ctrlHint').textContent='看着小熊过一天……';
+    setTimeout(()=>nextDay(true),700);
+  }else if(task.type==='q'){
+    askQuestion();
+  }
+}
+function renderProgress(){
+  $('#progress').innerHTML=LEVELS.map((L,i)=>{
+    const cls=i<state.li?'done':(i===state.li?'now':'');
+    const w=i<state.li?100:(i===state.li?100:0);
+    return `<div class="pdot ${cls}" title="${L.tag} ${L.title}"><i style="width:${w}%"></i></div>`;
+  }).join('');
+}
+
+/* ===================== 提示 ===================== */
+const HINTS={
+  1:[ '每天装 4 罐、吃掉 1 罐，所以每天<b>净多 3 罐</b>。',
+      '看表格：33、36、39、42……相邻两行都差 3。',
+      '第 4 天 ＝ 30 + 3 × 4 ＝ 42。' ],
+  2:[ '每天净多 4 − 1 ＝ 3 个。',
+      '第 10 天 ＝ 30 + 3 × 10 ＝ 60 个。' ],
+  3:[ '还差 50 − 30 ＝ 20 个罐。',
+      '20 ÷ 3 ＝ 6 余 2，说明 6 天还不够。',
+      '第 7 天：48 + 3 ＝ 51，够了。' ],
+  4:[ '这次每天装 3 个、吃 1 个，净多 2 个。',
+      '(50 − 30) ÷ 2 ＝ 10，正好 10 天装满。' ]
+};
+function showHint(){
+  const L=curLevel(), list=HINTS[L.tag]||HINTS[1];
+  if(state.hints>=list.length){ msg('info','提示已经用完啦，加油！'); return; }
+  state.hints++; Sound.hint();
+  $('#hintArea').innerHTML=`<div class="hintbox"><div class="htitle">提示 ${state.hints} / ${list.length}</div><p>${list[state.hints-1]}</p></div>`;
+  if(state.hints>=list.length)$('#btnHint').disabled=true;
+}
+
+/* ===================== 弹窗 / 总结 ===================== */
+function showModal({title,body,buttons,stars}){
+  const m=$('#modal');
+  m.innerHTML=`<h2>${title}</h2>`+(stars?`<div class="starline">${'⭐'.repeat(stars)}${'☆'.repeat(2-stars)}</div>`:'')+
+    `<div class="body">${body}</div><div class="row" id="modalBtns"></div>`;
+  $('#overlay').classList.remove('hidden');
+  const row=$('#modalBtns');
+  buttons.forEach(b=>{const btn=document.createElement('button');btn.className='btn '+(b.cls||'');btn.textContent=b.label;
+    btn.onclick=()=>{Sound.click();b.fn&&b.fn();};row.appendChild(btn);});
+}
+function hideModal(){ $('#overlay').classList.add('hidden'); }
+function showFinal(){
+  const max=LEVELS.reduce((a,l)=>a+l.tasks.length*2,0);
+  const wrong=state.results.filter(r=>!r.perfect).length;
+  const grade=state.stars>=max*0.9?'🏆 规律小侦探之王！':state.stars>=max*0.7?'🥇 优秀侦探'
+            :state.stars>=max*0.5?'🥈 合格侦探':'🥉 再练一次更棒';
+  const body=`
+    <p style="font-size:19px;font-weight:800">${grade}</p>
+    <div class="starline">⭐ ${state.stars} / ${max}</div>
+    <p><b>答案：第 7 天能存满 50 罐（第 7 天是 51 罐）；每天净多 4 − 1 ＝ 3 罐。</b></p>
+    <p>你是这样想出来的：</p>
+    <ul>
+      <li>每天装 4 罐、吃掉 1 罐 → 净多 3 罐</li>
+      <li>表格：33、36、39、42、45、48、51 —— 相邻两行都差 3</li>
+      <li>还差 50 − 30 ＝ 20 罐，20 ÷ 3 ＝ 6 余 2，6 天不够</li>
+      <li>所以<b>第 7 天</b>存满（48 + 3 ＝ 51 ≥ 50）</li>
+    </ul>
+    <p style="margin-top:10px"><b>变式：</b>每天装 3 罐吃 1 罐 → 净多 2 罐 → 20 ÷ 2 ＝ 10 → <b>正好第 10 天</b>存满 50 罐。</p>
+    <p>${wrong===0?'全部一次通过，太厉害了！':`其中 ${wrong} 题用过提示或改正过，可以再练一次拿更多星星。`}</p>`;
+  showModal({title:'🎊 恭喜通关！找规律小侦探',body,
+    buttons:[{label:'🔁 再玩一次',cls:'primary',fn:()=>{hideModal();restart();}},
+             {label:'看设计说明',cls:'',fn:()=>{showDesign();}}]});
+}
+function restart(){ state.li=-1;state.ti=0;state.stars=0;state.results=[];$('#starCount').textContent='0';showIntro(); }
+function showIntro(){
+  showModal({
+    title:'🐻 小熊存蜂蜜 · 找规律闯关',
+    body:`
+      <p style="font-size:16px">小熊计划存满 <b>50 个蜂蜜罐</b>过冬：</p>
+      <ul style="font-size:16px;line-height:1.9">
+        <li>已经存了 <b>30 个</b></li>
+        <li>之后每天能存满 <b>4 个</b>新鲜蜂蜜罐</li>
+        <li>但小熊每天会忍不住 <b>吃掉 1 个</b></li>
+      </ul>
+      <p>经过 1 天存了多少个？经过 2 天呢？<b>能不能存满 50 个？</b></p>
+      <p style="font-size:14px;color:#7A6E5C">玩法：点「过一天」让小熊过日子，记录表会自己长出来 → 6 关题型交替（范例 → 动手填表 → 找规律 → 倒着想 → 变式 → 终局无提示）。</p>`,
+    buttons:[{label:'开始闯关 →',cls:'primary',fn:()=>{hideModal();state.li=-1;state.ti=0;nextLevel();}}]
+  });
+}
+function showDesign(){
+  showModal({
+    title:'📘 设计说明（给老师 / 家长）',
+    body:`
+      <p><b>认知负荷</b></p>
+      <ul>
+        <li><b>分心效应</b>：一屏只有一件事——场景、算式条、记录表、问题各占一块，背景只有远山与落叶。</li>
+        <li><b>标记原理</b>：条件卡（起点 / 每天装 / 每天吃 / 目标）在动作发生时闪一下，指明当前生效的是哪条。</li>
+        <li><b>双编码</b>：罐子实物图形 + 竖式算式条 + 记录表，三条通道同时在场，且互不重复（图形给量感，算式给关系，表格给序列）。</li>
+        <li><b>渐隐</b>：第 0 关自动演示（看老师做）→ 第 1 关自己点「过一天」（跟着做）→ 第 2 关只给规律 → 终局彻底不给提示。</li>
+        <li><b>即时反馈但不泄题</b>：答错不公布答案，只指出该往哪个方向想（"先想每天净多几个"）。</li>
+      </ul>
+      <p><b>交替实例</b></p>
+      <ul>
+        <li>6 关题型交替：范例 → 动手填表 → 发现规律 → 逆向（还差几个要几天）→ 变式（换数字）→ 提取练习。</li>
+        <li>相邻关不重复同一题型，防止"照抄上一步"。</li>
+        <li>变式关保持结构不变、只把"每天装 4 个"换成"3 个"，训练同结构迁移。</li>
+        <li>终局关闭提示与自动演示，做无提示的提取练习。</li>
+      </ul>
+      <p><b>元认知支持</b>：星星评分、错题回顾、每关结束提示"下一关题型会换"。</p>`,
+    buttons:[{label:'知道啦',cls:'primary',fn:()=>{ if(state.li<0)showIntro(); else hideModal(); }}]
+  });
+}
+
+/* ===================== 交互 ===================== */
+$('#btnNextDay').onclick=()=>{ Sound.click(); nextDay(false); };
+$('#btnReset').onclick=()=>{ Sound.click(); resetSim(); };
+$('#btnHint').onclick=()=>{ Sound.click(); showHint(); };
+$('#btnSound').onclick=()=>{ muted=!muted; $('#btnSound').textContent=muted?'🔇':'🔊'; if(!muted)Sound.click(); };
+$('#btnRead').onclick=()=>{ Sound.click(); speak($('#taskTitle').textContent+'。'+$('#taskText').textContent); };
+$('#btnDesign').onclick=()=>{ Sound.click(); showDesign(); };
+document.addEventListener('keydown',e=>{
+  if(!$('#overlay').classList.contains('hidden'))return;
+  if(e.key===' '||e.key==='Enter'){ Sound.click(); nextDay(false); e.preventDefault(); }
+  else if(e.key==='h'||e.key==='H'){ showHint(); }
+});
+
+/* 启动 */
+buildShelf(); renderChips(); resetSim(); renderProgress();
+showIntro();
+</script>
+</body>
+</html>
