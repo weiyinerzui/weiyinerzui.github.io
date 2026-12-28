@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>竖式魔术师：商的末尾藏着“0”</title>
+<style>
+  :root {
+    --bg: #FFF9F2;
+    --card: #FFFFFF;
+    --primary: #FF7B54;
+    --primary-dark: #E55B34;
+    --secondary: #4EA8DE;
+    --secondary-dark: #2B84BC;
+    --success: #4BB543;
+    --success-bg: #EBF9E9;
+    --warn: #F4A261;
+    --warn-bg: #FFF4E6;
+    --error: #E63946;
+    --error-bg: #FDECEF;
+    --purple: #9B72CF;
+    --purple-bg: #F4EEFA;
+    --text: #3D342F;
+    --muted: #7D7068;
+    --border: #F0E4D7;
+    --shadow: 0 8px 24px rgba(120, 85, 60, 0.08);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 12% 10%, #FFE8D6 0%, transparent 26%),
+      radial-gradient(circle at 88% 85%, #E0F4FF 0%, transparent 28%);
+    overflow-x: hidden;
+  }
+
+  #confettiCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .praise-toast {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    background: linear-gradient(135deg, #FF7B54, #FF6B9D);
+    color: #fff;
+    font-size: 23px;
+    font-weight: 900;
+    padding: 12px 28px;
+    border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(255, 107, 157, 0.38);
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .praise-toast.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .app-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 18px 16px 64px;
+  }
+
+  /* Header */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #8ECAE6, #4EA8DE);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 10px rgba(78, 168, 222, 0.3);
+  }
+
+  .brand-title { font-size: 20px; font-weight: 800; margin: 0; }
+  .brand-sub { font-size: 13px; color: var(--muted); margin: 0; }
+
+  .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+  .star-badge {
+    background: #FFF6D6;
+    border: 2px solid #FFD166;
+    color: #9A6700;
+    font-weight: 800;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    background: #F7F1EB;
+    border: none;
+    border-radius: 12px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text);
+    font-weight: 700;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { background: #EFE4D8; transform: translateY(-1px); }
+
+  /* Progress Map */
+  .progress-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .nav-step {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 10px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .nav-step:hover { transform: translateY(-2px); border-color: #FFD0B8; }
+  .nav-step.active {
+    border-color: var(--primary);
+    background: #FFF3EC;
+    box-shadow: 0 4px 14px rgba(255, 123, 84, 0.18);
+  }
+  .nav-step.done {
+    border-color: var(--success);
+    background: var(--success-bg);
+  }
+  .nav-step .step-emoji { font-size: 22px; display: block; margin-bottom: 2px; }
+  .nav-step .step-name { font-size: 13px; font-weight: 800; display: block; }
+  .nav-step .step-tag { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .nav-step.done::after {
+    content: "✓";
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    background: var(--success);
+    color: #fff;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    font-size: 11px;
+    line-height: 18px;
+    font-weight: 800;
+  }
+
+  /* Pair progress bar */
+  .pair-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .pair-chip {
+    flex: 1;
+    min-width: 150px;
+    background: #FAF5F0;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.15s;
+  }
+  .pair-chip.active { background: #FFF2E8; border-color: var(--primary); color: var(--primary-dark); }
+  .pair-chip.done { background: var(--success-bg); border-color: #9AD995; color: #1E6B18; }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 2px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    box-shadow: var(--shadow);
+    animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .mode-lab { background: #E3F2FD; color: #1565C0; }
+  .mode-example { background: #E3F2FD; color: #1565C0; }
+  .mode-practice { background: #FFF0E6; color: #D94E1F; }
+  .mode-independent { background: #FCE8F3; color: #AD1457; }
+  .mode-boss { background: var(--purple-bg); color: #6B3FA0; }
+
+  .level-title { font-size: 21px; font-weight: 900; margin: 0 0 12px; }
+
+  .problem-box {
+    background: #FFFBF6;
+    border: 2px dashed #F3C6A5;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    line-height: 1.8;
+  }
+  .math-big {
+    display: inline-block;
+    background: #FFF0D6;
+    color: #9A4D00;
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 1px;
+    margin: 0 4px;
+  }
+  .hl-key {
+    background: #D8F3DC;
+    color: #1B6B36;
+    padding: 2px 8px;
+    border-radius: 8px;
+    font-weight: 800;
+  }
+
+  /* Digit Picker Pad */
+  .digit-pad-wrap {
+    background: #FAF6F2;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 14px 0;
+  }
+  .digit-pad-label {
+    font-size: 15px;
+    font-weight: 800;
+    margin-bottom: 10px;
+    color: var(--text);
+  }
+  .digit-pad {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 8px;
+  }
+  .digit-btn {
+    background: #fff;
+    border: 2px solid #DFD3C6;
+    border-radius: 12px;
+    padding: 10px 0;
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+  .digit-btn:hover { border-color: var(--secondary); transform: translateY(-2px); }
+  .digit-btn.selected {
+    background: var(--secondary);
+    border-color: var(--secondary-dark);
+    color: #fff;
+    box-shadow: 0 4px 10px rgba(78, 168, 222, 0.35);
+  }
+  .digit-btn.tested-ok {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: #1E6B18;
+  }
+  .digit-btn.tested-ok::after {
+    content: "0✓";
+    position: absolute;
+    top: -8px;
+    right: -4px;
+    background: var(--success);
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 6px;
+  }
+  .digit-btn.tested-no {
+    background: #F7ECEE;
+    border-color: #EAB4BE;
+    color: #A61C3C;
+  }
+  .digit-btn.pick-active {
+    background: var(--primary);
+    border-color: var(--primary-dark);
+    color: #fff;
+    transform: scale(1.05);
+  }
+
+  /* Vertical Long Division Board */
+  .division-stage {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 18px;
+    align-items: center;
+    background: #F6FBFF;
+    border: 2px solid #D4E9F9;
+    border-radius: 18px;
+    padding: 18px;
+    margin: 14px 0;
+  }
+
+  .vdiv-board {
+    background: #fff;
+    border: 2px solid #CFE5F7;
+    border-radius: 16px;
+    padding: 16px 18px;
+    font-family: "Courier New", Consolas, monospace;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.45;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .vdiv-grid {
+    display: grid;
+    grid-template-columns: 34px 16px 34px 34px 34px;
+    text-align: center;
+    align-items: center;
+  }
+  .vdiv-cell { height: 34px; line-height: 34px; }
+  .vdiv-top-line { border-top: 3px solid #3D342F; }
+  .vdiv-bracket {
+    border-top: 3px solid #3D342F;
+    border-left: 3px solid #3D342F;
+    border-top-left-radius: 10px;
+  }
+  .vdiv-sub-line { border-bottom: 2px solid #3D342F; }
+  .vdiv-box {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    line-height: 26px;
+    border: 2px dashed var(--primary);
+    border-radius: 6px;
+    background: #FFF3EC;
+    color: var(--primary-dark);
+  }
+  .q-zero-ok {
+    background: var(--success-bg);
+    color: #1E6B18;
+    border-radius: 8px;
+    border: 2px solid var(--success);
+  }
+  .q-zero-no {
+    background: var(--error-bg);
+    color: var(--error);
+    border-radius: 8px;
+    border: 2px solid #F29CA6;
+  }
+  .rem-bad { color: var(--error); background: #FDECEF; border-radius: 6px; }
+  .rem-good { color: #1E6B18; background: #EBF9E9; border-radius: 6px; }
+
+  .vdiv-explain {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .exp-step {
+    background: #fff;
+    border: 2px solid #E2EEF8;
+    border-radius: 14px;
+    padding: 10px 14px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .exp-step.ok { border-color: #9AD995; background: var(--success-bg); color: #1E6B18; }
+  .exp-step.bad { border-color: #F7B5BE; background: var(--error-bg); color: #9B1C2E; }
+  .exp-step.info { border-color: #FFD166; background: #FFFDF0; color: #7A4B00; }
+
+  /* Inputs & Choices */
+  .answer-panel {
+    background: #FFFBF7;
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 16px 18px;
+    margin-top: 14px;
+  }
+  .minmax-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+    font-size: 17px;
+    font-weight: 800;
+  }
+  .num-input {
+    width: 72px;
+    padding: 8px 10px;
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+    border: 2px solid #D5C5B8;
+    border-radius: 10px;
+    outline: none;
+    color: var(--text);
+    background: #fff;
+  }
+  .num-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,123,84,0.18); }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .choice-btn {
+    text-align: left;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 13px 15px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .choice-btn:hover { border-color: var(--primary); background: #FFF8F4; transform: translateX(3px); }
+  .choice-btn.correct { border-color: var(--success); background: var(--success-bg); color: #1E6B18; }
+  .choice-btn.wrong { border-color: var(--error); background: var(--error-bg); color: #A61C3C; }
+
+  .feedback {
+    border-radius: 14px;
+    padding: 13px 16px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--success-bg); border: 2px solid #9AD995; color: #1E6B18; }
+  .feedback.err { background: var(--warn-bg); border: 2px solid #F7C59F; color: #9C4200; }
+
+  .secret-rule {
+    background: linear-gradient(135deg, #FFF7E0, #FFEED9);
+    border: 2px solid #FFD166;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #7A4B00;
+  }
+
+  .mistake-card {
+    background: var(--error-bg);
+    border: 2px solid #F7B5BE;
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin: 12px 0;
+  }
+  .mistake-title { font-weight: 800; color: var(--error); font-size: 16px; }
+
+  /* Buttons */
+  .btn-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .btn {
+    border: none;
+    border-radius: 14px;
+    padding: 11px 20px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(255, 123, 84, 0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary { background: var(--secondary); color: #fff; box-shadow: 0 4px 12px rgba(78, 168, 222, 0.3); }
+  .btn-secondary:hover { background: var(--secondary-dark); transform: translateY(-1px); }
+  .btn-ghost { background: #F3ECE5; color: var(--text); }
+  .btn-ghost:hover { background: #E7DDD3; }
+
+  /* Certificate */
+  .cert-card {
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF3DC 100%);
+    border: 6px double #F4A261;
+    border-radius: 24px;
+    padding: 32px 24px;
+    text-align: center;
+  }
+  .cert-title { font-size: 28px; font-weight: 900; color: #D95D39; margin: 8px 0; }
+  .cert-name-input {
+    font-size: 22px; font-weight: 900; text-align: center;
+    border: none; border-bottom: 3px solid #FF7B54; background: transparent;
+    color: #3D342F; width: 180px; outline: none; margin: 6px 0 12px;
+  }
+  .badge-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+  .medal { background: #fff; border: 2px solid #FFD166; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 800; color: #8A5A00; }
+
+  /* Parent Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(40, 30, 20, 0.45);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 20px; max-width: 640px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-top: 0; color: var(--primary-dark); }
+  .modal ul { padding-left: 20px; }
+  .modal li { margin-bottom: 8px; }
+
+  @media (max-width: 720px) {
+    .division-stage { grid-template-columns: 1fr; }
+    .digit-pad { grid-template-columns: repeat(5, 1fr); }
+    .progress-nav { grid-template-columns: repeat(2, 1fr); }
+    .card { padding: 18px 14px; }
+  }
+
+  /* 站点返回栏（仅博客版） */
+  .backbar{width:100%;max-width:900px;flex:0 0 auto;padding:0 2px 12px}
+  .backbar a{display:inline-flex;align-items:center;gap:6px;padding:6px 13px;border-radius:999px;
+    background:rgba(255,255,255,.92);color:#3d3d3a;text-decoration:none;font-size:13px;font-weight:700;
+    box-shadow:0 2px 10px rgba(0,0,0,.10);border:1px solid rgba(0,0,0,.05)}
+  .backbar a:hover{background:#fff}
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="praise-toast" id="praiseToast">🌸 太棒啦！</div>
+
+<div class="backbar"><a href="/categories/xiaoyudi/math/">← 返回小羽滴 · 数学</a></div>
+<div class="app-container">
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">🎩</div>
+      <div>
+        <h1 class="brand-title">竖式魔术师：商的末尾藏着“0”</h1>
+        <p class="brand-sub">亲手摆一摆竖式，看懂“十位没尾巴”的秘密！</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="star-badge">⭐ <span id="starCount">0</span> 颗星</div>
+      <button class="icon-btn" id="soundToggle">🔊 音效开</button>
+      <button class="icon-btn" id="parentGuideBtn">👩‍🏫 家长指南</button>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <div class="progress-nav" id="progressNav">
+    <div class="nav-step active" data-level="0">
+      <span class="step-emoji">🔬</span>
+      <span class="step-name">第1关 竖式实验室</span>
+      <span class="step-tag">破解原题 8□1÷4</span>
+    </div>
+    <div class="nav-step" data-level="1">
+      <span class="step-emoji">🌱</span>
+      <span class="step-name">第2关 百位除尽型</span>
+      <span class="step-tag">3组交替 · 别忘0</span>
+    </div>
+    <div class="nav-step" data-level="2">
+      <span class="step-emoji">🚀</span>
+      <span class="step-name">第3关 百位有余型</span>
+      <span class="step-tag">3组交替 · 看前两位</span>
+    </div>
+    <div class="nav-step" data-level="3">
+      <span class="step-emoji">🐻</span>
+      <span class="step-name">第4关 避坑小法官</span>
+      <span class="step-tag">3大易错陷阱</span>
+    </div>
+  </div>
+
+  <div class="card" id="mainStage"></div>
+</div>
+
+<!-- Parent Guide Modal -->
+<div class="modal-backdrop" id="parentModal">
+  <div class="modal">
+    <h3>👩‍🏫 给爸爸妈妈的陪练说明</h3>
+    <p><strong>为什么三年级孩子总在“8□1 ÷ 4 商的末尾有 0”这道题上栽跟头？</strong></p>
+    <ul>
+      <li><strong>误区 1：把“商末尾有 0”和“商中间有 0”搞混</strong>。孩子常以为只要 □ &lt; 4（填 1、2、3）就行，但没意识到十位留下的余数会和个位的 1 拼成 11、21、31，反而够除以 4，末尾就不是 0 了！</li>
+      <li><strong>误区 2：漏掉数字“0”</strong>。想到十位要能被 4 整除，填了 4 和 8，却忘了 0 ÷ 4 = 0（801 ÷ 4 = 200……1），导致“最小填几”错写成 4。</li>
+      <li><strong>误区 3：死记硬背“最小永远填 0”</strong>。一旦遇到百位除不尽的变式（如 5□1 ÷ 4），前两位 5□ 必须被 4 整除（52 或 56），此时最小填 2，不能填 0！</li>
+    </ul>
+    <p><strong>本游戏的教学设计：</strong></p>
+    <ul>
+      <li><strong>动态竖式可视化（降低认知负荷）</strong>：点 0~9 任意数字，竖式立刻亮出“十位有没有余数小尾巴”，让孩子一眼看懂底层逻辑。</li>
+      <li><strong>黄金口诀</strong>：要使商的末尾有 0，必须同时满足两条——① <b>前两位刚好除尽（十位没余数小尾巴）</b>；② <b>个位比除数小（不够除，商 0 占位）</b>。</li>
+      <li><strong>交替实例 + 支架撤除</strong>：第 2 关和第 3 关各包含 3 组“示范 → 实战”，第 3 组自动撤除试算工具，让孩子靠口算和乘法口诀独立判断！</li>
+    </ul>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="closeModalBtn">明白啦，开始陪娃探索！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Confetti & Flower Burst =================
+const confettiCanvas = document.getElementById('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
+let particles = [];
+let animFrameId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const flowerEmojis = ['🌸', '🌺', '🌼', '⭐', '✨', '🎀', '🌷', '🎉'];
+const confettiColors = ['#FF7B54', '#FF6B9D', '#FFD166', '#4EA8DE', '#4BB543', '#B388EB', '#FF9F1C'];
+const praiseWords = ['🌸 太棒啦！', '✨ 竖式小魔术师！', '🎉 一眼看穿秘密！', '⭐ 完美答对！', '🌺 越来越厉害啦！'];
+
+let toastTimer = null;
+function showPraise(text) {
+  const el = document.getElementById('praiseToast');
+  el.textContent = text || praiseWords[Math.floor(Math.random() * praiseWords.length)];
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function spawnParticles(originX, originY, count, spreadPower) {
+  for (let i = 0; i < count; i++) {
+    const angle = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+    const speed = (4 + Math.random() * 9) * spreadPower;
+    const isEmoji = Math.random() < 0.44;
+    particles.push({
+      x: originX, y: originY,
+      vx: Math.cos(angle) * speed + (Math.random() - 0.5) * 3,
+      vy: Math.sin(angle) * speed - Math.random() * 2,
+      gravity: 0.22 + Math.random() * 0.12,
+      drag: 0.985,
+      size: isEmoji ? (18 + Math.random() * 14) : (7 + Math.random() * 7),
+      rotation: Math.random() * Math.PI * 2,
+      rotSpeed: (Math.random() - 0.5) * 0.2,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      emoji: isEmoji ? flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)] : null,
+      shape: Math.random() < 0.5 ? 'rect' : 'circle',
+      alpha: 1,
+      decay: 0.008 + Math.random() * 0.008
+    });
+  }
+}
+
+function burstConfetti(size = 'small', customPraise = '') {
+  const w = confettiCanvas.width, h = confettiCanvas.height;
+  showPraise(customPraise);
+  if (size === 'small') {
+    spawnParticles(w * 0.5, h * 0.42, 42, 0.95);
+  } else {
+    spawnParticles(w * 0.2, h * 0.65, 55, 1.25);
+    spawnParticles(w * 0.8, h * 0.65, 55, 1.25);
+    setTimeout(() => spawnParticles(w * 0.5, h * 0.35, 50, 1.1), 220);
+  }
+  if (!animFrameId) animateConfetti();
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vx *= p.drag;
+    p.vy = p.vy * p.drag + p.gravity;
+    p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed; p.alpha -= p.decay;
+    if (p.alpha <= 0 || p.y > confettiCanvas.height + 40) { particles.splice(i, 1); continue; }
+    cctx.save();
+    cctx.globalAlpha = Math.max(0, p.alpha);
+    cctx.translate(p.x, p.y);
+    cctx.rotate(p.rotation);
+    if (p.emoji) {
+      cctx.font = `${p.size}px serif`;
+      cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+      cctx.fillText(p.emoji, 0, 0);
+    } else {
+      cctx.fillStyle = p.color;
+      if (p.shape === 'rect') cctx.fillRect(-p.size/2, -p.size/3, p.size, p.size*0.6);
+      else { cctx.beginPath(); cctx.arc(0, 0, p.size/2.2, 0, Math.PI*2); cctx.fill(); }
+    }
+    cctx.restore();
+  }
+  if (particles.length > 0) animFrameId = requestAnimationFrame(animateConfetti);
+  else { cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); animFrameId = null; }
+}
+
+// ================= Gentle Web Audio =================
+let soundEnabled = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!ctx) ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    if (type === 'ok') {
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.11, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.28);
+      });
+    } else if (type === 'err') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(280, now); o.frequency.setValueAtTime(220, now + 0.12);
+      g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      o.start(now); o.stop(now + 0.3);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.12, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.38);
+      });
+    }
+  } catch (e) {}
+}
+
+// ================= Vertical Long Division Renderer =================
+function renderVerticalDivisionHTML(H, T, O, d) {
+  const qH = Math.floor(H / d);
+  const pH = qH * d;
+  const rH = H % d;
+
+  const tensVal = rH * 10 + T;
+  const qT = Math.floor(tensVal / d);
+  const pT = qT * d;
+  const rT = tensVal % d;
+
+  const onesVal = rT * 10 + O;
+  const qO = Math.floor(onesVal / d);
+  const pO = qO * d;
+  const rO = onesVal % d;
+
+  const isTrailingZero = (qO === 0);
+
+  // Format 2-digit numbers into two cells
+  const pT_tens = pT >= 10 ? Math.floor(pT / 10) : '';
+  const pT_ones = pT % 10;
+  const pO_tens = pO >= 10 ? Math.floor(pO / 10) : '';
+  const pO_ones = pO % 10;
+
+  const boardHTML = `
+    <div class="vdiv-board">
+      <div class="vdiv-grid">
+        <!-- Quotient row -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell">${qH}</div>
+        <div class="vdiv-cell">${qT}</div>
+        <div class="vdiv-cell ${isTrailingZero ? 'q-zero-ok' : 'q-zero-no'}">${qO}</div>
+
+        <!-- Dividend row -->
+        <div class="vdiv-cell">${d}</div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell vdiv-bracket">${H}</div>
+        <div class="vdiv-cell vdiv-top-line"><span class="vdiv-box">${T}</span></div>
+        <div class="vdiv-cell vdiv-top-line">${O}</div>
+
+        <!-- Hundreds subtract -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell vdiv-sub-line">${pH}</div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+
+        <!-- Bring down tens -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell" style="color:${rH > 0 ? '#E55B34' : 'transparent'};">${rH > 0 ? rH : '0'}</div>
+        <div class="vdiv-cell">${T}</div>
+        <div class="vdiv-cell"></div>
+
+        <!-- Tens subtract -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell vdiv-sub-line" style="color:${pT >= 10 ? '#3D342F' : 'transparent'};">${pT_tens === '' ? '0' : pT_tens}</div>
+        <div class="vdiv-cell vdiv-sub-line">${pT_ones}</div>
+        <div class="vdiv-cell"></div>
+
+        <!-- Bring down ones -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell ${rT > 0 ? 'rem-bad' : 'rem-good'}">${rT > 0 ? rT : '0'}</div>
+        <div class="vdiv-cell">${O}</div>
+
+        ${!isTrailingZero ? `
+        <!-- Ones subtract when qO > 0 -->
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell vdiv-sub-line" style="color:${pO >= 10 ? '#3D342F' : 'transparent'};">${pO_tens === '' ? '0' : pO_tens}</div>
+        <div class="vdiv-cell vdiv-sub-line">${pO_ones}</div>
+
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell"></div>
+        <div class="vdiv-cell" style="color:#7D7068;">${rO}</div>
+        ` : ''}
+      </div>
+      <div style="font-size:14px;font-family:sans-serif;margin-top:8px;color:${isTrailingZero ? '#1E6B18' : '#A61C3C'};font-weight:800;">
+        ${H}${T}${O} ÷ ${d} = ${qH}${qT}${qO} …… ${rO}
+      </div>
+    </div>
+  `;
+
+  const step1Msg = rH === 0
+    ? `① 百位：<b>${H} ÷ ${d} = ${qH}</b>，刚好分完，没有余数！`
+    : `① 百位：<b>${H} ÷ ${d} = ${qH} …… ${rH}</b>，余下 <b>${rH}</b>，和十位的 <b>${T}</b> 拼成 <b>${tensVal}</b>！`;
+
+  const step2Msg = rT === 0
+    ? `② 十位（前两位）：<b>${tensVal} ÷ ${d} = ${qT}</b>，<b>刚好分完，没有余数小尾巴！</b>`
+    : `② 十位（前两位）：<b>${tensVal} ÷ ${d} = ${qT} …… ${rT}</b>，糟糕！留下了余数小尾巴 <b>${rT}</b>！`;
+
+  const step3Msg = isTrailingZero
+    ? `③ 个位：只剩 <b>${O}</b>，因为 <b>${O} &lt; ${d}</b> 不够除，所以商的末尾写 <b>0</b> 占位！🎉 成功！`
+    : `③ 个位：余数小尾巴 <b>${rT}</b> 和 <b>${O}</b> 拼成了 <b>${onesVal}</b>，<b>${onesVal} ÷ ${d} = ${qO} …… ${rO}</b>，商的末尾变成了 <b>${qO}</b>，不是 0 啦！`;
+
+  const explainHTML = `
+    <div class="vdiv-explain">
+      <div class="exp-step info">${step1Msg}</div>
+      <div class="exp-step ${rT === 0 ? 'ok' : 'bad'}">${step2Msg}</div>
+      <div class="exp-step ${isTrailingZero ? 'ok' : 'bad'}">${step3Msg}</div>
+    </div>
+  `;
+
+  return { boardHTML, explainHTML, isTrailingZero };
+}
+
+// ================= Level Data =================
+function getValidDigits(H, O, d) {
+  const res = [];
+  for (let t = 0; t <= 9; t++) {
+    const num = H * 100 + t * 10 + O;
+    const q = Math.floor(num / d);
+    if (q % 10 === 0) res.push(t);
+  }
+  return res;
+}
+
+const stageLevels = {
+  1: { // Level 2: Hundreds divisible
+    id: 1,
+    emoji: '🌱',
+    name: '第2关：百位除尽型',
+    rule: '🔍 秘诀 1：百位刚好除尽时，只要让【十位 □ 也是除数的倍数】就行！千万别漏掉数字宝宝 <b>0</b>（0 除以任何不是 0 的数都得 0）！',
+    pairs: [
+      {
+        label: '第1组 · 除以 3',
+        independent: false,
+        example: { H: 6, O: 2, d: 3, defaultT: 3, title: '示范 1：6□2 ÷ 3 商末尾有 0', hint: '百位 6 ÷ 3 = 2 刚好分完，所以只要十位 □ 能被 3 整除！想想 0、3、6、9！' },
+        practice: { H: 9, O: 1, d: 3, title: '实战 1：9□1 ÷ 3 商末尾有 0', hint: '先看百位 9 ÷ 3 = 3 刚好分完！那十位 □ 填哪些数能被 3 整除？（别忘 0 哦！）' }
+      },
+      {
+        label: '第2组 · 除以 4',
+        independent: false,
+        example: { H: 8, O: 3, d: 4, defaultT: 4, title: '示范 2：8□3 ÷ 4 商末尾有 0', hint: '百位 8 ÷ 4 = 2 刚好分完，个位 3 < 4。十位 □ 填 0、4、8 都能除尽！' },
+        practice: { H: 4, O: 2, d: 4, title: '实战 2：4□2 ÷ 4 商末尾有 0', hint: '百位 4 ÷ 4 = 1 刚好分完！十位 □ 可以填哪些 4 的倍数？' }
+      },
+      {
+        label: '第3组 · 独立挑战（无试算）',
+        independent: true,
+        example: { H: 5, O: 4, d: 5, defaultT: 0, title: '速览示范 3：5□4 ÷ 5 商末尾有 0', hint: '百位 5 ÷ 5 = 1 刚好分完，个位 4 < 5。十位 □ 填 0 或 5（最小 0，最大 5）！' },
+        practice: { H: 6, O: 5, d: 6, title: '独立实战 3：6□5 ÷ 6 商末尾有 0', hint: '这次撤掉试算板！用嘴念一念：6 ÷ 6 刚好分完，十位 □ 填几能被 6 整除？' }
+      }
+    ]
+  },
+  2: { // Level 3: Hundreds has remainder!
+    id: 2,
+    emoji: '🚀',
+    name: '第3关：百位有余型（升级版）',
+    rule: '🔍 秘诀 2（终极通法）：不管百位除不除得尽，都看【前两位合起来能不能被除数整除】！注意：百位有余数时，最小不一定填 0 哦！',
+    pairs: [
+      {
+        label: '第1组 · 前两位拼数',
+        independent: false,
+        example: { H: 7, O: 2, d: 3, defaultT: 2, title: '示范 1：7□2 ÷ 3 商末尾有 0', hint: '百位 7 ÷ 3 = 2 余 1！余数 1 和 □ 拼成“十几”，想想“十几”除以 3 刚好除尽？12、15、18！所以 □ 填 2、5、8！' },
+        practice: { H: 5, O: 1, d: 4, title: '实战 1：5□1 ÷ 4 商末尾有 0', hint: '百位 5 ÷ 4 = 1 余 1！余数 1 和 □ 拼成“十几”，哪些“十几”能被 4 整除？' }
+      },
+      {
+        label: '第2组 · 换个除数',
+        independent: false,
+        example: { H: 7, O: 3, d: 5, defaultT: 0, title: '示范 2：7□3 ÷ 5 商末尾有 0', hint: '百位 7 ÷ 5 = 1 余 2！余数 2 和 □ 拼成“二十几”，能被 5 整除的是 20 和 25，所以 □ 填 0 和 5！' },
+        practice: { H: 5, O: 2, d: 3, title: '实战 2：5□2 ÷ 3 商末尾有 0', hint: '百位 5 ÷ 3 = 1 余 2！余数 2 和 □ 拼成“二十几”，哪些“二十几”能被 3 整除？' }
+      },
+      {
+        label: '第3组 · 独立挑战（无试算）',
+        independent: true,
+        example: { H: 7, O: 1, d: 6, defaultT: 2, title: '速览示范 3：7□1 ÷ 6 商末尾有 0', hint: '百位 7 ÷ 6 = 1 余 1，拼成“十几”能被 6 整除的是 12 和 18，所以 □ 填 2 或 8！' },
+        practice: { H: 7, O: 3, d: 4, title: '独立实战 3：7□3 ÷ 4 商末尾有 0', hint: '靠自己心算：百位 7 ÷ 4 = 1 余 3，余数 3 和 □ 拼成“三十几”，哪些“三十几”能被 4 整除？' }
+      }
+    ]
+  }
+};
+
+const bossQuestions = [
+  {
+    tag: '陷阱 1 / 3 · 区分“中间有0”和“末尾有0”',
+    problem: '要使 <span class="math-big">8□1 ÷ 4</span> 的商的<span class="hl-key">末尾有 0</span>，□ 里可以填几？',
+    bearWork: '粗心小熊说：“只要 □ 比 4 小就行！所以可以填 0、1、2、3！”',
+    question: '小熊哪里搞混了？',
+    options: [
+      { text: '小熊把“商中间有 0”和“商末尾有 0”搞混啦！填 1、2、3 时十位会有余数落下来，末尾就不是 0 了，应该填 0、4、8！', ok: true, tip: '火眼金睛！填 1 时 811÷4=202……3，是中间有 0，末尾可不是 0！' },
+      { text: '小熊说得对，只要比除数 4 小就行。', ok: false, tip: '算算看：811 ÷ 4 = 202 …… 3，商的末尾是 2，不是 0 哦！' },
+      { text: '只能填 4 和 8，不能填 0。', ok: false, tip: '别忘了数字宝宝 0！801 ÷ 4 = 200 …… 1，商 200 的末尾也是 0 呀！' }
+    ]
+  },
+  {
+    tag: '陷阱 2 / 3 · 千万别漏掉数字宝宝 0',
+    problem: '要使 <span class="math-big">8□2 ÷ 4</span> 的商的<span class="hl-key">末尾有 0</span>，□ 里最大填几？最小填几？',
+    bearWork: '粗心小熊说：“4 的倍数有 4 和 8，所以最大填 8，最小填 4！”',
+    question: '小熊漏掉了哪个神奇数字？',
+    options: [
+      { text: '小熊没漏，最小就是 4。', ok: false, tip: '试试把 0 放进十位：802 ÷ 4 = 200 …… 2，末尾有 0 吗？有！' },
+      { text: '小熊漏掉了 0！因为 0 ÷ 4 = 0 也刚好除尽，802 ÷ 4 = 200……2，所以最小应该填 0！', ok: true, tip: '太棒了！以后再也不会把数字宝宝 0 忘在角落里啦！' },
+      { text: '小熊漏掉了 2，最小应该填 2。', ok: false, tip: '填 2 变成 822 ÷ 4 = 205 …… 2，末尾是 5 不是 0 哦！' }
+    ]
+  },
+  {
+    tag: '陷阱 3 / 3 · 换个位置考考你（□ 在个位！）',
+    problem: '要使 <span class="math-big">84□ ÷ 4</span> 的商的<span class="hl-key">末尾有 0</span>，个位上的 □ 最大填几？最小填几？',
+    bearWork: '提示：前两位 84 ÷ 4 = 21 已经刚好除尽、没有余数小尾巴啦！现在看个位 □ 要满足什么条件？',
+    question: '个位上的 □ 必须比除数 4 小（不够除才商 0），所以最大填几？最小填几？',
+    options: [
+      { text: '个位 □ 可以填 0、1、2、3，所以最大填 3，最小填 0！', ok: true, tip: '举一反三满分！前两位除尽后，个位只要比除数 4 小（0、1、2、3），商的末尾就一定是 0！' },
+      { text: '最大填 4，最小填 0。', ok: false, tip: '如果个位填 4，844 ÷ 4 = 211，个位够除了，商的末尾变成 1 了！' },
+      { text: '最大填 3，最小填 1。', ok: false, tip: '又差点忘了数字宝宝 0 啦！840 ÷ 4 = 210，末尾也是 0 哦！' }
+    ]
+  }
+];
+
+// ================= App State =================
+const state = {
+  currentLevel: 0, // 0: Lab, 1: L2, 2: L3, 3: Boss, 4: Cert
+  labDigit: 1,
+  labTested: { 1: false }, // map of digit -> isOk
+  labSolved: false,
+  pairIndex: 0,
+  subPhase: 'example', // 'example' | 'practice'
+  demoDigit: 0,
+  pickedDigits: new Set(),
+  practiceSolved: false,
+  completedLevels: { 0: false, 1: [false, false, false], 2: [false, false, false], 3: false },
+  stars: 0,
+  earnedStarsMap: {},
+  bossIndex: 0
+};
+
+function addStar(key, amount = 1) {
+  if (!state.earnedStarsMap[key]) {
+    state.earnedStarsMap[key] = true;
+    state.stars += amount;
+    document.getElementById('starCount').textContent = state.stars;
+  }
+}
+
+function isLevelDone(idx) {
+  if (idx === 0) return state.completedLevels[0];
+  if (idx === 3) return state.completedLevels[3];
+  return state.completedLevels[idx].every(Boolean);
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-step').forEach((el, idx) => {
+    el.classList.remove('active', 'done');
+    if (isLevelDone(idx)) el.classList.add('done');
+    if (state.currentLevel === idx) el.classList.add('active');
+  });
+}
+
+// ================= Render Router =================
+function render() {
+  updateNav();
+  const stage = document.getElementById('mainStage');
+  if (state.currentLevel === 0) renderLab(stage);
+  else if (state.currentLevel === 1 || state.currentLevel === 2) renderAlternatingLevel(stage, stageLevels[state.currentLevel]);
+  else if (state.currentLevel === 3) renderBoss(stage);
+  else renderCertificate(stage);
+}
+
+// ================= Level 1: Interactive Original Problem Lab =================
+function renderLab(stage) {
+  const H = 8, O = 1, d = 4;
+  const { boardHTML, explainHTML, isTrailingZero } = renderVerticalDivisionHTML(H, state.labDigit, O, d);
+  state.labTested[state.labDigit] = isTrailingZero;
+
+  const foundOkCount = [0, 4, 8].filter(x => state.labTested[x] === true).length;
+
+  stage.innerHTML = `
+    <div class="mode-pill mode-lab">🔬 第 1 关 · 原题互动实验室</div>
+    <h2 class="level-title">🎩 揭秘原题：8□1 ÷ 4 的商的末尾有 0</h2>
+    <div class="problem-box">
+      要使 <span class="math-big">8□1 ÷ 4</span> 的商的<span class="hl-key">末尾有 0</span>，□ 里面最大填几？最小填几？
+    </div>
+
+    <div class="digit-pad-wrap">
+      <div class="digit-pad-label">👇 点一点下面的数字放进 □ 里，观察竖式的变化（先点点 <b>1、2、3</b>，再点点 <b>0、4、8</b> 对比看看！）：</div>
+      <div class="digit-pad" id="labPad">
+        ${[0,1,2,3,4,5,6,7,8,9].map(num => {
+          let cls = '';
+          if (num === state.labDigit) cls = 'selected';
+          else if (state.labTested[num] === true) cls = 'tested-ok';
+          else if (state.labTested[num] === false) cls = 'tested-no';
+          return `<button class="digit-btn ${cls}" data-num="${num}">${num}</button>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="division-stage">
+      ${boardHTML}
+      ${explainHTML}
+    </div>
+
+    <div class="secret-rule">
+      💡 <b>魔术师发现的两条黄金规律：</b><br>
+      1. <b>十位不能留“余数小尾巴”</b>（也就是前两位 8□ 必须刚好被 4 除尽！如果留了尾巴，掉下来和 1 拼成十几、二十几，就够除以 4，末尾就不是 0 了！）<br>
+      2. <b>千万别忘了数字宝宝 0</b>：十位填 <b>0</b> 时，801 ÷ 4 = 200……1，末尾也有 0！
+    </div>
+
+    <div class="answer-panel">
+      <div style="font-size:17px;font-weight:900;margin-bottom:6px;">✍️ 现在你一定发现答案啦！请填出原题的答案：</div>
+      <div class="minmax-row">
+        <span>□ 里<b>最小</b>填：</span>
+        <input type="number" class="num-input" id="labMin" placeholder="?" ${state.labSolved ? 'value="0" disabled' : ''} />
+        <span>□ 里<b>最大</b>填：</span>
+        <input type="number" class="num-input" id="labMax" placeholder="?" ${state.labSolved ? 'value="8" disabled' : ''} />
+        ${!state.labSolved ? `<button class="btn btn-primary" id="checkLabBtn">提交答案</button>` : `<span style="color:#4BB543;">✔ 已破案！</span>`}
+      </div>
+      <div class="feedback ${state.labSolved ? 'ok show' : ''}" id="labFb">
+        ${state.labSolved ? '🎉 完美破案！□ 里可以填 0、4、8，所以最小填 0，最大填 8！' : ''}
+      </div>
+    </div>
+
+    <div class="btn-row">
+      ${state.labSolved ? `<button class="btn btn-primary" id="goL2Btn">🌸 太棒啦！进入第 2 关（3组交替练习）→</button>` : ''}
+    </div>
+  `;
+
+  document.querySelectorAll('#labPad .digit-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.labDigit = Number(btn.dataset.num);
+      const ok = ((800 + state.labDigit * 10 + 1) / 4 | 0) % 10 === 0;
+      playTone(ok ? 'ok' : 'err');
+      render();
+    };
+  });
+
+  const checkBtn = document.getElementById('checkLabBtn');
+  if (checkBtn) {
+    checkBtn.onclick = () => {
+      const minV = document.getElementById('labMin').value.trim();
+      const maxV = document.getElementById('labMax').value.trim();
+      const fb = document.getElementById('labFb');
+      if (minV === '' || maxV === '') {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 请把“最小填几”和“最大填几”都填上再提交哦！';
+        return;
+      }
+      const mn = Number(minV), mx = Number(maxV);
+      if (mn === 0 && mx === 8) {
+        playTone('win');
+        addStar('lab_done', 2);
+        state.labSolved = true;
+        state.completedLevels[0] = true;
+        burstConfetti('big', '🌸 彻底搞懂原题啦！');
+        render();
+      } else if (mn === 4 && mx === 8) {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 最大填 8 对啦！但是“最小”掉进小陷阱咯——快点一下上面的数字【0】放进竖式看看，801 ÷ 4 商的末尾是不是也有 0？';
+      } else if (mx === 3 || mn === 1) {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 小心别和“商中间有 0”搞混啦！点一下上面的 1、2、3 看看，十位有余数小尾巴掉下来，商的末尾就不是 0 咯！再试试 0、4、8！';
+      } else {
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 再用上面的数字按钮试一试，找出所有能让商末尾亮绿灯（变成 0）的数字，看看最小是谁、最大是谁！';
+      }
+    };
+  }
+
+  const goL2 = document.getElementById('goL2Btn');
+  if (goL2) {
+    goL2.onclick = () => {
+      state.currentLevel = 1;
+      state.pairIndex = 0;
+      state.subPhase = 'example';
+      state.demoDigit = stageLevels[1].pairs[0].example.defaultT;
+      render();
+    };
+  }
+}
+
+// ================= Level 2 & 3: Alternating Worked Examples + Practice =================
+function renderPairBar(lv) {
+  return `
+    <div class="pair-bar">
+      ${lv.pairs.map((p, idx) => {
+        const done = state.completedLevels[lv.id][idx];
+        const active = state.pairIndex === idx;
+        return `
+          <div class="pair-chip ${active ? 'active' : ''} ${done ? 'done' : ''}" data-pidx="${idx}">
+            <span>${p.label}</span>
+            <span>${done ? '✅' : (active ? '🚩' : '○')}</span>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderAlternatingLevel(stage, lv) {
+  const pair = lv.pairs[state.pairIndex];
+  if (state.subPhase === 'example') {
+    const ex = pair.example;
+    const valid = getValidDigits(ex.H, ex.O, ex.d);
+    const { boardHTML, explainHTML } = renderVerticalDivisionHTML(ex.H, state.demoDigit, ex.O, ex.d);
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill mode-example">🎓 交替学习 (${state.pairIndex + 1}/3) · 魔术师示范</div>
+      <h2 class="level-title">${lv.emoji} ${ex.title}</h2>
+      <div class="problem-box">
+        要使 <span class="math-big">${ex.H}□${ex.O} ÷ ${ex.d}</span> 的商的<span class="hl-key">末尾有 0</span>，□ 里可以填哪些数？最大填几？最小填几？
+      </div>
+
+      <div class="digit-pad-wrap">
+        <div class="digit-pad-label">👀 点一点下面亮绿色的数字（<b>${valid.join('、')}</b>）和其他数字对比看看：</div>
+        <div class="digit-pad" id="demoPad">
+          ${[0,1,2,3,4,5,6,7,8,9].map(num => {
+            const isOk = valid.includes(num);
+            let cls = num === state.demoDigit ? 'selected' : (isOk ? 'tested-ok' : '');
+            return `<button class="digit-btn ${cls}" data-num="${num}">${num}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="division-stage">
+        ${boardHTML}
+        ${explainHTML}
+      </div>
+
+      <div class="secret-rule">
+        ✨ <b>示范小结：</b>${ex.hint}<br>
+        ✅ 所有能填的数：<b>${valid.join('、')}</b> → 最小填 <b>${valid[0]}</b>，最大填 <b>${valid[valid.length - 1]}</b>！
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" id="goPrBtn">🔥 看懂啦！进入实战 ${state.pairIndex + 1} →</button>
+      </div>
+    `;
+
+    wirePairBar(lv);
+    document.querySelectorAll('#demoPad .digit-btn').forEach(btn => {
+      btn.onclick = () => {
+        state.demoDigit = Number(btn.dataset.num);
+        playTone(valid.includes(state.demoDigit) ? 'ok' : 'err');
+        render();
+      };
+    });
+    document.getElementById('goPrBtn').onclick = () => {
+      playTone('ok');
+      addStar(`ex_${lv.id}_${state.pairIndex}`, 1);
+      state.subPhase = 'practice';
+      state.pickedDigits = new Set();
+      state.practiceSolved = false;
+      render();
+    };
+  } else {
+    // Practice Phase
+    const pr = pair.practice;
+    const valid = getValidDigits(pr.H, pr.O, pr.d);
+    const minAns = valid[0], maxAns = valid[valid.length - 1];
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill ${pair.independent ? 'mode-independent' : 'mode-practice'}">
+        ${pair.independent ? '🌟 交替学习 (3/3) · 独立挑战（无竖式试算）' : `⚡ 交替学习 (${state.pairIndex + 1}/3) · 小魔术师实战`}
+      </div>
+      <h2 class="level-title">${lv.emoji} ${pr.title}</h2>
+      <div class="problem-box">
+        要使 <span class="math-big">${pr.H}□${pr.O} ÷ ${pr.d}</span> 的商的<span class="hl-key">末尾有 0</span>，请先点出 □ 里<b>所有能填的数字</b>，再写出最大和最小填几！
+      </div>
+
+      <div class="secret-rule" style="margin-top:0;margin-bottom:14px;">
+        💡 <b>思考提示：</b>${pr.hint}
+      </div>
+
+      <div class="digit-pad-wrap">
+        <div class="digit-pad-label">👆 第 1 步：点击选中 □ 里<b>所有</b>能让商末尾有 0 的数字（可多选，再点一次取消）：</div>
+        <div class="digit-pad" id="pickPad">
+          ${[0,1,2,3,4,5,6,7,8,9].map(num => {
+            const active = state.pickedDigits.has(num);
+            return `<button class="digit-btn ${active ? 'pick-active' : ''}" data-num="${num}" ${state.practiceSolved ? 'disabled' : ''}>${num}</button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <div class="answer-panel">
+        <div style="font-size:16px;font-weight:900;margin-bottom:4px;">✍️ 第 2 步：填出最小和最大能填几：</div>
+        <div class="minmax-row">
+          <span>最小填：</span>
+          <input type="number" class="num-input" id="prMin" placeholder="?" ${state.practiceSolved ? `value="${minAns}" disabled` : ''} />
+          <span>最大填：</span>
+          <input type="number" class="num-input" id="prMax" placeholder="?" ${state.practiceSolved ? `value="${maxAns}" disabled` : ''} />
+          ${!state.practiceSolved ? `<button class="btn btn-primary" id="checkPrBtn">检查答案</button>` : `<span style="color:#4BB543;">✔ 完美答对！</span>`}
+        </div>
+        <div class="feedback ${state.practiceSolved ? 'ok show' : ''}" id="prFb">
+          ${state.practiceSolved ? `🎉 全部正确！能填的数字是 <b>${valid.join('、')}</b>，最小填 <b>${minAns}</b>，最大填 <b>${maxAns}</b>！` : ''}
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="backDemoBtn">← 回看示范</button>
+        ${state.practiceSolved ? `<button class="btn btn-primary" id="nextPairBtn">
+          ${state.pairIndex < 2 ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组交替练习 →` : `🎉 本关 3 组全通关！进入下一关 →`}
+        </button>` : ''}
+      </div>
+    `;
+
+    wirePairBar(lv);
+
+    document.querySelectorAll('#pickPad .digit-btn').forEach(btn => {
+      btn.onclick = () => {
+        if (state.practiceSolved) return;
+        const n = Number(btn.dataset.num);
+        if (state.pickedDigits.has(n)) state.pickedDigits.delete(n);
+        else state.pickedDigits.add(n);
+        render();
+      };
+    });
+
+    document.getElementById('backDemoBtn').onclick = () => {
+      state.subPhase = 'example';
+      state.demoDigit = pair.example.defaultT;
+      render();
+    };
+
+    const checkBtn = document.getElementById('checkPrBtn');
+    if (checkBtn) {
+      checkBtn.onclick = () => {
+        const pickedArr = Array.from(state.pickedDigits).sort((a, b) => a - b);
+        const minStr = document.getElementById('prMin').value.trim();
+        const maxStr = document.getElementById('prMax').value.trim();
+        const fb = document.getElementById('prFb');
+
+        if (pickedArr.length === 0 || minStr === '' || maxStr === '') {
+          playTone('err');
+          fb.className = 'feedback err show';
+          fb.textContent = '💡 先在上面点选所有符合条件的数字，再把“最小填”和“最大填”填完整哦！';
+          return;
+        }
+
+        const mn = Number(minStr), mx = Number(maxStr);
+        const sameSet = pickedArr.length === valid.length && pickedArr.every((v, i) => v === valid[i]);
+
+        if (sameSet && mn === minAns && mx === maxAns) {
+          playTone('win');
+          addStar(`pr_${lv.id}_${state.pairIndex}`, 2);
+          state.completedLevels[lv.id][state.pairIndex] = true;
+          state.practiceSolved = true;
+          const isLast = state.pairIndex === 2;
+          burstConfetti('big', isLast ? '🏆 本关三连胜大通关！' : '🌸 撒花庆祝！全选对啦！');
+          render();
+        } else {
+          playTone('err');
+          fb.className = 'feedback err show';
+          if (valid.includes(0) && !pickedArr.includes(0)) {
+            fb.textContent = '💡 哎呀！是不是漏掉了数字宝宝【0】？想想 0 放进十位，前两位能被 ' + pr.d + ' 除尽吗？';
+          } else if (!valid.includes(0) && pickedArr.includes(0)) {
+            fb.textContent = `💡 小心哦！这道题百位有余数！如果十位填 0，前两位变成 ${pr.H}0，${pr.H}0 ÷ ${pr.d} 能刚好除尽吗？不能哦！`;
+          } else if (!sameSet) {
+            const wrongPicks = pickedArr.filter(x => !valid.includes(x));
+            if (wrongPicks.length > 0) {
+              const w = wrongPicks[0];
+              fb.textContent = `💡 检查一下你选的【${w}】：前两位变成 ${pr.H}${w}，${pr.H}${w} ÷ ${pr.d} 有余数小尾巴，除不尽哦！`;
+            } else {
+              fb.textContent = `💡 你选的都对，但还漏掉了一些数字哦！把 0~9 挨个检查一遍，看哪些能让前两位 ${pr.H}□ 刚好被 ${pr.d} 除尽！`;
+            }
+          } else {
+            fb.textContent = `💡 上面的数字你全选对啦（${valid.join('、')}）！再仔细看看里面最小的是谁、最大的是谁？`;
+          }
+        }
+      };
+    }
+
+    const nextBtn = document.getElementById('nextPairBtn');
+    if (nextBtn) {
+      nextBtn.onclick = () => {
+        if (state.pairIndex < 2) {
+          state.pairIndex++;
+          state.subPhase = 'example';
+          state.demoDigit = lv.pairs[state.pairIndex].example.defaultT;
+          state.practiceSolved = false;
+        } else {
+          state.currentLevel++;
+          state.pairIndex = 0;
+          state.subPhase = 'example';
+          if (stageLevels[state.currentLevel]) {
+            state.demoDigit = stageLevels[state.currentLevel].pairs[0].example.defaultT;
+          }
+          state.practiceSolved = false;
+        }
+        render();
+      };
+    }
+  }
+}
+
+function wirePairBar(lv) {
+  document.querySelectorAll('.pair-chip').forEach(chip => {
+    chip.onclick = () => {
+      state.pairIndex = Number(chip.dataset.pidx);
+      state.subPhase = 'example';
+      state.demoDigit = lv.pairs[state.pairIndex].example.defaultT;
+      state.practiceSolved = false;
+      render();
+    };
+  });
+}
+
+// ================= Level 4: Boss Traps =================
+function renderBoss(stage) {
+  const q = bossQuestions[state.bossIndex];
+  stage.innerHTML = `
+    <div class="mode-pill mode-boss">🏆 第 4 关 · ${q.tag}</div>
+    <h2 class="level-title">🐻 避坑小法官：帮粗心小熊找错！</h2>
+    <div class="problem-box">${q.problem}</div>
+    <div class="mistake-card">
+      <div class="mistake-title">🐻 ${q.bearWork}</div>
+    </div>
+    <div style="font-size:17px;font-weight:800;margin:14px 0 8px;">${q.question}</div>
+    <div class="choice-grid" id="bossChoices">
+      ${q.options.map((opt, idx) => `
+        <button class="choice-btn" data-idx="${idx}">
+          <span style="background:#F4EEFA;color:#6B3FA0;padding:2px 9px;border-radius:8px;">${['A','B','C'][idx]}</span>
+          <span>${opt.text}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="feedback" id="bossFb"></div>
+    <div class="btn-row" id="bossNextRow" style="display:none;">
+      <button class="btn btn-primary" id="bossNextBtn">
+        ${state.bossIndex < bossQuestions.length - 1 ? '下一道陷阱题 →' : '🏅 全部通关！领取魔术师奖状 →'}
+      </button>
+    </div>
+  `;
+
+  const btns = document.querySelectorAll('#bossChoices .choice-btn');
+  const fb = document.getElementById('bossFb');
+  const nextRow = document.getElementById('bossNextRow');
+
+  btns.forEach(btn => {
+    btn.onclick = () => {
+      const opt = q.options[Number(btn.dataset.idx)];
+      btns.forEach(b => b.classList.remove('wrong', 'correct'));
+      if (opt.ok) {
+        btn.classList.add('correct');
+        playTone('win');
+        addStar('boss_' + state.bossIndex, 2);
+        burstConfetti('big', '🌸 破案成功！避坑大师！');
+        fb.className = 'feedback ok show';
+        fb.textContent = '🌟 ' + opt.tip;
+        nextRow.style.display = 'flex';
+      } else {
+        btn.classList.add('wrong');
+        playTone('err');
+        fb.className = 'feedback err show';
+        fb.textContent = '💡 ' + opt.tip;
+      }
+    };
+  });
+
+  document.getElementById('bossNextBtn').onclick = () => {
+    if (state.bossIndex < bossQuestions.length - 1) {
+      state.bossIndex++;
+      render();
+    } else {
+      playTone('win');
+      state.completedLevels[3] = true;
+      state.currentLevel = 4;
+      burstConfetti('big', '🏆 恭喜晋级超级竖式魔术师！');
+      render();
+    }
+  };
+}
+
+// ================= Certificate =================
+function renderCertificate(stage) {
+  stage.innerHTML = `
+    <div class="cert-card">
+      <div style="font-size:48px;">🎩🏆🌸</div>
+      <div class="cert-title">超级竖式魔术师奖状</div>
+      <p style="font-size:16px;color:#7D7068;margin:4px 0;">兹证明小魔术师</p>
+      <input class="cert-name-input" type="text" value="聪明小宝贝" aria-label="输入名字" />
+      <p style="font-size:16px;margin:8px 0 14px;">彻底掌握了“商的末尾有 0”的全部秘密，共赢得 <b>⭐ ${state.stars} 颗魔术星</b>！</p>
+      <div class="badge-row">
+        <div class="medal">🔬 竖式破案王</div>
+        <div class="medal">🌱 百位除尽大师</div>
+        <div class="medal">🚀 百位有余大师</div>
+        <div class="medal">🐻 避坑小法官</div>
+      </div>
+      <div class="secret-rule" style="text-align:left;max-width:580px;margin:16px auto;">
+        📜 <b>“商的末尾有 0”万能口诀（贴在书桌前）：</b><br>
+        1. <b>前两位刚好除尽</b>（十位绝对不能留“余数小尾巴”！）<br>
+        2. <b>个位比除数小</b>（不够除，商 0 占位！）<br>
+        3. <b>检查最小填几时，先试一试数字宝宝“0”！</b>
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-secondary" onclick="burstConfetti('big','🌸 再撒一次花庆祝！')">🌸 再撒一次花</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ 打印/保存奖状</button>
+        <button class="btn btn-primary" id="replayBtn">🔄 再玩一遍</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('replayBtn').onclick = () => {
+    state.currentLevel = 0;
+    state.labDigit = 1;
+    state.pairIndex = 0;
+    state.subPhase = 'example';
+    state.bossIndex = 0;
+    render();
+  };
+}
+
+// ================= Event Wiring =================
+document.querySelectorAll('.nav-step').forEach(el => {
+  el.onclick = () => {
+    state.currentLevel = Number(el.dataset.level);
+    state.pairIndex = 0;
+    state.subPhase = 'example';
+    state.practiceSolved = false;
+    if (stageLevels[state.currentLevel]) {
+      state.demoDigit = stageLevels[state.currentLevel].pairs[0].example.defaultT;
+    }
+    if (state.currentLevel === 3) state.bossIndex = 0;
+    render();
+  };
+});
+
+document.getElementById('soundToggle').onclick = (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+};
+
+const modal = document.getElementById('parentModal');
+document.getElementById('parentGuideBtn').onclick = () => modal.classList.add('open');
+document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+render();
+</script>
+</body>
+</html>
