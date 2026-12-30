@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>积木小建筑师：从简版到原题（鸡鸭问题进阶版）</title>
+<title>积木小建筑师：先拆两招，再合体破案！（彻底隔离版）</title>
 <style>
   :root {
     --bg: #FFF9F2;
@@ -44,56 +44,31 @@
   }
 
   #confettiCanvas {
-    position: fixed;
-    inset: 0;
-    width: 100vw;
-    height: 100vh;
-    pointer-events: none;
-    z-index: 9999;
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 9999;
   }
 
   .praise-toast {
-    position: fixed;
-    top: 20%;
-    left: 50%;
+    position: fixed; top: 20%; left: 50%;
     transform: translate(-50%, -50%) scale(0.6);
     background: linear-gradient(135deg, #FF7B54, #FF6B9D);
-    color: #fff;
-    font-size: 23px;
-    font-weight: 900;
-    padding: 12px 28px;
-    border-radius: 999px;
+    color: #fff; font-size: 23px; font-weight: 900;
+    padding: 12px 28px; border-radius: 999px;
     box-shadow: 0 12px 30px rgba(255, 107, 157, 0.38);
-    pointer-events: none;
-    z-index: 10000;
-    opacity: 0;
+    pointer-events: none; z-index: 10000; opacity: 0;
     transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
     white-space: nowrap;
   }
-  .praise-toast.show {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
+  .praise-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 
-  .app-container {
-    max-width: 920px;
-    margin: 0 auto;
-    padding: 18px 16px 64px;
-  }
+  .app-container { max-width: 940px; margin: 0 auto; padding: 18px 16px 64px; }
 
   /* Header */
   .top-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: var(--card);
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    padding: 14px 20px;
-    box-shadow: var(--shadow);
-    margin-bottom: 16px;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 14px 20px; box-shadow: var(--shadow); margin-bottom: 16px;
+    flex-wrap: wrap; gap: 12px;
   }
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand-icon {
@@ -118,12 +93,9 @@
   }
   .icon-btn:hover { background: #EFE4D8; transform: translateY(-1px); }
 
-  /* Progress Map */
+  /* Progress Navigation */
   .progress-nav {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin-bottom: 16px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px;
   }
   .nav-step {
     background: var(--card); border: 2px solid var(--border); border-radius: 16px;
@@ -141,7 +113,7 @@
     border-radius: 50%; font-size: 11px; line-height: 18px; font-weight: 800;
   }
 
-  /* Sub Progress Chips */
+  /* Pair Progress Bar */
   .pair-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
   .pair-chip {
     flex: 1; min-width: 150px; background: #FAF5F0; border: 2px solid var(--border);
@@ -163,9 +135,9 @@
     display: inline-flex; align-items: center; gap: 6px;
     padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; margin-bottom: 10px;
   }
-  .mode-simple { background: #EBF9E9; color: #1E6B18; }
-  .mode-upgrade { background: #FFF0E6; color: #D94E1F; }
-  .mode-example { background: #E3F2FD; color: #1565C0; }
+  .mode-a { background: #EBF9E9; color: #1E6B18; }
+  .mode-b { background: #E3F2FD; color: #1565C0; }
+  .mode-merge { background: var(--purple-bg); color: #6B3FA0; }
   .mode-practice { background: #FFF0E6; color: #D94E1F; }
   .mode-independent { background: #FCE8F3; color: #AD1457; }
 
@@ -179,75 +151,34 @@
   .hl-key { background: #D8F3DC; padding: 2px 7px; border-radius: 8px; font-weight: 800; color: #1B6B36; }
   .hl-trap { background: #FFD6E0; padding: 2px 7px; border-radius: 8px; font-weight: 800; color: #A61C3C; }
 
-  /* Side-by-side Compare Box (Simple vs Full) */
-  .compare-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin: 14px 0;
+  /* 3-Column Fusion Comparison */
+  .fusion-grid {
+    display: grid; grid-template-columns: 1fr 1fr 1.15fr; gap: 12px; margin: 14px 0;
   }
-  .compare-panel {
-    border-radius: 16px;
-    padding: 14px 16px;
-    border: 2px solid var(--border);
-    background: #FAFAFA;
+  .fusion-card {
+    border-radius: 16px; padding: 13px 14px; border: 2px solid var(--border); font-size: 14px;
   }
-  .compare-panel.old-p { background: #F5FBF4; border-color: #B7E4B4; }
-  .compare-panel.new-p { background: #FFF7F2; border-color: #FFBE98; }
-  .compare-head {
-    font-size: 14px;
-    font-weight: 900;
-    margin-bottom: 8px;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-  }
+  .fusion-card.fc-a { background: #F5FBF4; border-color: #B7E4B4; }
+  .fusion-card.fc-b { background: #F2F9FF; border-color: #B6DCFA; }
+  .fusion-card.fc-ab { background: #FFF7F2; border-color: #FFAD87; box-shadow: 0 4px 12px rgba(255,123,84,0.12); }
+  .fusion-head { font-weight: 900; margin-bottom: 6px; font-size: 14px; }
 
   /* Visual Block Diagram */
   .block-stage {
-    background: #F6FBFF;
-    border: 2px solid #D4E9F9;
-    border-radius: 18px;
-    padding: 16px 18px;
-    margin: 14px 0;
+    background: #F6FBFF; border: 2px solid #D4E9F9; border-radius: 18px;
+    padding: 16px 18px; margin: 14px 0;
   }
   .block-caption {
-    font-size: 14px;
-    font-weight: 800;
-    color: var(--secondary-dark);
-    margin-bottom: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
+    font-size: 14px; font-weight: 800; color: var(--secondary-dark); margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
-  .bar-row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-  }
-  .bar-label {
-    width: 74px;
-    font-size: 15px;
-    font-weight: 900;
-    text-align: right;
-    flex-shrink: 0;
-  }
+  .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .bar-label { width: 76px; font-size: 15px; font-weight: 900; text-align: right; flex-shrink: 0; }
   .bar-track { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .unit-block {
-    height: 42px;
-    min-width: 106px;
-    padding: 0 12px;
-    border-radius: 12px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 14px;
-    font-weight: 900;
-    transition: all 0.35s ease;
+    height: 42px; min-width: 108px; padding: 0 12px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 900; transition: all 0.3s ease;
   }
   .block-a { background: #FFE3B3; border: 2px solid #F4A261; color: #8A4500; }
   .block-a-sold {
@@ -275,7 +206,7 @@
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
   }
 
-  /* Segmented Steps */
+  /* Segmented Cards */
   .seg-card {
     background: #fff; border: 2px solid #E7DFD8; border-radius: 16px;
     padding: 15px 17px; margin: 12px 0; transition: all 0.25s;
@@ -300,7 +231,7 @@
     display: inline-block; padding: 5px 14px; border-radius: 12px; border: 2px solid #CFE5F7; margin: 4px 0;
   }
 
-  /* Controls */
+  /* Interactive Controls */
   .calc-row {
     display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
     background: #FAF6F2; border: 2px solid var(--border); border-radius: 14px;
@@ -376,19 +307,19 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal {
-    background: #fff; border-radius: 20px; max-width: 650px; width: 100%;
+    background: #fff; border-radius: 20px; max-width: 660px; width: 100%;
     max-height: 85vh; overflow-y: auto; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.2);
   }
   .modal h3 { margin-top: 0; color: var(--primary-dark); }
   .modal ul { padding-left: 20px; }
   .modal li { margin-bottom: 8px; }
 
-  @media (max-width: 720px) {
-    .compare-grid { grid-template-columns: 1fr; }
+  @media (max-width: 760px) {
+    .fusion-grid { grid-template-columns: 1fr; }
     .progress-nav { grid-template-columns: repeat(2, 1fr); }
     .card { padding: 18px 14px; }
     .bar-label { width: 64px; font-size: 14px; }
-    .unit-block { min-width: 88px; font-size: 13px; }
+    .unit-block { min-width: 86px; font-size: 13px; }
   }
 </style>
 </head>
@@ -400,10 +331,10 @@
   <!-- Header -->
   <div class="top-bar">
     <div class="brand">
-      <div class="brand-icon">🐥</div>
+      <div class="brand-icon">🧩</div>
       <div>
-        <h1 class="brand-title">积木小建筑师：从简版到原题</h1>
-        <p class="brand-sub">先学 1 个机关（简版 2 份），再加第 2 个机关（原题 3 份）！</p>
+        <h1 class="brand-title">积木小建筑师：先拆两招，再合体破案！</h1>
+        <p class="brand-sub">先单独练熟【招式1：凑整】和【招式2：一半变3份】，最后轻松合体！</p>
       </div>
     </div>
     <div class="top-controls">
@@ -413,27 +344,27 @@
     </div>
   </div>
 
-  <!-- Progress Navigation -->
+  <!-- Navigation -->
   <div class="progress-nav" id="progressNav">
     <div class="nav-step active" data-level="0">
       <span class="step-emoji">🌱</span>
-      <span class="step-name">第1关 简版热身</span>
-      <span class="step-tag">先学“补齐凑2份”</span>
+      <span class="step-name">第1关 招式1：先凑整</span>
+      <span class="step-tag">隔离难点A · 3组交替</span>
     </div>
     <div class="nav-step" data-level="1">
-      <span class="step-emoji">🔥</span>
-      <span class="step-name">第2关 升级原题</span>
-      <span class="step-tag">加上“一半”变3份</span>
+      <span class="step-emoji">✂️</span>
+      <span class="step-name">第2关 招式2：一半变3份</span>
+      <span class="step-tag">隔离难点B · 3组交替</span>
     </div>
     <div class="nav-step" data-level="2">
-      <span class="step-emoji">➕</span>
-      <span class="step-name">第3关 补齐3组练</span>
-      <span class="step-tag">买进型 · 交替实战</span>
+      <span class="step-emoji">⚡</span>
+      <span class="step-name">第3关 双招合体原题</span>
+      <span class="step-tag">三图对照 · 破解原题</span>
     </div>
     <div class="nav-step" data-level="3">
-      <span class="step-emoji">➖</span>
-      <span class="step-name">第4关 剪掉3组练</span>
-      <span class="step-tag">卖出型 · 反向变式</span>
+      <span class="step-emoji">🏆</span>
+      <span class="step-name">第4关 融合实战3组</span>
+      <span class="step-tag">买进+卖出+独立挑战</span>
     </div>
   </div>
 
@@ -443,13 +374,15 @@
 <!-- Parent Guide Modal -->
 <div class="modal-backdrop" id="parentModal">
   <div class="modal">
-    <h3>👩‍🏫 给爸爸妈妈的设计说明（严格要素隔离 + 梯度叠加）</h3>
-    <p>本版本严格按照认知负荷理论的<strong>“要素隔离效应（Isolated Elements Effect）”</strong>重构，把高难度的双条件复合题拆开教：</p>
+    <h3>👩‍🏫 给爸爸妈妈的设计说明（彻底的要素隔离 + 两阶段整合）</h3>
+    <p>原题“鸡和鸭共 108 只，卖出一半鸡，买进 12 只鸭后一样多”属于高要素交互性难题。本版本严格遵循认知负荷理论的<strong>要素隔离效应（先彻底隔离、分别自动化，再整合融合）</strong>：</p>
     <ul>
-      <li><strong>第 1 关（隔离要素 A：只留“买进 12 只鸭后一样多”）</strong>：先去掉“卖出一半鸡”，用简化题 <code>鸡和鸭共108只，买进12只鸭后一样多</code>，让孩子彻底掌握<strong>“先把 12 补进总数凑齐整份 → 平均分 → 还原验算”</strong>，并紧跟 1 道简版变式巩固。</li>
-      <li><strong>第 2 关（叠加要素 B：同屏对比简版 vs 原题）</strong>：把简版和原题的积木图并排展示，孩子一眼看出——<strong>“买进 12 只鸭补齐”完全没变（依然是 108+12=120）</strong>，只是多了“卖出一半鸡”，让鸡从 1 份变成 2 份，所以总份数从 <code>÷ 2</code> 升级成了 <code>÷ 3</code>！</li>
-      <li><strong>第 3 关 &amp; 第 4 关（各 3 组交替实例）</strong>：分别覆盖“买进补齐型（+）”与“卖出剪掉型（-）”，第 3 组自动撤除选择题支架，彻底防止机械套公式。</li>
+      <li><strong>第 1 关（只练要素 A：增减凑整）</strong>：从 <code>鸡和鸭共108只，买进12只鸭后一样多</code> 起步，配 <strong>3 组交替实例</strong>（涵盖买进补齐 + 拿走剪掉 + 独立挑战），只练“先加/减凑齐整份 → 除以 2 → 还原”。</li>
+      <li><strong>第 2 关（只练要素 B：“一半”变 3 份）</strong>：从 <code>鸡和鸭共108只，卖出鸡的一半后一样多</code> 起步，配 <strong>3 组交替实例</strong>，只练“卖出一半 = 原来 2 份 + 另一个 1 份 = 共 3 份 → 除以 3 → 乘 2 还原”。</li>
+      <li><strong>第 3 关（两招合体 · 破解原题）</strong>：把要素 A、要素 B 与原题<strong>三卡同屏对照</strong>，让孩子亲手点两下按钮把两招叠加在一起，瞬间看懂“先用招式 1 凑齐 120 只，再用招式 2 除以 3”。</li>
+      <li><strong>第 4 关（融合交替实战）</strong>：3 组融合题（买进补齐型、卖出剪掉型、无支架独立挑战），完成彻底迁移。</li>
     </ul>
+    <p><strong>陪练建议：</strong>可以分 2~3 天完成（第 1 天玩第 1、2 关建立两个独立图式；第 2 天玩第 3、4 关完成融合迁移），每次 10 分钟左右效果最好！</p>
     <div class="btn-row">
       <button class="btn btn-primary" id="closeModalBtn">明白啦，开始陪娃闯关！</button>
     </div>
@@ -472,7 +405,7 @@ resizeCanvas();
 
 const flowerEmojis = ['🌸', '🌺', '🌼', '⭐', '✨', '🎀', '🌷', '🎉'];
 const confettiColors = ['#FF7B54', '#FF6B9D', '#FFD166', '#4EA8DE', '#4BB543', '#B388EB', '#FF9F1C'];
-const praiseWords = ['🌸 太棒啦！', '✨ 积木小天才！', '🎉 思路超清晰！', '⭐ 完美升级！', '🌺 越来越厉害啦！'];
+const praiseWords = ['🌸 太棒啦！', '✨ 积木小天才！', '🎉 思路超清晰！', '⭐ 招式练成！', '🌺 越来越厉害啦！'];
 
 let toastTimer = null;
 function showPraise(text) {
@@ -583,42 +516,79 @@ function playTone(type) {
 }
 
 // ================= Visual Block Diagrams =================
-// Simple 2-part diagram (no half)
-function renderSimpleDiagram(cfg, patched = true, showVal = false) {
-  const { nameA, emojiA, nameB, emojiB, total, delta, unit, verbB } = cfg;
-  const newTotal = total + delta;
+// Type A: Pure adjust (2 equal parts). mode: 'add' (B adds delta) | 'sub' (A removes delta)
+function renderDiagramA(cfg, showAdjusted = true, showVal = false) {
+  const { nameA, emojiA, nameB, emojiB, total, delta, mode, unit, verb } = cfg;
+  const newTotal = mode === 'add' ? total + delta : total - delta;
   const oneUnit = newTotal / 2;
-  const origB = oneUnit - delta;
+  const origA = mode === 'add' ? oneUnit : oneUnit + delta;
+  const origB = mode === 'add' ? oneUnit - delta : oneUnit;
+
+  let aTrack = '', bTrack = '';
+  if (mode === 'add') {
+    aTrack = `<div class="unit-block block-a" style="min-width:170px;">${emojiA} ${showVal ? `原来 ${origA}${unit} (1份)` : `原来${nameA}（1 份）`}</div>`;
+    bTrack = `<div class="unit-block block-b" style="min-width:96px;">${emojiB} ${showVal ? `原来 ${origB}${unit}` : `原来${nameB}`}</div>`
+      + (showAdjusted ? `<div class="block-patch-add">➕ ${verb}${delta}${unit}</div><span style="font-size:13px;font-weight:800;color:#1E6B18;">← 补齐成同样长的 1 份！</span>` : '');
+  } else {
+    aTrack = `<div class="unit-block block-a" style="min-width:130px;">${emojiA} ${showVal ? `剩 ${oneUnit}${unit} (1份)` : `剩下的 1 份`}</div>`
+      + (showAdjusted ? `<div class="block-patch-sub">➖ ${verb}${delta}${unit}</div><span style="font-size:13px;font-weight:800;color:#A61C3C;">← 剪掉多余的，变成整 1 份！</span>` : '');
+    bTrack = `<div class="unit-block block-b" style="min-width:130px;">${emojiB} ${showVal ? `原来 ${origB}${unit} (1份)` : `原来${nameB}（1 份）`}</div>`;
+  }
+
+  const braceText = showAdjusted
+    ? (mode === 'add'
+      ? `🧱 补进 <b>${delta}${unit}</b> 后：整整齐齐 <b>2 份</b> = ${total} + ${delta} = <b>${newTotal}${unit}</b>！`
+      : `🧱 剪掉 <b>${delta}${unit}</b> 后：整整齐齐 <b>2 份</b> = ${total} - ${delta} = <b>${newTotal}${unit}</b>！`)
+    : `📦 原来一共：<b>${total}${unit}</b>（还不齐，不能直接 ÷ 2）`;
 
   return `
     <div class="block-stage">
       <div class="block-caption">
-        <span>🧱 简化版积木（没有“卖出一半”，只有 2 份！）</span>
-        <span>${patched ? '✅ 1份 + 1份 = 整整齐齐 2 份！' : '👀 原来鸭子短了一小截'}</span>
+        <span>🌱 招式 1 积木：先凑齐整整齐齐的 2 份！</span>
+        <span>${showAdjusted ? '✅ 1份 + 1份 = 2 份' : '👀 看看谁长谁短'}</span>
       </div>
-      <div class="bar-row">
-        <div class="bar-label">${emojiA} ${nameA}</div>
-        <div class="bar-track">
-          <div class="unit-block block-a" style="min-width:170px;">${emojiA} ${showVal ? `1份 (${oneUnit}${unit})` : `原来的${nameA}（1 份）`}</div>
-        </div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label">${emojiB} ${nameB}</div>
-        <div class="bar-track">
-          <div class="unit-block block-b" style="min-width:96px;">${emojiB} ${showVal ? `原来 ${origB}` : `原来${nameB}`}</div>
-          ${patched ? `<div class="block-patch-add">➕ ${verbB}${delta}${unit}</div><span style="font-size:13px;font-weight:800;color:#1E6B18;">← 补齐成一样长的 1 份！</span>` : ''}
-        </div>
-      </div>
+      <div class="bar-row"><div class="bar-label">${emojiA} ${nameA}</div><div class="bar-track">${aTrack}</div></div>
+      <div class="bar-row"><div class="bar-label">${emojiB} ${nameB}</div><div class="bar-track">${bTrack}</div></div>
       <div class="total-brace">
-        <span>${patched ? `🧱 补进 <b>${delta} ${unit}</b> 后：整整齐齐 <b>2 份</b> = ${total} + ${delta} = <b>${newTotal} ${unit}</b>！` : `📦 原来一共：<b>${total} ${unit}</b>（还不齐，不能直接 ÷ 2）`}</span>
-        ${showVal ? `<span style="color:#1E6B18;">👉 原来${nameA} <b>${oneUnit}</b>${unit}，原来${nameB} <b>${origB}</b>${unit}</span>` : ''}
+        <span>${braceText}</span>
+        ${showVal ? `<span style="color:#1E6B18;">👉 原来${nameA} <b>${origA}</b>${unit}，原来${nameB} <b>${origB}</b>${unit}</span>` : ''}
       </div>
     </div>
   `;
 }
 
-// Full 3-part diagram (with half)
-function renderFullDiagram(cfg, phase = 2) {
+// Type B: Pure half (2 parts + 1 part = 3 parts, no add/sub)
+function renderDiagramB(cfg, split = true, showVal = false) {
+  const { nameA, emojiA, nameB, emojiB, total, unit, verbHalf } = cfg;
+  const oneUnit = total / 3;
+  const origA = oneUnit * 2;
+  const origB = oneUnit;
+
+  const aTrack = split
+    ? `<div class="unit-block block-a">${emojiA} ${showVal ? `1份 (${oneUnit}${unit})` : '剩下的 1 份'}</div>
+       <div class="unit-block block-a-sold">✂️ ${showVal ? `1份 (${oneUnit}${unit})` : `${verbHalf}的 1 份`}</div>`
+    : `<div class="unit-block block-a" style="min-width:220px;">${emojiA} 原来的${nameA}</div>`;
+
+  const bTrack = `<div class="unit-block block-b">${emojiB} ${showVal ? `1份 (${origB}${unit})` : `原来的${nameB}（1 份）`}</div>`;
+
+  return `
+    <div class="block-stage">
+      <div class="block-caption">
+        <span>✂️ 招式 2 积木：“一半一样多” = 2 份 + 1 份 = 3 份！</span>
+        <span>${split ? '✅ 整整齐齐 3 份！' : '👀 点击切开看看'}</span>
+      </div>
+      <div class="bar-row"><div class="bar-label">${emojiA} ${nameA}</div><div class="bar-track">${aTrack}</div></div>
+      <div class="bar-row"><div class="bar-label">${emojiB} ${nameB}</div><div class="bar-track">${bTrack}</div></div>
+      <div class="total-brace">
+        <span>🧱 原来一共 <b>${total}${unit}</b>，刚好对应 <b>${split ? '3 份' : '？份'}</b>！</span>
+        ${showVal ? `<span style="color:#1E6B18;">👉 原来${nameA} <b>${origA}</b>${unit}，原来${nameB} <b>${origB}</b>${unit}</span>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+// Type AB: Fusion (Half + Adjust = 3 parts)
+function renderDiagramAB(cfg, phase = 2) {
   const { nameA, emojiA, nameB, emojiB, total, delta, mode, unit, verbHalf, verbB } = cfg;
   const newTotal = mode === 'add' ? total + delta : total - delta;
   const oneUnit = newTotal / 3;
@@ -626,46 +596,40 @@ function renderFullDiagram(cfg, phase = 2) {
   const origB = mode === 'add' ? oneUnit - delta : oneUnit + delta;
   const showVal = phase >= 3;
 
-  const aBlocks = phase === 0
+  const aTrack = phase === 0
     ? `<div class="unit-block block-a" style="min-width:220px;">${emojiA} 原来的${nameA}</div>`
     : `<div class="unit-block block-a">${emojiA} ${showVal ? `1份 (${oneUnit}${unit})` : '剩下的 1 份'}</div>
        <div class="unit-block block-a-sold">✂️ ${showVal ? `1份 (${oneUnit}${unit})` : `${verbHalf}的 1 份`}</div>`;
 
-  let bBlocks = '';
+  let bTrack = '';
   if (mode === 'add') {
-    bBlocks = phase < 2
+    bTrack = phase < 2
       ? `<div class="unit-block block-b" style="min-width:86px;">${emojiB} 原来${nameB}</div>`
       : `<div class="unit-block block-b" style="min-width:86px;">${emojiB} ${showVal ? `原来 ${origB}` : `原来${nameB}`}</div>
          <div class="block-patch-add">➕ ${verbB}${delta}${unit}</div>
-         <span style="font-size:13px;font-weight:800;color:#1E6B18;">← 补齐成完整的 1 份！</span>`;
+         <span style="font-size:13px;font-weight:800;color:#1E6B18;">← 招式1：补齐成 1 份！</span>`;
   } else {
-    bBlocks = phase < 2
+    bTrack = phase < 2
       ? `<div class="unit-block block-b" style="min-width:150px;">${emojiB} 原来${nameB}（多一小块）</div>`
       : `<div class="unit-block block-b">${emojiB} ${showVal ? `剩 1 份 (${oneUnit})` : '剩下的 1 份'}</div>
          <div class="block-patch-sub">➖ ${verbB}${delta}${unit}</div>
-         <span style="font-size:13px;font-weight:800;color:#A61C3C;">← 剪掉多余的，变整 1 份！</span>`;
+         <span style="font-size:13px;font-weight:800;color:#A61C3C;">← 招式1：剪掉多余的！</span>`;
   }
 
   const braceText = phase < 2
-    ? `📦 原来一共：<b>${total} ${unit}</b>`
+    ? `📦 原来一共：<b>${total}${unit}</b>`
     : (mode === 'add'
-      ? `🧱 补进 <b>${delta} ${unit}</b> 后：整整齐齐 <b>3 份</b> = ${total} + ${delta} = <b>${newTotal} ${unit}</b>！`
-      : `🧱 剪掉 <b>${delta} ${unit}</b> 后：整整齐齐 <b>3 份</b> = ${total} - ${delta} = <b>${newTotal} ${unit}</b>！`);
+      ? `⚡ 双招合体：补进 <b>${delta}${unit}</b> 后，整整齐齐 <b>3 份</b> = ${total} + ${delta} = <b>${newTotal}${unit}</b>！`
+      : `⚡ 双招合体：剪掉 <b>${delta}${unit}</b> 后，整整齐齐 <b>3 份</b> = ${total} - ${delta} = <b>${newTotal}${unit}</b>！`);
 
   return `
     <div class="block-stage">
       <div class="block-caption">
-        <span>🧱 原题积木（多了“卖出一半”，所以是 2份 + 1份 = 3 份！）</span>
-        <span>${phase >= 2 ? '✅ 整整齐齐 3 份！' : '👀 观察每块积木'}</span>
+        <span>⚡ 双招合体积木（招式1凑整 + 招式2变3份）</span>
+        <span>${phase >= 2 ? '✅ 2份 + 1份 = 整整齐齐 3 份！' : '👀 一步步施展两招'}</span>
       </div>
-      <div class="bar-row">
-        <div class="bar-label">${emojiA} ${nameA}</div>
-        <div class="bar-track">${aBlocks}</div>
-      </div>
-      <div class="bar-row">
-        <div class="bar-label">${emojiB} ${nameB}</div>
-        <div class="bar-track">${bBlocks}</div>
-      </div>
+      <div class="bar-row"><div class="bar-label">${emojiA} ${nameA}</div><div class="bar-track">${aTrack}</div></div>
+      <div class="bar-row"><div class="bar-label">${emojiB} ${nameB}</div><div class="bar-track">${bTrack}</div></div>
       <div class="total-brace">
         <span>${braceText}</span>
         ${showVal ? `<span style="color:#1E6B18;">👉 原来${nameA} <b>${origA}</b>${unit}，原来${nameB} <b>${origB}</b>${unit}</span>` : ''}
@@ -675,167 +639,203 @@ function renderFullDiagram(cfg, phase = 2) {
 }
 
 // ================= Level Data =================
-const simpleDemoCfg = {
-  nameA: '鸡', emojiA: '🐔', nameB: '鸭', emojiB: '🦆',
-  total: 108, delta: 12, unit: '只', verbB: '买进',
-  problemHTML: '【简化版】鸡和鸭共 <span class="hl-num">108 只</span>，<span class="hl-trap">买进 12 只鸭</span>后，鸡和鸭<span class="hl-key">一样多</span>。原来鸡和鸭各有多少只？'
+// Level 0: Isolated Element A (Pure Add/Sub -> / 2)
+const levelAData = {
+  id: 0, emoji: '🌱', pillClass: 'mode-a',
+  rule: '🌱 招式 1 心法：原来不齐不能直接除以 2！买进/补进就【加进总数】凑齐 2 份；飞走/拿走就【从总数减掉】凑齐 2 份，再除以 2，最后还原验算！',
+  pairs: [
+    {
+      label: '第1组 · 原题拆解A（买进）', independent: false,
+      example: {
+        nameA: '鸡', emojiA: '🐔', nameB: '鸭', emojiB: '🦆', total: 108, delta: 12, mode: 'add', unit: '只', verb: '买进',
+        title: '示范 1：原题拆解 A（只留“买进 12 只鸭”）',
+        problemHTML: '鸡和鸭共 <span class="hl-num">108 只</span>，<span class="hl-trap">买进 12 只鸭</span>后，鸡和鸭<span class="hl-key">一样多</span>。原来鸡和鸭各有多少只？'
+      },
+      practice: {
+        nameA: '苹果', emojiA: '🍎', nameB: '梨', emojiB: '🍐', total: 50, delta: 10, mode: 'add', unit: '个', verb: '买进',
+        title: '实战 1：果篮里的苹果和梨',
+        problemHTML: '苹果和梨共 <span class="hl-num">50 个</span>，<span class="hl-trap">买进 10 个梨</span>后，苹果和梨<span class="hl-key">一样多</span>。原来苹果和梨各有多少个？',
+        choiceQ: '用招式 1：买进 10 个梨后才一样多，第一步怎么凑齐 2 份？',
+        choices: [
+          { text: '把买进的 10 个补进总数：50 + 10 = 60（个），刚好是 2 份！', ok: true, tip: '太棒了！补齐后 60 个整整齐齐分成 2 份！' },
+          { text: '直接用 50 ÷ 2 = 25（个）', ok: false, tip: '50 个的时候苹果和梨还不一样多，不能直接除以 2 哦！' },
+          { text: '用 50 - 10 = 40（个）', ok: false, tip: '梨是“买进”10 个，水果变多了，要用加法哦！' }
+        ]
+      }
+    },
+    {
+      label: '第2组 · 反向变式（拿走）', independent: false,
+      example: {
+        nameA: '红鸟', emojiA: '🐦', nameB: '蓝鸟', emojiB: '🕊️', total: 46, delta: 6, mode: 'sub', unit: '只', verb: '飞走',
+        title: '示范 2：树上的红鸟和蓝鸟（反向：飞走）',
+        problemHTML: '树上红鸟和蓝鸟共 <span class="hl-num">46 只</span>，<span class="hl-trap">飞走 6 只红鸟</span>后，红鸟和蓝鸟<span class="hl-key">一样多</span>。原来红鸟和蓝鸟各有多少只？'
+      },
+      practice: {
+        nameA: '红花', emojiA: '🌹', nameB: '黄花', emojiB: '🌻', total: 38, delta: 4, mode: 'sub', unit: '朵', verb: '拿走',
+        title: '实战 2：花瓶里的红花和黄花',
+        problemHTML: '花瓶里红花和黄花共 <span class="hl-num">38 朵</span>，<span class="hl-trap">拿走 4 朵红花</span>后，红花和黄花<span class="hl-key">一样多</span>。原来红花和黄花各有多少朵？',
+        choiceQ: '注意这次是“拿走 4 朵红花”！第一步怎么凑齐 2 份？',
+        choices: [
+          { text: '38 + 4 = 42（朵）', ok: false, tip: '是“拿走”4 朵花，总数变少了，不能加哦！' },
+          { text: '把多出的 4 朵减掉：38 - 4 = 34（朵），刚好是 2 份！', ok: true, tip: '火眼金睛！剪掉多出的 4 朵就整整齐齐 2 份啦！' },
+          { text: '直接用 38 ÷ 2 = 19（朵）', ok: false, tip: '原来 38 朵时红花比黄花多，不能直接除以 2！' }
+        ]
+      }
+    },
+    {
+      label: '第3组 · 独立挑战', independent: true,
+      example: {
+        nameA: '铅笔', emojiA: '✏️', nameB: '橡皮', emojiB: '🧼', total: 74, delta: 6, mode: 'add', unit: '件', verb: '买进',
+        title: '速览示范 3：文具盒里的铅笔和橡皮',
+        problemHTML: '铅笔和橡皮共 <span class="hl-num">74 件</span>，<span class="hl-trap">买进 6 块橡皮</span>后，铅笔和橡皮<span class="hl-key">一样多</span>。原来各有几件？'
+      },
+      practice: {
+        nameA: '故事书', emojiA: '📖', nameB: '漫画书', emojiB: '📚', total: 62, delta: 8, mode: 'add', unit: '本', verb: '买进',
+        title: '独立实战 3：书架上的故事书和漫画书',
+        problemHTML: '故事书和漫画书共 <span class="hl-num">62 本</span>，<span class="hl-trap">买进 8 本漫画书</span>后，两种书<span class="hl-key">一样多</span>。原来故事书和漫画书各有多少本？'
+      }
+    }
+  ]
 };
 
-const simplePracticeCfg = {
-  nameA: '苹果', emojiA: '🍎', nameB: '梨', emojiB: '🍐',
-  total: 50, delta: 10, unit: '个', verbB: '买进',
-  problemHTML: '【简化版实战】苹果和梨共 <span class="hl-num">50 个</span>，<span class="hl-trap">买进 10 个梨</span>后，苹果和梨<span class="hl-key">一样多</span>。原来苹果和梨各有多少个？'
+// Level 1: Isolated Element B (Pure Half -> / 3)
+const levelBData = {
+  id: 1, emoji: '✂️', pillClass: 'mode-b',
+  rule: '✂️ 招式 2 心法：看到“卖出一半 A 后，A 和 B 一样多”，立刻画积木——原来 A 是【2 份】，原来 B 是【1 份】，合起来一共【3 份】！先除以 3 得 1 份，再乘 2 算原来 A！',
+  pairs: [
+    {
+      label: '第1组 · 原题拆解B（一半）', independent: false,
+      example: {
+        nameA: '鸡', emojiA: '🐔', nameB: '鸭', emojiB: '🦆', total: 108, unit: '只', verbHalf: '卖出',
+        title: '示范 1：原题拆解 B（只留“卖出鸡的一半”）',
+        problemHTML: '鸡和鸭共 <span class="hl-num">108 只</span>，<span class="hl-key">卖出鸡的一半</span>后，鸡和鸭<span class="hl-key">一样多</span>。原来鸡和鸭各有多少只？'
+      },
+      practice: {
+        nameA: '苹果', emojiA: '🍎', nameB: '梨', emojiB: '🍐', total: 90, unit: '个', verbHalf: '吃掉',
+        title: '实战 1：果篮里的苹果和梨',
+        problemHTML: '苹果和梨共 <span class="hl-num">90 个</span>，<span class="hl-key">吃掉苹果的一半</span>后，苹果和梨<span class="hl-key">一样多</span>。原来苹果和梨各有多少个？',
+        choiceQ: '用招式 2：吃掉苹果的一半后和梨一样多，90 个一共对应几份？',
+        choices: [
+          { text: '一共 2 份，用 90 ÷ 2 = 45（个）', ok: false, tip: '小心哦！苹果被切成了 2 份（吃掉1份、剩1份），加上梨的 1 份，一共是 3 份！' },
+          { text: '一共 3 份（苹果 2 份 + 梨 1 份），用 90 ÷ 3 = 30（个）算出 1 份！', ok: true, tip: '秒懂！2 份 + 1 份 = 3 份，除以 3 就得到 1 份！' },
+          { text: '一共 4 份，用 90 ÷ 4', ok: false, tip: '数数上面的积木块：苹果 2 块 + 梨 1 块 = 3 块哦！' }
+        ]
+      }
+    },
+    {
+      label: '第2组 · 巩固份数', independent: false,
+      example: {
+        nameA: '红球', emojiA: '🔴', nameB: '蓝球', emojiB: '🔵', total: 75, unit: '个', verbHalf: '拿走',
+        title: '示范 2：盒子里的红球和蓝球',
+        problemHTML: '红球和蓝球共 <span class="hl-num">75 个</span>，<span class="hl-key">拿走红球的一半</span>后，红球和蓝球<span class="hl-key">一样多</span>。原来各有多少个？'
+      },
+      practice: {
+        nameA: '男生', emojiA: '👦', nameB: '女生', emojiB: '👧', total: 63, unit: '人', verbHalf: '走了',
+        title: '实战 2：操场上的男生和女生',
+        problemHTML: '操场上男生和女生共 <span class="hl-num">63 人</span>，<span class="hl-key">走了一半男生</span>后，男生和女生<span class="hl-key">一样多</span>。原来男生和女生各有多少人？',
+        choiceQ: '走了一半男生后和女生一样多，原来 63 人应该除以几算出 1 份？',
+        choices: [
+          { text: '除以 3（男生 2 份 + 女生 1 份 = 3 份）', ok: true, tip: '稳稳拿捏！招式 2 已经刻在脑子里啦！' },
+          { text: '除以 2', ok: false, tip: '男生原来是 2 份，女生是 1 份，2 + 1 = 3 份，要除以 3 哦！' }
+        ]
+      }
+    },
+    {
+      label: '第3组 · 独立挑战', independent: true,
+      example: {
+        nameA: '白兔', emojiA: '🐇', nameB: '灰兔', emojiB: '🐰', total: 84, unit: '只', verbHalf: '跑走',
+        title: '速览示范 3：草地上的白兔和灰兔',
+        problemHTML: '白兔和灰兔共 <span class="hl-num">84 只</span>，<span class="hl-key">跑走一半白兔</span>后，白兔和灰兔<span class="hl-key">一样多</span>。原来各有几只？'
+      },
+      practice: {
+        nameA: '牛奶', emojiA: '🥛', nameB: '果汁', emojiB: '🧃', total: 120, unit: '盒', verbHalf: '喝掉',
+        title: '独立实战 3：冰箱里的牛奶和果汁',
+        problemHTML: '冰箱里牛奶和果汁共 <span class="hl-num">120 盒</span>，<span class="hl-key">喝掉一半牛奶</span>后，牛奶和果汁<span class="hl-key">一样多</span>。原来牛奶和果汁各有多少盒？'
+      }
+    }
+  ]
 };
 
-const fullOriginalCfg = {
+// Level 2: Fusion Original Problem
+const originalFusionCfg = {
   nameA: '鸡', emojiA: '🐔', nameB: '鸭', emojiB: '🦆',
   total: 108, delta: 12, mode: 'add', unit: '只', verbHalf: '卖出', verbB: '买进',
   problemHTML: '【正式原题】鸡和鸭共 <span class="hl-num">108 只</span>，<span class="hl-key">卖出一半鸡</span>，<span class="hl-trap">买进 12 只鸭</span>后，鸡和鸭<span class="hl-key">一样多</span>。原来鸡和鸭各有多少只？'
 };
 
-const altLevels = {
-  2: { // Level 3: Buy-in 3 pairs
-    id: 2,
-    emoji: '➕',
-    name: '第3关：补齐凑 3 份（买进型）',
-    rule: '🔍 积木口诀（补齐型）：A 少一半（A 是 2 份），B 买进/补进后等于 1 份 → 先把缺口【加进总数】凑齐 3 份，除以 3 得 1 份，原来 A 是 2 份（×2），原来 B 是总数减 A！',
-    pairs: [
-      {
-        label: '第1组 · 完整支架', independent: false,
-        example: {
-          nameA: '苹果', emojiA: '🍎', nameB: '梨', emojiB: '🍐', total: 78, delta: 12, mode: 'add', unit: '个', verbHalf: '吃掉', verbB: '买进',
-          title: '示范 1：果篮里的苹果和梨',
-          problemHTML: '果篮里苹果和梨共 <span class="hl-num">78 个</span>，<span class="hl-key">吃掉一半苹果</span>，<span class="hl-trap">买进 12 个梨</span>后，苹果和梨<span class="hl-key">一样多</span>。原来各有几个？'
-        },
-        practice: {
-          nameA: '红花', emojiA: '🌹', nameB: '黄花', emojiB: '🌻', total: 84, delta: 6, mode: 'add', unit: '朵', verbHalf: '送出', verbB: '插进',
-          title: '实战 1：花瓶里的红花和黄花',
-          problemHTML: '花瓶里红花和黄花共 <span class="hl-num">84 朵</span>，<span class="hl-key">送出一半红花</span>，<span class="hl-trap">又插进 6 朵黄花</span>后，红花和黄花<span class="hl-key">一样多</span>。原来各有几朵？',
-          choiceQ: '要凑出整整齐齐的 3 份，第一步应该怎么算？',
-          choices: [
-            { text: '把插进的 6 朵补进总数：84 + 6 = 90（朵），刚好是 3 份！', ok: true, tip: '太准了！黄花补进 6 朵满 1 份，和红花 2 份合起来正好 3 份！' },
-            { text: '直接用 84 ÷ 2 = 42（朵）', ok: false, tip: '注意哦！这里有“送出一半红花”，所以一共是 3 份，而且还要先把 6 朵补进去！' },
-            { text: '用 84 - 6 = 78（朵）', ok: false, tip: '黄花是“插进”6 朵才满 1 份，说明原来差 6 朵，要加 6 补齐！' }
-          ]
-        }
+// Level 3: Fusion Alternating Practice (3 pairs: add, sub, independent)
+const levelFusionData = {
+  id: 3, emoji: '🏆', pillClass: 'mode-merge',
+  rule: '⚡ 双招合体终极口诀：① 招式 1 先凑整（买进加、卖出减）；② 招式 2 除以 3 得 1 份；③ 乘 2 还原 A，总数减 A 得 B，放回原题验算！',
+  pairs: [
+    {
+      label: '第1组 · 融合（买进型）', independent: false,
+      example: {
+        nameA: '苹果', emojiA: '🍎', nameB: '梨', emojiB: '🍐', total: 78, delta: 12, mode: 'add', unit: '个', verbHalf: '吃掉', verbB: '买进',
+        title: '融合示范 1：果篮里的苹果和梨',
+        problemHTML: '苹果和梨共 <span class="hl-num">78 个</span>，<span class="hl-key">吃掉一半苹果</span>，<span class="hl-trap">买进 12 个梨</span>后一样多。原来各有几个？'
       },
-      {
-        label: '第2组 · 进阶巩固', independent: false,
-        example: {
-          nameA: '故事书', emojiA: '📖', nameB: '漫画书', emojiB: '📚', total: 63, delta: 9, mode: 'add', unit: '本', verbHalf: '借出', verbB: '买进',
-          title: '示范 2：书架上的故事书和漫画书',
-          problemHTML: '书架上故事书和漫画书共 <span class="hl-num">63 本</span>，<span class="hl-key">借出一半故事书</span>，<span class="hl-trap">买进 9 本漫画书</span>后一样多。原来各有几本？'
-        },
-        practice: {
-          nameA: '蓝球', emojiA: '🔵', nameB: '白球', emojiB: '⚪', total: 105, delta: 15, mode: 'add', unit: '个', verbHalf: '拿走', verbB: '放进',
-          title: '实战 2：盒子里的蓝球和白球',
-          problemHTML: '盒子里蓝球和白球共 <span class="hl-num">105 个</span>，<span class="hl-key">拿走一半蓝球</span>，<span class="hl-trap">又放进 15 个白球</span>后，蓝球和白球<span class="hl-key">一样多</span>。原来各有几个？',
-          choiceQ: '蓝球 2 份，白球再放进 15 个才满 1 份。凑齐 3 份的新总数怎么算？',
-          choices: [
-            { text: '105 - 15 = 90（个）', ok: false, tip: '白球是“又放进”15 个才满 1 份，总数变多了，要用加法！' },
-            { text: '105 + 15 = 120（个），对应 3 份', ok: true, tip: '稳稳拿捏！120 个正好平均分成 3 份！' },
-            { text: '105 ÷ 3 = 35（个）', ok: false, tip: '105 个时白球还缺 15 个，必须先补进 15 才能除以 3！' }
-          ]
-        }
-      },
-      {
-        label: '第3组 · 独立挑战', independent: true,
-        example: {
-          nameA: '小兔贴纸', emojiA: '🐰', nameB: '小猫贴纸', emojiB: '🐱', total: 51, delta: 9, mode: 'add', unit: '张', verbHalf: '送出', verbB: '买进',
-          title: '速览示范 3：收集贴纸',
-          problemHTML: '小兔和小猫贴纸共 <span class="hl-num">51 张</span>，<span class="hl-key">送出一半小兔贴纸</span>，<span class="hl-trap">买进 9 张小猫贴纸</span>后一样多。原来各有多少张？'
-        },
-        practice: {
-          nameA: '牛奶', emojiA: '🥛', nameB: '果汁', emojiB: '🧃', total: 96, delta: 12, mode: 'add', unit: '盒', verbHalf: '喝掉', verbB: '买进',
-          title: '独立实战 3：冰箱里的牛奶和果汁',
-          problemHTML: '冰箱里牛奶和果汁共 <span class="hl-num">96 盒</span>，<span class="hl-key">喝掉一半牛奶</span>，<span class="hl-trap">买进 12 盒果汁</span>后，牛奶和果汁<span class="hl-key">一样多</span>。原来各有几盒？'
-        }
+      practice: {
+        nameA: '红花', emojiA: '🌹', nameB: '黄花', emojiB: '🌻', total: 84, delta: 6, mode: 'add', unit: '朵', verbHalf: '送出', verbB: '插进',
+        title: '融合实战 1：花瓶里的红花和黄花',
+        problemHTML: '红花和黄花共 <span class="hl-num">84 朵</span>，<span class="hl-key">送出一半红花</span>，<span class="hl-trap">插进 6 朵黄花</span>后一样多。原来红花和黄花各有几朵？',
+        choiceQ: '双招合体！先用招式 1 凑齐 3 份，第一步怎么算？',
+        choices: [
+          { text: '84 + 6 = 90（朵），刚好凑齐 3 份！', ok: true, tip: '完美合体！接下来用招式 2 除以 3 就行啦！' },
+          { text: '84 - 6 = 78（朵）', ok: false, tip: '黄花是“插进”6 朵才满 1 份，说明原来差 6 朵，要加 6 补齐！' },
+          { text: '84 ÷ 3 = 28（朵）', ok: false, tip: '别忘了招式 1！84 朵时黄花还缺 6 朵没满 1 份，必须先加 6！' }
+        ]
       }
-    ]
-  },
-
-  3: { // Level 4: Sell-out 3 pairs
-    id: 3,
-    emoji: '➖',
-    name: '第4关：剪掉凑 3 份（卖出型）',
-    rule: '🔍 积木口诀（剪掉型）：A 少一半（A 是 2 份），B 也【卖出/跑走】一些后才等于 1 份 → 说明原来 B 多出了一小块，先把多出的【从总数减掉】凑齐 3 份，再除以 3！',
-    pairs: [
-      {
-        label: '第1组 · 反向变式', independent: false,
-        example: {
-          nameA: '桃子', emojiA: '🍑', nameB: '李子', emojiB: '🫐', total: 100, delta: 10, mode: 'sub', unit: '个', verbHalf: '卖出', verbB: '卖出',
-          title: '示范 1：水果店的桃子和李子',
-          problemHTML: '桃子和李子共 <span class="hl-num">100 个</span>，<span class="hl-key">卖出一半桃子</span>，<span class="hl-trap">卖出 10 个李子</span>后，桃子和李子<span class="hl-key">一样多</span>。原来各有几个？'
-        },
-        practice: {
-          nameA: '白兔', emojiA: '🐇', nameB: '灰兔', emojiB: '🐰', total: 70, delta: 10, mode: 'sub', unit: '只', verbHalf: '跑走', verbB: '跑走',
-          title: '实战 1：草地上的白兔和灰兔',
-          problemHTML: '草地上白兔和灰兔共 <span class="hl-num">70 只</span>，<span class="hl-key">跑走一半白兔</span>，<span class="hl-trap">跑走 10 只灰兔</span>后，白兔和灰兔<span class="hl-key">一样多</span>。原来各有几只？',
-          choiceQ: '注意这次变化不同！灰兔是“跑走 10 只”后才和 1 份一样多，凑齐 3 份应该加还是减？',
-          choices: [
-            { text: '把多出的 10 只灰兔剪掉：70 - 10 = 60（只），刚好是 3 份！', ok: true, tip: '火眼金睛！看清“跑走”说明原来多出 10 只，要减掉才凑齐 3 份！' },
-            { text: '70 + 10 = 80（只）', ok: false, tip: '停一下！这次不是买进，是灰兔“跑走 10 只”才剩 1 份，原来多了 10 只，要减 10！' },
-            { text: '70 ÷ 2 = 35（只）', ok: false, tip: '白兔 2 份 + 灰兔剩下的 1 份 = 3 份，要除以 3 哦！' }
-          ]
-        }
+    },
+    {
+      label: '第2组 · 融合（卖出反向型）', independent: false,
+      example: {
+        nameA: '桃子', emojiA: '🍑', nameB: '李子', emojiB: '🫐', total: 100, delta: 10, mode: 'sub', unit: '个', verbHalf: '卖出', verbB: '卖出',
+        title: '融合示范 2：水果店的桃子和李子（卖出型）',
+        problemHTML: '桃子和李子共 <span class="hl-num">100 个</span>，<span class="hl-key">卖出一半桃子</span>，<span class="hl-trap">卖出 10 个李子</span>后一样多。原来各有几个？'
       },
-      {
-        label: '第2组 · 巩固强化', independent: false,
-        example: {
-          nameA: '铅笔', emojiA: '✏️', nameB: '橡皮', emojiB: '🧼', total: 83, delta: 8, mode: 'sub', unit: '件', verbHalf: '用掉', verbB: '用掉',
-          title: '示范 2：文具盒里的铅笔和橡皮',
-          problemHTML: '铅笔和橡皮共 <span class="hl-num">83 件</span>，<span class="hl-key">用掉一半铅笔</span>，<span class="hl-trap">用掉 8 块橡皮</span>后一样多。原来各有多少？'
-        },
-        practice: {
-          nameA: '男生', emojiA: '👦', nameB: '女生', emojiB: '👧', total: 99, delta: 9, mode: 'sub', unit: '人', verbHalf: '走了', verbB: '走了',
-          title: '实战 2：操场上的男生和女生',
-          problemHTML: '操场上男生和女生共 <span class="hl-num">99 人</span>，<span class="hl-key">走了一半男生</span>，<span class="hl-trap">走了 9 名女生</span>后，男生和女生<span class="hl-key">一样多</span>。原来各有几人？',
-          choiceQ: '先剪掉多余的一小块！凑出整整齐齐 3 份的新总数怎么算？',
-          choices: [
-            { text: '99 + 9 = 108（人）', ok: false, tip: '女生是“走了 9 名”才变成 1 份，说明原来多出 9 人，要减 9！' },
-            { text: '99 - 9 = 90（人），刚好是 3 份！', ok: true, tip: '太稳了！90 人正好平均分成 3 份！' },
-            { text: '99 ÷ 3 = 33（人）', ok: false, tip: '99 人里还包含女生多出的 9 人，必须先减 9 才能除以 3！' }
-          ]
-        }
-      },
-      {
-        label: '第3组 · 独立挑战', independent: true,
-        example: {
-          nameA: '草莓', emojiA: '🍓', nameB: '樱桃', emojiB: '🍒', total: 66, delta: 6, mode: 'sub', unit: '颗', verbHalf: '吃掉', verbB: '吃掉',
-          title: '速览示范 3：盘子里的草莓和樱桃',
-          problemHTML: '草莓和樱桃共 <span class="hl-num">66 颗</span>，<span class="hl-key">吃掉一半草莓</span>，<span class="hl-trap">吃掉 6 颗樱桃</span>后一样多。原来各有几颗？'
-        },
-        practice: {
-          nameA: '大卡车', emojiA: '🚚', nameB: '小汽车', emojiB: '🚗', total: 126, delta: 6, mode: 'sub', unit: '辆', verbHalf: '开走', verbB: '开走',
-          title: '独立实战 3：停车场的大卡车和小汽车',
-          problemHTML: '停车场大卡车和小汽车共 <span class="hl-num">126 辆</span>，<span class="hl-key">开走一半大卡车</span>，<span class="hl-trap">开走 6 辆小汽车</span>后，两种车<span class="hl-key">一样多</span>。原来各有几辆？'
-        }
+      practice: {
+        nameA: '白兔', emojiA: '🐇', nameB: '灰兔', emojiB: '🐰', total: 70, delta: 10, mode: 'sub', unit: '只', verbHalf: '跑走', verbB: '跑走',
+        title: '融合实战 2：草地上的白兔和灰兔',
+        problemHTML: '白兔和灰兔共 <span class="hl-num">70 只</span>，<span class="hl-key">跑走一半白兔</span>，<span class="hl-trap">跑走 10 只灰兔</span>后一样多。原来白兔和灰兔各有几只？',
+        choiceQ: '注意这次灰兔是“跑走 10 只”！用招式 1 凑齐 3 份，第一步怎么算？',
+        choices: [
+          { text: '70 + 10 = 80（只）', ok: false, tip: '停一下！灰兔是“跑走 10 只”才剩 1 份，说明原来多出 10 只，要减 10！' },
+          { text: '70 - 10 = 60（只），刚好凑齐 3 份！', ok: true, tip: '火眼金睛！看清加减，再也没人能骗到你啦！' },
+          { text: '70 ÷ 2 = 35（只）', ok: false, tip: '既有“跑走 10 只”又有“一半”，先减 10 凑齐 3 份，再除以 3！' }
+        ]
       }
-    ]
-  }
+    },
+    {
+      label: '第3组 · 融合独立挑战', independent: true,
+      example: {
+        nameA: '蓝球', emojiA: '🔵', nameB: '白球', emojiB: '⚪', total: 105, delta: 15, mode: 'add', unit: '个', verbHalf: '拿走', verbB: '放进',
+        title: '融合速览示范 3：盒子里的蓝球和白球',
+        problemHTML: '蓝球和白球共 <span class="hl-num">105 个</span>，<span class="hl-key">拿走一半蓝球</span>，<span class="hl-trap">放进 15 个白球</span>后一样多。原来各有几个？'
+      },
+      practice: {
+        nameA: '牛奶', emojiA: '🥛', nameB: '果汁', emojiB: '🧃', total: 96, delta: 12, mode: 'add', unit: '盒', verbHalf: '喝掉', verbB: '买进',
+        title: '融合独立实战 3：冰箱里的牛奶和果汁',
+        problemHTML: '冰箱里牛奶和果汁共 <span class="hl-num">96 盒</span>，<span class="hl-key">喝掉一半牛奶</span>，<span class="hl-trap">买进 12 盒果汁</span>后一样多。原来牛奶和果汁各有几盒？'
+      }
+    }
+  ]
 };
 
 // ================= App State =================
 const state = {
-  currentLevel: 0, // 0: Simple, 1: Upgrade Original, 2: Buy-in 3x, 3: Sell-out 3x, 4: Cert
-  // Level 0 (Simple)
-  l0Tab: 0, // 0: simple demo/lab (108+12), 1: simple mini practice (50+10)
-  l0Patched: false,
-  l0Step: 0, // 0: calc 108+12, 1: calc 120/2, 2: calc duck, 3: done
-  l0PrStep: 0, // 0: calc 50+10, 1: calc 60/2, 2: origA&B, 3: done
-  // Level 1 (Upgrade Original)
-  l1Cut: false,
-  l1Step: 0, // 0: compare choice (2 vs 3 parts), 1: 120/3, 2: origA&B, 3: done
-  // Level 2 & 3 (Alternating)
+  currentLevel: 0, // 0: Element A, 1: Element B, 2: Fusion Original, 3: Fusion Practice, 4: Cert
   pairIndex: 0,
-  subPhase: 'example',
+  subPhase: 'example', // 'example' | 'practice'
   demoStep: 0,
   prStage: 0,
-  // Completion tracking
+  // Level 2 (Fusion Original) state
+  fPhase: 0, // 0: raw -> 1: applied B (cut half) -> 2: applied A (patch +12) -> 3: solved
+  fStep: 0,  // 0: calc 108+12, 1: calc 120/3, 2: origA&B, 3: done
   completed: {
-    0: [false, false],
-    1: false,
-    2: [false, false, false],
+    0: [false, false, false],
+    1: [false, false, false],
+    2: false,
     3: [false, false, false]
   },
   stars: 0,
@@ -851,7 +851,7 @@ function addStar(key, amount = 1) {
 }
 
 function isLevelDone(idx) {
-  if (idx === 1) return state.completed[1];
+  if (idx === 2) return state.completed[2];
   return state.completed[idx].every(Boolean);
 }
 
@@ -863,368 +863,6 @@ function updateNav() {
   });
 }
 
-function render() {
-  updateNav();
-  const stage = document.getElementById('mainStage');
-  if (state.currentLevel === 0) renderSimpleLevel(stage);
-  else if (state.currentLevel === 1) renderUpgradeLevel(stage);
-  else if (state.currentLevel === 2 || state.currentLevel === 3) renderAltLevel(stage, altLevels[state.currentLevel]);
-  else renderCertificate(stage);
-}
-
-// ================= Level 1: Isolated Simple Version (No Half) =================
-function renderSimpleLevel(stage) {
-  const tabsHTML = `
-    <div class="pair-bar">
-      <div class="pair-chip ${state.l0Tab === 0 ? 'active' : ''} ${state.completed[0][0] ? 'done' : ''}" id="l0t0">
-        <span>1. 简化版原题（108只鸡鸭）</span>
-        <span>${state.completed[0][0] ? '✅' : '🚩'}</span>
-      </div>
-      <div class="pair-chip ${state.l0Tab === 1 ? 'active' : ''} ${state.completed[0][1] ? 'done' : ''}" id="l0t1">
-        <span>2. 简版小练手（50个水果）</span>
-        <span>${state.completed[0][1] ? '✅' : (state.l0Tab === 1 ? '🚩' : '○')}</span>
-      </div>
-    </div>
-  `;
-
-  if (state.l0Tab === 0) {
-    const cfg = simpleDemoCfg;
-    let bodyHTML = '';
-    if (!state.l0Patched) {
-      bodyHTML = `
-        <div class="seg-card active-seg">
-          <div class="seg-header"><span class="seg-badge gold">先看清楚 1 个机关</span> 暂时把“卖出一半鸡”藏起来！只看“买进 12 只鸭后一样多”：</div>
-          <p style="margin:4px 0 10px;font-size:15px;font-weight:700;color:#5A4D44;">现在鸭子比鸡短了一截，点按钮把买进的 12 只鸭补上去，让两块积木一样长！</p>
-          <button class="btn btn-primary" id="simplePatchBtn">➕ 买进 12 只鸭，补齐成 2 份！</button>
-        </div>
-      `;
-    } else {
-      bodyHTML += `
-        <div class="seg-card ${state.l0Step > 0 ? 'done-seg' : 'active-seg'}">
-          <div class="seg-header"><span class="seg-badge ${state.l0Step > 0 ? 'green' : 'gold'}">第 1 步 · 补齐总数</span> 买进 12 只鸭后，现在鸡和鸭一共有多少只？</div>
-          <div class="calc-row">
-            <span>108 + 12 =</span>
-            <input type="number" class="num-input" id="s0a" placeholder="?" ${state.l0Step > 0 ? 'value="120" disabled' : ''} />
-            <span>（只）</span>
-            ${state.l0Step === 0 ? `<button class="btn btn-secondary" id="s0btn1" style="padding:7px 14px;font-size:14px;">检查</button>` : '<span style="color:#4BB543;">✔ 现在 120 只刚好是整整齐齐 2 份！</span>'}
-          </div>
-          <div class="feedback" id="s0fb1"></div>
-        </div>
-      `;
-      if (state.l0Step >= 1) {
-        bodyHTML += `
-          <div class="seg-card ${state.l0Step > 1 ? 'done-seg' : 'active-seg'}">
-            <div class="seg-header"><span class="seg-badge ${state.l0Step > 1 ? 'green' : 'gold'}">第 2 步 · 平均分成 2 份</span> 现在鸡和鸭一样多（鸡没变），所以原来鸡有：</div>
-            <div class="calc-row">
-              <span>120 ÷</span>
-              <input type="number" class="num-input" id="s0b" placeholder="几份" ${state.l0Step > 1 ? 'value="2" disabled' : ''} />
-              <span>=</span>
-              <input type="number" class="num-input" id="s0c" placeholder="?" ${state.l0Step > 1 ? 'value="60" disabled' : ''} />
-              <span>（只）</span>
-              ${state.l0Step === 1 ? `<button class="btn btn-secondary" id="s0btn2" style="padding:7px 14px;font-size:14px;">检查</button>` : '<span style="color:#4BB543;">✔ 原来鸡有 60 只！</span>'}
-            </div>
-            <div class="feedback" id="s0fb2"></div>
-          </div>
-        `;
-      }
-      if (state.l0Step >= 2) {
-        bodyHTML += `
-          <div class="seg-card ${state.l0Step > 2 ? 'done-seg' : 'active-seg'}">
-            <div class="seg-header"><span class="seg-badge ${state.l0Step > 2 ? 'green' : 'pink'}">第 3 步 · 算出原来的鸭</span> 现在的鸭是 60 只，把买进的 12 只送回去，原来鸭有几只？</div>
-            <div class="calc-row">
-              <span>60 - 12 =</span>
-              <input type="number" class="num-input" id="s0d" placeholder="?" ${state.l0Step > 2 ? 'value="48" disabled' : ''} />
-              <span>（只）</span>
-              ${state.l0Step === 2 ? `<button class="btn btn-primary" id="s0btn3" style="padding:7px 16px;font-size:14px;">提交</button>` : '<span style="color:#4BB543;">✔ 原来鸭有 48 只！</span>'}
-            </div>
-            <div class="feedback ${state.l0Step > 2 ? 'ok show' : ''}" id="s0fb3">
-              ${state.l0Step > 2 ? '🎉 验算：60 + 48 = 108 只，48 + 12 = 60 只！你看，只要先补齐成整份，一下子就会算啦！' : ''}
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    stage.innerHTML = `
-      ${tabsHTML}
-      <div class="mode-pill mode-simple">🌱 第 1 关 · 要素隔离（先攻克简化版！）</div>
-      <h2 class="level-title">🐥 简化版：没有“卖出一半”，只有买进 12 只鸭</h2>
-      <div class="problem-box">${cfg.problemHTML}</div>
-      ${renderSimpleDiagram(cfg, state.l0Patched, state.l0Step > 2)}
-      ${bodyHTML}
-      <div class="btn-row">
-        ${state.l0Step > 2 ? `<button class="btn btn-primary" id="goL0PrBtn">🌸 简版秒懂！来做 1 道简版小练手 →</button>` : ''}
-      </div>
-    `;
-
-    wireL0Tabs();
-    if (!state.l0Patched) {
-      document.getElementById('simplePatchBtn').onclick = () => {
-        playTone('ok'); burstConfetti('small', '🧱 补齐成 2 份啦！');
-        state.l0Patched = true; render();
-      };
-    } else {
-      if (state.l0Step === 0) {
-        document.getElementById('s0btn1').onclick = () => {
-          if (Number(document.getElementById('s0a').value) === 120) {
-            playTone('ok'); burstConfetti('small', '✨ 120 只对啦！'); state.l0Step = 1; render();
-          } else {
-            playTone('err');
-            const fb = document.getElementById('s0fb1'); fb.className = 'feedback err show';
-            fb.textContent = '💡 算一算：108 + 12 = 120 哦！';
-          }
-        };
-      }
-      if (state.l0Step === 1) {
-        document.getElementById('s0btn2').onclick = () => {
-          const b = Number(document.getElementById('s0b').value);
-          const c = Number(document.getElementById('s0c').value);
-          if (b === 2 && c === 60) {
-            playTone('ok'); burstConfetti('small', '✨ 平均分 2 份算对啦！'); state.l0Step = 2; render();
-          } else {
-            playTone('err');
-            const fb = document.getElementById('s0fb2'); fb.className = 'feedback err show';
-            fb.textContent = '💡 简化版没有“卖出一半”，鸡 1 份 + 鸭 1 份 = 2 份，所以 120 ÷ 2 = 60！';
-          }
-        };
-      }
-      if (state.l0Step === 2) {
-        document.getElementById('s0btn3').onclick = () => {
-          if (Number(document.getElementById('s0d').value) === 48) {
-            playTone('win'); addStar('l0_demo', 2); state.l0Step = 3; state.completed[0][0] = true;
-            burstConfetti('big', '🌸 简化版完全掌握啦！'); render();
-          } else {
-            playTone('err');
-            const fb = document.getElementById('s0fb3'); fb.className = 'feedback err show';
-            fb.textContent = '💡 算一算：60 - 12 = 48（或者 108 - 60 = 48）哦！';
-          }
-        };
-      }
-      const goPr = document.getElementById('goL0PrBtn');
-      if (goPr) goPr.onclick = () => { state.l0Tab = 1; render(); };
-    }
-  } else {
-    // Simple Mini Practice (50 + 10 = 60, 60/2 = 30, 20)
-    const cfg = simplePracticeCfg;
-    let bodyHTML = `
-      <div class="seg-card ${state.l0PrStep > 0 ? 'done-seg' : 'active-seg'}">
-        <div class="seg-header"><span class="seg-badge ${state.l0PrStep > 0 ? 'green' : 'gold'}">第 1 步 · 补齐 2 份</span> 买进 10 个梨后，现在水果一共有多少个？</div>
-        <div class="calc-row">
-          <input type="number" class="num-input" id="sp1a" placeholder="原来" ${state.l0PrStep > 0 ? 'value="50" disabled' : ''} />
-          <span>+</span>
-          <input type="number" class="num-input" id="sp1b" placeholder="买进" ${state.l0PrStep > 0 ? 'value="10" disabled' : ''} />
-          <span>=</span>
-          <input type="number" class="num-input" id="sp1c" placeholder="?" ${state.l0PrStep > 0 ? 'value="60" disabled' : ''} />
-          <span>（个）</span>
-          ${state.l0PrStep === 0 ? `<button class="btn btn-secondary" id="spBtn1" style="padding:7px 14px;font-size:14px;">检查</button>` : '<span style="color:#4BB543;">✔ 60 个刚好是 2 份</span>'}
-        </div>
-        <div class="feedback" id="spFb1"></div>
-      </div>
-    `;
-    if (state.l0PrStep >= 1) {
-      bodyHTML += `
-        <div class="seg-card ${state.l0PrStep > 1 ? 'done-seg' : 'active-seg'}">
-          <div class="seg-header"><span class="seg-badge ${state.l0PrStep > 1 ? 'green' : 'pink'}">第 2 步 · 算原来苹果和梨</span> 60 ÷ 2 = 30（个），填出原来苹果和梨各有多少个：</div>
-          <div class="calc-row">
-            <span>🍎 原来苹果：</span>
-            <input type="number" class="num-input" id="sp2a" placeholder="?" ${state.l0PrStep > 1 ? 'value="30" disabled' : ''} />
-            <span>个，</span>
-            <span>🍐 原来梨：</span>
-            <input type="number" class="num-input" id="sp2b" placeholder="?" ${state.l0PrStep > 1 ? 'value="20" disabled' : ''} />
-            <span>个</span>
-            ${state.l0PrStep === 1 ? `<button class="btn btn-primary" id="spBtn2" style="padding:7px 16px;font-size:14px;">提交</button>` : '<span style="color:#4BB543;">✔ 稳稳拿捏！</span>'}
-          </div>
-          <div class="feedback ${state.l0PrStep > 1 ? 'ok show' : ''}" id="spFb2">
-            ${state.l0PrStep > 1 ? '🎉 验算：30 + 20 = 50 个，20 + 10 = 30 个！你已经完全学会“先补齐，再平分”啦，现在可以挑战正式原题了！' : ''}
-          </div>
-        </div>
-      `;
-    }
-
-    stage.innerHTML = `
-      ${tabsHTML}
-      <div class="mode-pill mode-simple">🌱 第 1 关 · 简版巩固小练手</div>
-      <h2 class="level-title">🍎 自己试一道简化版！</h2>
-      <div class="problem-box">${cfg.problemHTML}</div>
-      ${renderSimpleDiagram(cfg, true, state.l0PrStep > 1)}
-      ${bodyHTML}
-      <div class="btn-row">
-        ${state.l0PrStep > 1 ? `<button class="btn btn-primary" id="goL1Btn">🔥 太稳啦！升级进入第 2 关：破解正式原题 →</button>` : ''}
-      </div>
-    `;
-
-    wireL0Tabs();
-    if (state.l0PrStep === 0) {
-      document.getElementById('spBtn1').onclick = () => {
-        const a = Number(document.getElementById('sp1a').value);
-        const b = Number(document.getElementById('sp1b').value);
-        const c = Number(document.getElementById('sp1c').value);
-        if (((a === 50 && b === 10) || (a === 10 && b === 50)) && c === 60) {
-          playTone('ok'); burstConfetti('small', '✨ 补齐 2 份成功！'); state.l0PrStep = 1; render();
-        } else {
-          playTone('err');
-          const fb = document.getElementById('spFb1'); fb.className = 'feedback err show';
-          fb.textContent = '💡 原来 50 个，买进 10 个梨，50 + 10 = 60 个！';
-        }
-      };
-    }
-    if (state.l0PrStep === 1) {
-      document.getElementById('spBtn2').onclick = () => {
-        const a = Number(document.getElementById('sp2a').value);
-        const b = Number(document.getElementById('sp2b').value);
-        if (a === 30 && b === 20) {
-          playTone('win'); addStar('l0_pr', 2); state.l0PrStep = 2; state.completed[0][1] = true;
-          burstConfetti('big', '🏆 第1关热身全通关！准备升级！'); render();
-        } else {
-          playTone('err');
-          const fb = document.getElementById('spFb2'); fb.className = 'feedback err show';
-          fb.textContent = '💡 苹果数量没变就是 30 个；原来的梨是 30 - 10 = 20 个（或者 50 - 30 = 20 个）！';
-        }
-      };
-    }
-    const goL1 = document.getElementById('goL1Btn');
-    if (goL1) goL1.onclick = () => { state.currentLevel = 1; render(); };
-  }
-}
-
-function wireL0Tabs() {
-  document.getElementById('l0t0').onclick = () => { state.l0Tab = 0; render(); };
-  document.getElementById('l0t1').onclick = () => { state.l0Tab = 1; render(); };
-}
-
-// ================= Level 2: Upgrade to Full Original Problem (Side-by-Side Compare) =================
-function renderUpgradeLevel(stage) {
-  const cfg = fullOriginalCfg;
-
-  const compareHTML = `
-    <div class="compare-grid">
-      <div class="compare-panel old-p">
-        <div class="compare-head" style="color:#1E6B18;">🌱 刚才的简化版（已学会！）</div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">共 108 只，买进 12 只鸭后一样多</div>
-        <div style="font-size:14px;line-height:1.9;">
-          🐔 鸡：<b>1 份</b><br>
-          🦆 鸭+12：<b>1 份</b><br>
-          👉 共 <b>2 份</b> = 108 + 12 = <b>120 只</b><br>
-          👉 1 份 = 120 <b>÷ 2</b> = 60 只
-        </div>
-      </div>
-      <div class="compare-panel new-p">
-        <div class="compare-head" style="color:#D94E1F;">🔥 现在的正式原题（只多 1 句话！）</div>
-        <div style="font-size:14px;font-weight:700;margin-bottom:8px;">共 108 只，<span class="hl-key">卖出一半鸡</span>，买进 12 只鸭后一样多</div>
-        <div style="font-size:14px;line-height:1.9;">
-          🐔 原来鸡：<b>${state.l1Cut ? '2 份（卖1份剩1份）' : '？份（点下面切开看）'}</b><br>
-          🦆 鸭+12：<b>1 份</b>（补齐动作完全没变！）<br>
-          👉 共 <b>${state.l1Cut ? '3 份' : '？份'}</b> = 108 + 12 = <b>120 只</b><br>
-          👉 1 份 = 120 <b>${state.l1Cut ? '÷ 3' : '÷ ？'}</b>
-        </div>
-      </div>
-    </div>
-  `;
-
-  let bodyHTML = '';
-  if (!state.l1Cut) {
-    bodyHTML = `
-      <div class="seg-card active-seg">
-        <div class="seg-header"><span class="seg-badge gold">揭晓唯一的变化</span> 点按钮把“卖出一半鸡”变到积木上，看看 120 只现在对应几份！</div>
-        <button class="btn btn-primary" id="cutOriginalBtn">✂️ 加上“卖出一半鸡”！</button>
-      </div>
-    `;
-  } else {
-    bodyHTML += `
-      <div class="seg-card ${state.l1Step > 0 ? 'done-seg' : 'active-seg'}">
-        <div class="seg-header"><span class="seg-badge ${state.l1Step > 0 ? 'green' : 'gold'}">第 1 步 · 找不同</span> 补进 12 只鸭后依然是 120 只！但现在 120 只对应的是几份？</div>
-        ${state.l1Step === 0 ? `
-          <div class="choice-grid" id="l1Choices">
-            <button class="choice-btn" data-ok="0"><span style="background:#FFF0E6;color:#D94E1F;padding:2px 9px;border-radius:8px;">A</span> 还是 2 份，所以 120 ÷ 2 = 60 只</button>
-            <button class="choice-btn" data-ok="1"><span style="background:#FFF0E6;color:#D94E1F;padding:2px 9px;border-radius:8px;">B</span> 变成 3 份啦（原来鸡 2 份 + 补齐的鸭 1 份），所以 120 ÷ 3 = 40 只！</button>
-          </div>
-          <div class="feedback" id="l1fb0"></div>
-        ` : `<div style="color:#1E6B18;font-weight:800;">✔ 太透彻了！108 + 12 = 120（只）现在对应【3 份】，每 1 份是 120 ÷ 3 = 40（只）！</div>`}
-      </div>
-    `;
-
-    if (state.l1Step >= 1) {
-      bodyHTML += `
-        <div class="seg-card ${state.l1Step > 1 ? 'done-seg' : 'active-seg'}">
-          <div class="seg-header"><span class="seg-badge ${state.l1Step > 1 ? 'green' : 'pink'}">第 2 步 · 还原原来的鸡和鸭</span> 已经算出 1 份 = 40 只！看积木填出答案：</div>
-          <div class="calc-row">
-            <span>🐔 原来鸡（2 份）：</span>
-            <input type="number" class="num-input" id="uA" placeholder="?" ${state.l1Step > 1 ? 'value="80" disabled' : ''} />
-            <span>只，</span>
-            <span>🦆 原来鸭（1 份减 12）：</span>
-            <input type="number" class="num-input" id="uB" placeholder="?" ${state.l1Step > 1 ? 'value="28" disabled' : ''} />
-            <span>只</span>
-            ${state.l1Step === 1 ? `<button class="btn btn-primary" id="uSubmit" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美破解原题！</span>'}
-          </div>
-          <div class="feedback ${state.l1Step > 1 ? 'ok show' : ''}" id="uFb">
-            ${state.l1Step > 1 ? '🎉 验算满分：80 + 28 = 108 只；卖出一半鸡剩 40 只，买进 12 只鸭变成 28 + 12 = 40 只，一模一样！' : ''}
-          </div>
-        </div>
-      `;
-    }
-  }
-
-  stage.innerHTML = `
-    <div class="mode-pill mode-upgrade">🔥 第 2 关 · 从简版平滑升级到原题</div>
-    <h2 class="level-title">✨ 对比一下：简版 vs 正式原题</h2>
-    <div class="problem-box">${cfg.problemHTML}</div>
-    ${compareHTML}
-    ${state.l1Cut ? renderFullDiagram(cfg, state.l1Step > 1 ? 3 : 2) : ''}
-    ${bodyHTML}
-    <div class="btn-row">
-      ${state.l1Step > 1 ? `<button class="btn btn-primary" id="goL2AltBtn">🌸 原题彻底拿下！进入第 3 关（3组交替练习）→</button>` : ''}
-    </div>
-  `;
-
-  if (!state.l1Cut) {
-    document.getElementById('cutOriginalBtn').onclick = () => {
-      playTone('ok'); burstConfetti('small', '✂️ 哇！从 2 份升级成 3 份啦！');
-      state.l1Cut = true; render();
-    };
-  } else {
-    if (state.l1Step === 0) {
-      document.querySelectorAll('#l1Choices .choice-btn').forEach(btn => {
-        btn.onclick = () => {
-          const fb = document.getElementById('l1fb0');
-          if (btn.dataset.ok === '1') {
-            playTone('ok'); burstConfetti('small', '✨ 一眼看穿 2份→3份 的秘密！');
-            state.l1Step = 1; render();
-          } else {
-            playTone('err'); btn.classList.add('wrong');
-            fb.className = 'feedback err show';
-            fb.textContent = '💡 数一数积木块：原来的鸡被切成了【2 份】，补齐后的鸭是【1 份】，2 + 1 = 3 份哦！';
-          }
-        };
-      });
-    }
-    if (state.l1Step === 1) {
-      document.getElementById('uSubmit').onclick = () => {
-        const a = Number(document.getElementById('uA').value);
-        const b = Number(document.getElementById('uB').value);
-        const fb = document.getElementById('uFb');
-        if (a === 80 && b === 28) {
-          playTone('win'); addStar('l1_done', 3); state.l1Step = 2; state.completed[1] = true;
-          burstConfetti('big', '🏆 恭喜彻底攻克鸡鸭原题！'); render();
-        } else if (a === 40) {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = '💡 40 只只是 1 份（卖出一半后剩下的鸡）！原来的鸡是 2 份：40 × 2 = 80 只哦！';
-        } else if (b === 40) {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = '💡 40 只鸭是买进 12 只后的数量！原来鸭要把 12 减回去：40 - 12 = 28 只（或 108 - 80 = 28 只）！';
-        } else {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = '💡 提示：1 份是 40 只，原来鸡 = 40 × 2，原来鸭 = 40 - 12（或 108 - 原来鸡）！';
-        }
-      };
-    }
-    const nextBtn = document.getElementById('goL2AltBtn');
-    if (nextBtn) nextBtn.onclick = () => {
-      state.currentLevel = 2; state.pairIndex = 0; state.subPhase = 'example'; state.demoStep = 0; render();
-    };
-  }
-}
-
-// ================= Level 3 & 4: Alternating Worked Examples (3 pairs each) =================
 function renderPairBar(lv) {
   return `
     <div class="pair-bar">
@@ -1254,47 +892,56 @@ function wirePairBar() {
   });
 }
 
-function renderAltLevel(stage, lv) {
+function render() {
+  updateNav();
+  const stage = document.getElementById('mainStage');
+  if (state.currentLevel === 0) renderLevelA(stage, levelAData);
+  else if (state.currentLevel === 1) renderLevelB(stage, levelBData);
+  else if (state.currentLevel === 2) renderFusionOriginal(stage);
+  else if (state.currentLevel === 3) renderLevelFusion(stage, levelFusionData);
+  else renderCertificate(stage);
+}
+
+// ================= Level 1: Isolated Element A (Add/Sub -> / 2) =================
+function renderLevelA(stage, lv) {
   const pair = lv.pairs[state.pairIndex];
   if (state.subPhase === 'example') {
     const ex = pair.example;
     const isAdd = ex.mode === 'add';
     const newTotal = isAdd ? ex.total + ex.delta : ex.total - ex.delta;
-    const oneUnit = newTotal / 3;
-    const origA = oneUnit * 2;
-    const origB = isAdd ? oneUnit - ex.delta : oneUnit + ex.delta;
+    const oneUnit = newTotal / 2;
+    const origA = isAdd ? oneUnit : oneUnit + ex.delta;
+    const origB = isAdd ? oneUnit - ex.delta : oneUnit;
     const opSign = isAdd ? '+' : '-';
-    const invSign = isAdd ? '-' : '+';
 
     const steps = [
       {
-        badge: '第 1 步 · 凑齐 3 份', badgeClass: 'gold',
-        title: isAdd ? `把${ex.verbB}的 ${ex.delta} ${ex.unit}补进总数，凑齐 3 份` : `把多出的 ${ex.delta} ${ex.unit}从总数剪掉，凑齐 3 份`,
+        badge: '第 1 步 · 先凑齐 2 份', badgeClass: 'gold',
+        title: isAdd ? `${ex.verb} ${ex.delta} ${ex.unit}${ex.nameB}后，现在一共有多少？` : `${ex.verb} ${ex.delta} ${ex.unit}${ex.nameA}后，现在还剩多少？`,
         eq: `${ex.total} ${opSign} ${ex.delta} = ${newTotal}（${ex.unit}）`,
-        exp: `原来${ex.nameA}是 2 份，变化后的${ex.nameB}是 1 份，合起来整整齐齐 3 份！`
+        exp: `只有算出变化后的新总数 ${newTotal}，两个量才一样多（整整齐齐 2 份）！`
       },
       {
-        badge: '第 2 步 · 算 1 份', badgeClass: '',
-        title: `把 ${newTotal} ${ex.unit}平均分成 3 份，求出 1 份`,
-        eq: `${newTotal} ÷ 3 = ${oneUnit}（${ex.unit}）`,
-        exp: `1 份就是${ex.nameA}剩下的一半，也是变化后的${ex.nameB}。`
+        badge: '第 2 步 · 平均分成 2 份', badgeClass: '',
+        title: `现在一样多，把 ${newTotal} 平均分成 2 份`,
+        eq: `${newTotal} ÷ 2 = ${oneUnit}（${ex.unit}）`,
+        exp: isAdd ? `${ex.nameA}数量没变，所以原来${ex.nameA}就是 ${origA}${ex.unit}！` : `${ex.nameB}数量没变，所以原来${ex.nameB}就是 ${origB}${ex.unit}！`
       },
       {
         badge: '第 3 步 · 还原 + 验算', badgeClass: 'green',
-        title: `还原原来的${ex.nameA}（2 份）和${ex.nameB}`,
-        eq: `${ex.nameA}：${oneUnit} × 2 = ${origA}（${ex.unit}）　　${ex.nameB}：${oneUnit} ${invSign} ${ex.delta} = ${origB}（${ex.unit}）`,
-        exp: `🔍 验算：${origA} + ${origB} = ${ex.total}；${ex.nameA}一半是 ${oneUnit}，${ex.nameB} ${origB}${opSign}${ex.delta}=${oneUnit}！`
+        title: isAdd ? `把${ex.verb}的 ${ex.delta}${ex.unit}减回去，算出原来${ex.nameB}` : `把${ex.verb}的 ${ex.delta}${ex.unit}加回来，算出原来${ex.nameA}`,
+        eq: isAdd ? `${ex.nameB}：${oneUnit} - ${ex.delta} = ${origB}（${ex.unit}）` : `${ex.nameA}：${oneUnit} + ${ex.delta} = ${origA}（${ex.unit}）`,
+        exp: `🔍 验算：${origA} + ${origB} = ${ex.total}${ex.unit}，完全正确！`
       }
     ];
-
     const isLast = state.demoStep >= 2;
 
     stage.innerHTML = `
       ${renderPairBar(lv)}
-      <div class="mode-pill mode-example">🎓 交替学习 (${state.pairIndex + 1}/3) · 建筑师示范</div>
-      <h2 class="level-title">${lv.emoji} ${ex.title}</h2>
+      <div class="mode-pill mode-a">🌱 招式 1 示范 (${state.pairIndex + 1}/3) · 只练“凑齐 2 份”</div>
+      <h2 class="level-title">${ex.title}</h2>
       <div class="problem-box">${ex.problemHTML}</div>
-      ${renderFullDiagram(ex, isLast ? 3 : 2)}
+      ${renderDiagramA(ex, true, isLast)}
       ${steps.slice(0, state.demoStep + 1).map(s => `
         <div class="seg-card demo-seg">
           <div class="seg-header"><span class="seg-badge ${s.badgeClass}">${s.badge}</span> <span>${s.title}</span></div>
@@ -1305,31 +952,25 @@ function renderAltLevel(stage, lv) {
       ${isLast ? `<div class="secret-rule">${lv.rule}</div>` : ''}
       <div class="btn-row">
         ${!isLast
-          ? `<button class="btn btn-secondary" id="nextDemoBtn">👉 看下一步拆解 (${state.demoStep + 2}/3)</button>`
-          : `<button class="btn btn-primary" id="startPrBtn">🔥 看懂啦！进入实战 ${state.pairIndex + 1} →</button>`
-        }
+          ? `<button class="btn btn-secondary" id="nextDemoBtn">👉 看下一步 (${state.demoStep + 2}/3)</button>`
+          : `<button class="btn btn-primary" id="startPrBtn">🔥 看懂啦！进入实战 ${state.pairIndex + 1} →</button>`}
       </div>
     `;
-
     wirePairBar();
-    const nextDemo = document.getElementById('nextDemoBtn');
-    if (nextDemo) nextDemo.onclick = () => { playTone('ok'); state.demoStep++; render(); };
-    const startPr = document.getElementById('startPrBtn');
-    if (startPr) {
-      startPr.onclick = () => {
-        playTone('ok'); addStar(`ex_${lv.id}_${state.pairIndex}`, 1);
-        state.subPhase = 'practice';
-        state.prStage = pair.independent ? 1 : 0;
-        render();
-      };
-    }
+    const nd = document.getElementById('nextDemoBtn');
+    if (nd) nd.onclick = () => { playTone('ok'); state.demoStep++; render(); };
+    const sp = document.getElementById('startPrBtn');
+    if (sp) sp.onclick = () => {
+      playTone('ok'); addStar(`ex0_${state.pairIndex}`, 1);
+      state.subPhase = 'practice'; state.prStage = pair.independent ? 1 : 0; render();
+    };
   } else {
     const pr = pair.practice;
     const isAdd = pr.mode === 'add';
     const newTotal = isAdd ? pr.total + pr.delta : pr.total - pr.delta;
-    const oneUnit = newTotal / 3;
-    const origA = oneUnit * 2;
-    const origB = isAdd ? oneUnit - pr.delta : oneUnit + pr.delta;
+    const oneUnit = newTotal / 2;
+    const origA = isAdd ? oneUnit : oneUnit + pr.delta;
+    const origB = isAdd ? oneUnit - pr.delta : oneUnit;
     const expectedOp = isAdd ? '+' : '-';
 
     let bodyHTML = '';
@@ -1351,7 +992,585 @@ function renderAltLevel(stage, lv) {
     } else {
       bodyHTML += `
         <div class="seg-card ${state.prStage > 1 ? 'done-seg' : 'active-seg'}">
-          <div class="seg-header"><span class="seg-badge ${state.prStage > 1 ? 'green' : 'gold'}">第 1 步 · 凑齐 3 份</span> 算出整整齐齐 3 份的新总数：</div>
+          <div class="seg-header"><span class="seg-badge ${state.prStage > 1 ? 'green' : 'gold'}">第 1 步 · 凑齐 2 份</span> 算出变化后的新总数：</div>
+          <div class="calc-row">
+            <input type="number" class="num-input" id="a1a" placeholder="原总数" ${state.prStage > 1 ? `value="${pr.total}" disabled` : ''} />
+            <select class="op-select" id="a1op" ${state.prStage > 1 ? 'disabled' : ''}>
+              <option value="+" ${state.prStage > 1 && isAdd ? 'selected' : ''}>+</option>
+              <option value="-" ${state.prStage > 1 && !isAdd ? 'selected' : ''}>-</option>
+            </select>
+            <input type="number" class="num-input" id="a1b" placeholder="变化数" ${state.prStage > 1 ? `value="${pr.delta}" disabled` : ''} />
+            <span>=</span>
+            <input type="number" class="num-input" id="a1ans" placeholder="?" ${state.prStage > 1 ? `value="${newTotal}" disabled` : ''} />
+            <span>（${pr.unit}）</span>
+            ${state.prStage === 1 ? `<button class="btn btn-secondary" id="a1btn" style="padding:7px 14px;font-size:14px;">检查第1步</button>` : '<span style="color:#4BB543;">✔ 已凑齐 2 份</span>'}
+          </div>
+          <div class="feedback" id="a1fb"></div>
+        </div>
+      `;
+      if (state.prStage >= 2) {
+        bodyHTML += `
+          <div class="seg-card ${state.prStage > 2 ? 'done-seg' : 'active-seg'}">
+            <div class="seg-header"><span class="seg-badge ${state.prStage > 2 ? 'green' : 'pink'}">第 2 步 · 除以 2 并还原</span> 算出 ${newTotal} ÷ 2 = ${oneUnit}，填出原来${pr.nameA}和${pr.nameB}各多少：</div>
+            <div class="calc-row">
+              <span>${pr.emojiA} 原来${pr.nameA}：</span>
+              <input type="number" class="num-input" id="a2a" placeholder="?" ${state.prStage > 2 ? `value="${origA}" disabled` : ''} />
+              <span>${pr.unit}，</span>
+              <span>${pr.emojiB} 原来${pr.nameB}：</span>
+              <input type="number" class="num-input" id="a2b" placeholder="?" ${state.prStage > 2 ? `value="${origB}" disabled` : ''} />
+              <span>${pr.unit}</span>
+              ${state.prStage === 2 ? `<button class="btn btn-primary" id="a2btn" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美答对！</span>'}
+            </div>
+            <div class="feedback ${state.prStage > 2 ? 'ok show' : ''}" id="a2fb">
+              ${state.prStage > 2 ? `🎉 验算：${origA} + ${origB} = ${pr.total}${pr.unit}，变化后都是 ${oneUnit}${pr.unit}！` : ''}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const nextTxt = state.pairIndex < 2
+      ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组练习 →`
+      : `🎉 招式 1 练成！进入第 2 关学习招式 2（一半变 3 份）→`;
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill ${pair.independent ? 'mode-independent' : 'mode-practice'}">
+        ${pair.independent ? '🌟 招式 1 (3/3) · 独立挑战' : `⚡ 招式 1 实战 (${state.pairIndex + 1}/3)`}
+      </div>
+      <h2 class="level-title">${pr.title}</h2>
+      <div class="problem-box">${pr.problemHTML}</div>
+      ${renderDiagramA(pr, state.prStage >= 1, state.prStage > 2)}
+      ${bodyHTML}
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="backExBtn">← 回看示范</button>
+        ${state.prStage === 3 ? `<button class="btn btn-primary" id="nextPrBtn">${nextTxt}</button>` : ''}
+      </div>
+    `;
+    wirePairBar();
+    document.getElementById('backExBtn').onclick = () => { state.subPhase = 'example'; state.demoStep = 2; render(); };
+
+    if (state.prStage === 0) {
+      const btns = document.querySelectorAll('#prChoices .choice-btn');
+      const fb = document.getElementById('prChoiceFb');
+      btns.forEach(btn => {
+        btn.onclick = () => {
+          const opt = pr.choices[Number(btn.dataset.idx)];
+          btns.forEach(b => b.classList.remove('wrong', 'correct'));
+          if (opt.ok) {
+            btn.classList.add('correct'); playTone('ok'); burstConfetti('small', '🌸 思路完全正确！');
+            fb.className = 'feedback ok show'; fb.textContent = '🌟 ' + opt.tip;
+            setTimeout(() => { state.prStage = 1; render(); }, 800);
+          } else {
+            btn.classList.add('wrong'); playTone('err');
+            fb.className = 'feedback err show'; fb.textContent = '💡 ' + opt.tip;
+          }
+        };
+      });
+    }
+    if (state.prStage === 1) {
+      document.getElementById('a1btn').onclick = () => {
+        const a = Number(document.getElementById('a1a').value);
+        const op = document.getElementById('a1op').value;
+        const b = Number(document.getElementById('a1b').value);
+        const ans = Number(document.getElementById('a1ans').value);
+        const fb = document.getElementById('a1fb');
+        const okPair = (a === pr.total && b === pr.delta) || (isAdd && a === pr.delta && b === pr.total);
+        if (op === expectedOp && okPair && ans === newTotal) {
+          playTone('ok'); burstConfetti('small', '✨ 凑齐 2 份啦！'); state.prStage = 2; render();
+        } else {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = `💡 提示：原来 ${pr.total}，${pr.verb} ${pr.delta}，算一算 ${pr.total} ${expectedOp} ${pr.delta} = ？`;
+        }
+      };
+    }
+    if (state.prStage === 2) {
+      document.getElementById('a2btn').onclick = () => {
+        const a = Number(document.getElementById('a2a').value);
+        const b = Number(document.getElementById('a2b').value);
+        const fb = document.getElementById('a2fb');
+        if (a === origA && b === origB) {
+          playTone('win'); addStar(`pr0_${state.pairIndex}`, 2);
+          state.completed[0][state.pairIndex] = true; state.prStage = 3;
+          burstConfetti('big', state.pairIndex === 2 ? '🏆 招式 1 三连胜练成！' : '🎉 撒花庆祝！答对啦！');
+          render();
+        } else {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = isAdd
+            ? `💡 提示：${pr.nameA}没变就是 ${oneUnit}，原来${pr.nameB}要把买进的 ${pr.delta} 减回去：${oneUnit} - ${pr.delta} = ？`
+            : `💡 提示：${pr.nameB}没变就是 ${oneUnit}，原来${pr.nameA}要把拿走的 ${pr.delta} 加回来：${oneUnit} + ${pr.delta} = ？`;
+        }
+      };
+    }
+    const nxt = document.getElementById('nextPrBtn');
+    if (nxt) nxt.onclick = () => {
+      if (state.pairIndex < 2) { state.pairIndex++; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0; }
+      else { state.currentLevel = 1; state.pairIndex = 0; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0; }
+      render();
+    };
+  }
+}
+
+// ================= Level 2: Isolated Element B (Pure Half -> / 3) =================
+function renderLevelB(stage, lv) {
+  const pair = lv.pairs[state.pairIndex];
+  if (state.subPhase === 'example') {
+    const ex = pair.example;
+    const oneUnit = ex.total / 3;
+    const origA = oneUnit * 2;
+    const origB = oneUnit;
+
+    const steps = [
+      {
+        badge: '第 1 步 · 找总份数', badgeClass: 'gold',
+        title: `${ex.verbHalf}${ex.nameA}的一半后和${ex.nameB}一样多 → 原来一共几份？`,
+        eq: `2 份（${ex.nameA}） + 1 份（${ex.nameB}） = 3 份`,
+        exp: `把${ex.nameA}切成相等的 2 份，其中 1 份正好和${ex.nameB}一样多，所以合起来是 3 份！`
+      },
+      {
+        badge: '第 2 步 · 算 1 份（÷ 3）', badgeClass: '',
+        title: `把 ${ex.total}${ex.unit}平均分成 3 份，求出 1 份（也就是原来${ex.nameB}）`,
+        eq: `${ex.total} ÷ 3 = ${oneUnit}（${ex.unit}）`,
+        exp: `原来${ex.nameB}就是 1 份 = ${origB}${ex.unit}！`
+      },
+      {
+        badge: '第 3 步 · 乘 2 算原来 A + 验算', badgeClass: 'green',
+        title: `原来${ex.nameA}是 2 份，乘 2 就得到答案！`,
+        eq: `${ex.nameA}：${oneUnit} × 2 = ${origA}（${ex.unit}）`,
+        exp: `🔍 验算：${origA} + ${origB} = ${ex.total}${ex.unit}；${origA} 的一半正好是 ${origB}！`
+      }
+    ];
+    const isLast = state.demoStep >= 2;
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill mode-b">✂️ 招式 2 示范 (${state.pairIndex + 1}/3) · 只练“一半变 3 份”</div>
+      <h2 class="level-title">${ex.title}</h2>
+      <div class="problem-box">${ex.problemHTML}</div>
+      ${renderDiagramB(ex, true, isLast)}
+      ${steps.slice(0, state.demoStep + 1).map(s => `
+        <div class="seg-card demo-seg">
+          <div class="seg-header"><span class="seg-badge ${s.badgeClass}">${s.badge}</span> <span>${s.title}</span></div>
+          <div class="equation">${s.eq}</div>
+          <div style="font-size:14px;color:#5A4D44;margin-top:4px;">💡 ${s.exp}</div>
+        </div>
+      `).join('')}
+      ${isLast ? `<div class="secret-rule">${lv.rule}</div>` : ''}
+      <div class="btn-row">
+        ${!isLast
+          ? `<button class="btn btn-secondary" id="nextDemoBtn">👉 看下一步 (${state.demoStep + 2}/3)</button>`
+          : `<button class="btn btn-primary" id="startPrBtn">🔥 看懂啦！进入实战 ${state.pairIndex + 1} →</button>`}
+      </div>
+    `;
+    wirePairBar();
+    const nd = document.getElementById('nextDemoBtn');
+    if (nd) nd.onclick = () => { playTone('ok'); state.demoStep++; render(); };
+    const sp = document.getElementById('startPrBtn');
+    if (sp) sp.onclick = () => {
+      playTone('ok'); addStar(`ex1_${state.pairIndex}`, 1);
+      state.subPhase = 'practice'; state.prStage = pair.independent ? 1 : 0; render();
+    };
+  } else {
+    const pr = pair.practice;
+    const oneUnit = pr.total / 3;
+    const origA = oneUnit * 2;
+    const origB = oneUnit;
+
+    let bodyHTML = '';
+    if (state.prStage === 0) {
+      bodyHTML = `
+        <div class="seg-card active-seg">
+          <div class="seg-header"><span class="seg-badge gold">先想再算</span> ${pr.choiceQ}</div>
+          <div class="choice-grid" id="prChoices">
+            ${pr.choices.map((c, i) => `
+              <button class="choice-btn" data-idx="${i}">
+                <span style="background:#E3F2FD;color:#1565C0;padding:2px 9px;border-radius:8px;">${['A','B','C'][i]}</span>
+                <span>${c.text}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="prChoiceFb"></div>
+        </div>
+      `;
+    } else {
+      bodyHTML += `
+        <div class="seg-card ${state.prStage > 1 ? 'done-seg' : 'active-seg'}">
+          <div class="seg-header"><span class="seg-badge ${state.prStage > 1 ? 'green' : 'gold'}">第 1 步 · 除以 3 算 1 份</span> 把 ${pr.total}${pr.unit}平均分成 3 份：</div>
+          <div class="calc-row">
+            <input type="number" class="num-input" id="b1a" placeholder="总数" ${state.prStage > 1 ? `value="${pr.total}" disabled` : ''} />
+            <span>÷</span>
+            <input type="number" class="num-input" id="b1b" placeholder="几份" ${state.prStage > 1 ? `value="3" disabled` : ''} />
+            <span>=</span>
+            <input type="number" class="num-input" id="b1ans" placeholder="?" ${state.prStage > 1 ? `value="${oneUnit}" disabled` : ''} />
+            <span>（${pr.unit}）</span>
+            ${state.prStage === 1 ? `<button class="btn btn-secondary" id="b1btn" style="padding:7px 14px;font-size:14px;">检查第1步</button>` : `<span style="color:#4BB543;">✔ 1 份 = ${oneUnit}${pr.unit}</span>`}
+          </div>
+          <div class="feedback" id="b1fb"></div>
+        </div>
+      `;
+      if (state.prStage >= 2) {
+        bodyHTML += `
+          <div class="seg-card ${state.prStage > 2 ? 'done-seg' : 'active-seg'}">
+            <div class="seg-header"><span class="seg-badge ${state.prStage > 2 ? 'green' : 'pink'}">第 2 步 · 写出原来各有多少</span> 原来${pr.nameA}是 2 份，原来${pr.nameB}是 1 份：</div>
+            <div class="calc-row">
+              <span>${pr.emojiA} 原来${pr.nameA}（2 份）：</span>
+              <input type="number" class="num-input" id="b2a" placeholder="?" ${state.prStage > 2 ? `value="${origA}" disabled` : ''} />
+              <span>${pr.unit}，</span>
+              <span>${pr.emojiB} 原来${pr.nameB}（1 份）：</span>
+              <input type="number" class="num-input" id="b2b" placeholder="?" ${state.prStage > 2 ? `value="${origB}" disabled` : ''} />
+              <span>${pr.unit}</span>
+              ${state.prStage === 2 ? `<button class="btn btn-primary" id="b2btn" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美答对！</span>'}
+            </div>
+            <div class="feedback ${state.prStage > 2 ? 'ok show' : ''}" id="b2fb">
+              ${state.prStage > 2 ? `🎉 验算：${origA} + ${origB} = ${pr.total}${pr.unit}，${origA} 的一半正好等于 ${origB}！` : ''}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const nextTxt = state.pairIndex < 2
+      ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组练习 →`
+      : `⚡ 两招都练成啦！进入第 3 关：双招合体破解原题 →`;
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill ${pair.independent ? 'mode-independent' : 'mode-practice'}">
+        ${pair.independent ? '🌟 招式 2 (3/3) · 独立挑战' : `⚡ 招式 2 实战 (${state.pairIndex + 1}/3)`}
+      </div>
+      <h2 class="level-title">${pr.title}</h2>
+      <div class="problem-box">${pr.problemHTML}</div>
+      ${renderDiagramB(pr, true, state.prStage > 2)}
+      ${bodyHTML}
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="backExBtn">← 回看示范</button>
+        ${state.prStage === 3 ? `<button class="btn btn-primary" id="nextPrBtn">${nextTxt}</button>` : ''}
+      </div>
+    `;
+    wirePairBar();
+    document.getElementById('backExBtn').onclick = () => { state.subPhase = 'example'; state.demoStep = 2; render(); };
+
+    if (state.prStage === 0) {
+      const btns = document.querySelectorAll('#prChoices .choice-btn');
+      const fb = document.getElementById('prChoiceFb');
+      btns.forEach(btn => {
+        btn.onclick = () => {
+          const opt = pr.choices[Number(btn.dataset.idx)];
+          btns.forEach(b => b.classList.remove('wrong', 'correct'));
+          if (opt.ok) {
+            btn.classList.add('correct'); playTone('ok'); burstConfetti('small', '🌸 份数抓得超准！');
+            fb.className = 'feedback ok show'; fb.textContent = '🌟 ' + opt.tip;
+            setTimeout(() => { state.prStage = 1; render(); }, 800);
+          } else {
+            btn.classList.add('wrong'); playTone('err');
+            fb.className = 'feedback err show'; fb.textContent = '💡 ' + opt.tip;
+          }
+        };
+      });
+    }
+    if (state.prStage === 1) {
+      document.getElementById('b1btn').onclick = () => {
+        const a = Number(document.getElementById('b1a').value);
+        const b = Number(document.getElementById('b1b').value);
+        const ans = Number(document.getElementById('b1ans').value);
+        const fb = document.getElementById('b1fb');
+        if (a === pr.total && b === 3 && ans === oneUnit) {
+          playTone('ok'); burstConfetti('small', '✨ 1 份算对啦！'); state.prStage = 2; render();
+        } else if (b === 2) {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = `💡 看积木块：${pr.nameA}是 2 份 + ${pr.nameB}是 1 份 = 【3 份】，要除以 3 哦！`;
+        } else {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = `💡 提示：用总数 ${pr.total} 除以 3，${pr.total} ÷ 3 = ？`;
+        }
+      };
+    }
+    if (state.prStage === 2) {
+      document.getElementById('b2btn').onclick = () => {
+        const a = Number(document.getElementById('b2a').value);
+        const b = Number(document.getElementById('b2b').value);
+        const fb = document.getElementById('b2fb');
+        if (a === origA && b === origB) {
+          playTone('win'); addStar(`pr1_${state.pairIndex}`, 2);
+          state.completed[1][state.pairIndex] = true; state.prStage = 3;
+          burstConfetti('big', state.pairIndex === 2 ? '🏆 招式 2 三连胜练成！' : '🎉 撒花庆祝！答对啦！');
+          render();
+        } else if (a === oneUnit) {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = `💡 ${oneUnit} 是 1 份！原来的${pr.nameA}是 2 份：${oneUnit} × 2 = ${origA} 哦！`;
+        } else {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = `💡 提示：1 份是 ${oneUnit}，原来${pr.nameA} = ${oneUnit} × 2，原来${pr.nameB} = ${oneUnit}！`;
+        }
+      };
+    }
+    const nxt = document.getElementById('nextPrBtn');
+    if (nxt) nxt.onclick = () => {
+      if (state.pairIndex < 2) { state.pairIndex++; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0; }
+      else { state.currentLevel = 2; render(); }
+      render();
+    };
+  }
+}
+
+// ================= Level 3: Fusion of A + B (Original Problem) =================
+function renderFusionOriginal(stage) {
+  const cfg = originalFusionCfg;
+  const compareHTML = `
+    <div class="fusion-grid">
+      <div class="fusion-card fc-a">
+        <div class="fusion-head" style="color:#1E6B18;">🌱 招式 1（已练成！）</div>
+        <div>共 108 只，<b>买进 12 只鸭</b>后一样多</div>
+        <div style="margin-top:6px;line-height:1.8;">
+          👉 先凑整：<b>108 + 12 = 120</b><br>
+          👉 共 2 份：120 ÷ 2 = 60
+        </div>
+      </div>
+      <div class="fusion-card fc-b">
+        <div class="fusion-head" style="color:#1565C0;">✂️ 招式 2（已练成！）</div>
+        <div>共 108 只，<b>卖出鸡的一半</b>后一样多</div>
+        <div style="margin-top:6px;line-height:1.8;">
+          👉 鸡 2 份 + 鸭 1 份 = <b>3 份</b><br>
+          👉 算 1 份：108 <b>÷ 3</b> = 36
+        </div>
+      </div>
+      <div class="fusion-card fc-ab">
+        <div class="fusion-head" style="color:#D94E1F;">⚡ 双招合体（正式原题！）</div>
+        <div>共 108 只，<span class="hl-key">卖一半鸡</span> + <span class="hl-trap">买 12 鸭</span></div>
+        <div style="margin-top:6px;line-height:1.8;">
+          👉 用招式 1：<b>108 + 12 = 120</b><br>
+          👉 用招式 2：<b>120 ÷ 3 = 40</b>！
+        </div>
+      </div>
+    </div>
+  `;
+
+  let actionHTML = '';
+  if (state.fPhase === 0) {
+    actionHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">先出招式 2</span> 点按钮把“卖出一半鸡”切开，鸡变成 2 份！</div>
+        <button class="btn btn-secondary" id="fBtnCut">✂️ 施展招式 2：把鸡切成 2 份！</button>
+      </div>
+    `;
+  } else if (state.fPhase === 1) {
+    actionHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">再出招式 1</span> 点按钮把“买进 12 只鸭”补上去，凑齐整整齐齐 3 份！</div>
+        <button class="btn btn-primary" id="fBtnPatch">➕ 施展招式 1：买进 12 只鸭补齐！</button>
+      </div>
+    `;
+  } else {
+    actionHTML += `
+      <div class="seg-card ${state.fStep > 0 ? 'done-seg' : 'active-seg'}">
+        <div class="seg-header"><span class="seg-badge ${state.fStep > 0 ? 'green' : 'gold'}">第 1 步 · 招式 1 凑齐 3 份</span> 补进 12 只鸭后，整整齐齐 3 份一共多少只？</div>
+        <div class="calc-row">
+          <span>108 + 12 =</span>
+          <input type="number" class="num-input" id="f1ans" placeholder="?" ${state.fStep > 0 ? 'value="120" disabled' : ''} />
+          <span>（只）</span>
+          ${state.fStep === 0 ? `<button class="btn btn-secondary" id="f1btn" style="padding:7px 14px;font-size:14px;">检查</button>` : '<span style="color:#4BB543;">✔ 120 只正好是 3 份！</span>'}
+        </div>
+        <div class="feedback" id="f1fb"></div>
+      </div>
+    `;
+    if (state.fStep >= 1) {
+      actionHTML += `
+        <div class="seg-card ${state.fStep > 1 ? 'done-seg' : 'active-seg'}">
+          <div class="seg-header"><span class="seg-badge ${state.fStep > 1 ? 'green' : 'gold'}">第 2 步 · 招式 2 除以 3</span> 120 只对应 3 份，每 1 份是多少只？</div>
+          <div class="calc-row">
+            <span>120 ÷</span>
+            <input type="number" class="num-input" id="f2b" placeholder="几份" ${state.fStep > 1 ? 'value="3" disabled' : ''} />
+            <span>=</span>
+            <input type="number" class="num-input" id="f2ans" placeholder="?" ${state.fStep > 1 ? 'value="40" disabled' : ''} />
+            <span>（只）</span>
+            ${state.fStep === 1 ? `<button class="btn btn-secondary" id="f2btn" style="padding:7px 14px;font-size:14px;">检查</button>` : '<span style="color:#4BB543;">✔ 每 1 份 = 40 只！</span>'}
+          </div>
+          <div class="feedback" id="f2fb"></div>
+        </div>
+      `;
+    }
+    if (state.fStep >= 2) {
+      actionHTML += `
+        <div class="seg-card ${state.fStep > 2 ? 'done-seg' : 'active-seg'}">
+          <div class="seg-header"><span class="seg-badge ${state.fStep > 2 ? 'green' : 'pink'}">第 3 步 · 还原原来鸡和鸭</span> 原来鸡 = 2 份，原来鸭 = 1 份减 12（或 108 减鸡）：</div>
+          <div class="calc-row">
+            <span>🐔 原来鸡：</span>
+            <input type="number" class="num-input" id="f3a" placeholder="?" ${state.fStep > 2 ? 'value="80" disabled' : ''} />
+            <span>只，</span>
+            <span>🦆 原来鸭：</span>
+            <input type="number" class="num-input" id="f3b" placeholder="?" ${state.fStep > 2 ? 'value="28" disabled' : ''} />
+            <span>只</span>
+            ${state.fStep === 2 ? `<button class="btn btn-primary" id="f3btn" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 原题彻底破案！</span>'}
+          </div>
+          <div class="feedback ${state.fStep > 2 ? 'ok show' : ''}" id="f3fb">
+            ${state.fStep > 2 ? '🎉 神奇验算：80 + 28 = 108 只；卖一半鸡剩 40 只，买 12 只鸭变 28 + 12 = 40 只，一模一样！' : ''}
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  stage.innerHTML = `
+    <div class="mode-pill mode-merge">⚡ 第 3 关 · 双招合体（把招式 1 和招式 2 拼在一起！）</div>
+    <h2 class="level-title">🐥 破解正式原题：原来超级简单！</h2>
+    <div class="problem-box">${cfg.problemHTML}</div>
+    ${compareHTML}
+    ${renderDiagramAB(cfg, state.fPhase)}
+    ${actionHTML}
+    <div class="btn-row">
+      ${state.fStep > 2 ? `<button class="btn btn-primary" id="goL3Btn">🏆 原题秒杀！进入第 4 关（3组融合大闯关）→</button>` : ''}
+    </div>
+  `;
+
+  if (state.fPhase === 0) {
+    document.getElementById('fBtnCut').onclick = () => { playTone('ok'); state.fPhase = 1; render(); };
+  } else if (state.fPhase === 1) {
+    document.getElementById('fBtnPatch').onclick = () => {
+      playTone('ok'); burstConfetti('small', '⚡ 双招合体成功！整整齐齐 3 份！');
+      state.fPhase = 2; render();
+    };
+  } else {
+    if (state.fStep === 0) {
+      document.getElementById('f1btn').onclick = () => {
+        if (Number(document.getElementById('f1ans').value) === 120) {
+          playTone('ok'); burstConfetti('small', '✨ 招式 1 算对啦！'); state.fStep = 1; render();
+        } else {
+          playTone('err'); const fb = document.getElementById('f1fb');
+          fb.className = 'feedback err show'; fb.textContent = '💡 算一算：108 + 12 = 120 哦！';
+        }
+      };
+    }
+    if (state.fStep === 1) {
+      document.getElementById('f2btn').onclick = () => {
+        const b = Number(document.getElementById('f2b').value);
+        const ans = Number(document.getElementById('f2ans').value);
+        if (b === 3 && ans === 40) {
+          playTone('ok'); burstConfetti('small', '✨ 招式 2 算对啦！'); state.fStep = 2; render();
+        } else {
+          playTone('err'); const fb = document.getElementById('f2fb');
+          fb.className = 'feedback err show'; fb.textContent = '💡 用招式 2：鸡 2 份 + 鸭 1 份 = 3 份，120 ÷ 3 = 40！';
+        }
+      };
+    }
+    if (state.fStep === 2) {
+      document.getElementById('f3btn').onclick = () => {
+        const a = Number(document.getElementById('f3a').value);
+        const b = Number(document.getElementById('f3b').value);
+        const fb = document.getElementById('f3fb');
+        if (a === 80 && b === 28) {
+          playTone('win'); addStar('fusion_orig', 3); state.fPhase = 3; state.fStep = 3; state.completed[2] = true;
+          burstConfetti('big', '🏆 双招合体！完美破解鸡鸭原题！'); render();
+        } else if (a === 40) {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = '💡 40 只只是 1 份！原来鸡是 2 份：40 × 2 = 80 只哦！';
+        } else if (b === 40) {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = '💡 40 只鸭是买进 12 只后的！原来鸭是 40 - 12 = 28 只（或 108 - 80 = 28 只）！';
+        } else {
+          playTone('err'); fb.className = 'feedback err show';
+          fb.textContent = '💡 提示：1 份是 40 只，原来鸡 = 40 × 2，原来鸭 = 40 - 12！';
+        }
+      };
+    }
+    const goL3 = document.getElementById('goL3Btn');
+    if (goL3) goL3.onclick = () => {
+      state.currentLevel = 3; state.pairIndex = 0; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0; render();
+    };
+  }
+}
+
+// ================= Level 4: Fusion Alternating Practice (3 pairs) =================
+function renderLevelFusion(stage, lv) {
+  const pair = lv.pairs[state.pairIndex];
+  if (state.subPhase === 'example') {
+    const ex = pair.example;
+    const isAdd = ex.mode === 'add';
+    const newTotal = isAdd ? ex.total + ex.delta : ex.total - ex.delta;
+    const oneUnit = newTotal / 3;
+    const origA = oneUnit * 2;
+    const origB = isAdd ? oneUnit - ex.delta : oneUnit + ex.delta;
+    const opSign = isAdd ? '+' : '-';
+    const invSign = isAdd ? '-' : '+';
+
+    const steps = [
+      {
+        badge: '第 1 步 · 招式 1 凑整', badgeClass: 'gold',
+        title: isAdd ? `把${ex.verbB}的 ${ex.delta}${ex.unit}补进总数` : `把多出的 ${ex.delta}${ex.unit}从总数剪掉`,
+        eq: `${ex.total} ${opSign} ${ex.delta} = ${newTotal}（${ex.unit}）`,
+        exp: `凑出整整齐齐的 3 份！`
+      },
+      {
+        badge: '第 2 步 · 招式 2 除以 3', badgeClass: '',
+        title: `把 ${newTotal}${ex.unit}平均分成 3 份，算出 1 份`,
+        eq: `${newTotal} ÷ 3 = ${oneUnit}（${ex.unit}）`,
+        exp: `1 份就是${ex.nameA}的一半，也是变化后的${ex.nameB}。`
+      },
+      {
+        badge: '第 3 步 · 还原 + 验算', badgeClass: 'green',
+        title: `算出原来${ex.nameA}（2 份）和原来${ex.nameB}`,
+        eq: `${ex.nameA}：${oneUnit} × 2 = ${origA}（${ex.unit}）　　${ex.nameB}：${oneUnit} ${invSign} ${ex.delta} = ${origB}（${ex.unit}）`,
+        exp: `🔍 验算：${origA} + ${origB} = ${ex.total}${ex.unit}，完全正确！`
+      }
+    ];
+    const isLast = state.demoStep >= 2;
+
+    stage.innerHTML = `
+      ${renderPairBar(lv)}
+      <div class="mode-pill mode-merge">🎓 融合示范 (${state.pairIndex + 1}/3)</div>
+      <h2 class="level-title">${ex.title}</h2>
+      <div class="problem-box">${ex.problemHTML}</div>
+      ${renderDiagramAB(ex, isLast ? 3 : 2)}
+      ${steps.slice(0, state.demoStep + 1).map(s => `
+        <div class="seg-card demo-seg">
+          <div class="seg-header"><span class="seg-badge ${s.badgeClass}">${s.badge}</span> <span>${s.title}</span></div>
+          <div class="equation">${s.eq}</div>
+          <div style="font-size:14px;color:#5A4D44;margin-top:4px;">💡 ${s.exp}</div>
+        </div>
+      `).join('')}
+      ${isLast ? `<div class="secret-rule">${lv.rule}</div>` : ''}
+      <div class="btn-row">
+        ${!isLast
+          ? `<button class="btn btn-secondary" id="nextDemoBtn">👉 看下一步 (${state.demoStep + 2}/3)</button>`
+          : `<button class="btn btn-primary" id="startPrBtn">🔥 看懂啦！进入融合实战 ${state.pairIndex + 1} →</button>`}
+      </div>
+    `;
+    wirePairBar();
+    const nd = document.getElementById('nextDemoBtn');
+    if (nd) nd.onclick = () => { playTone('ok'); state.demoStep++; render(); };
+    const sp = document.getElementById('startPrBtn');
+    if (sp) sp.onclick = () => {
+      playTone('ok'); addStar(`ex3_${state.pairIndex}`, 1);
+      state.subPhase = 'practice'; state.prStage = pair.independent ? 1 : 0; render();
+    };
+  } else {
+    const pr = pair.practice;
+    const isAdd = pr.mode === 'add';
+    const newTotal = isAdd ? pr.total + pr.delta : pr.total - pr.delta;
+    const oneUnit = newTotal / 3;
+    const origA = oneUnit * 2;
+    const origB = isAdd ? oneUnit - pr.delta : oneUnit + pr.delta;
+    const expectedOp = isAdd ? '+' : '-';
+
+    let bodyHTML = '';
+    if (state.prStage === 0) {
+      bodyHTML = `
+        <div class="seg-card active-seg">
+          <div class="seg-header"><span class="seg-badge gold">先想再算</span> ${pr.choiceQ}</div>
+          <div class="choice-grid" id="prChoices">
+            ${pr.choices.map((c, i) => `
+              <button class="choice-btn" data-idx="${i}">
+                <span style="background:#F4EEFA;color:#6B3FA0;padding:2px 9px;border-radius:8px;">${['A','B','C'][i]}</span>
+                <span>${c.text}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="prChoiceFb"></div>
+        </div>
+      `;
+    } else {
+      bodyHTML += `
+        <div class="seg-card ${state.prStage > 1 ? 'done-seg' : 'active-seg'}">
+          <div class="seg-header"><span class="seg-badge ${state.prStage > 1 ? 'green' : 'gold'}">第 1 步 · 招式 1 凑齐 3 份</span> 算出新总数：</div>
           <div class="calc-row">
             <input type="number" class="num-input" id="p1a" placeholder="原总数" ${state.prStage > 1 ? `value="${pr.total}" disabled` : ''} />
             <select class="op-select" id="p1op" ${state.prStage > 1 ? 'disabled' : ''}>
@@ -1370,7 +1589,7 @@ function renderAltLevel(stage, lv) {
       if (state.prStage >= 2) {
         bodyHTML += `
           <div class="seg-card ${state.prStage > 2 ? 'done-seg' : 'active-seg'}">
-            <div class="seg-header"><span class="seg-badge ${state.prStage > 2 ? 'green' : 'gold'}">第 2 步 · 算 1 份</span> 把 ${newTotal} ${pr.unit}平均分成 3 份，每 1 份是多少？</div>
+            <div class="seg-header"><span class="seg-badge ${state.prStage > 2 ? 'green' : 'gold'}">第 2 步 · 招式 2 除以 3</span> 算出 1 份是多少：</div>
             <div class="calc-row">
               <input type="number" class="num-input" id="p2a" placeholder="新总数" ${state.prStage > 2 ? `value="${newTotal}" disabled` : ''} />
               <span>÷</span>
@@ -1378,7 +1597,7 @@ function renderAltLevel(stage, lv) {
               <span>=</span>
               <input type="number" class="num-input" id="p2ans" placeholder="?" ${state.prStage > 2 ? `value="${oneUnit}" disabled` : ''} />
               <span>（${pr.unit}）</span>
-              ${state.prStage === 2 ? `<button class="btn btn-secondary" id="p2btn" style="padding:7px 14px;font-size:14px;">检查第2步</button>` : `<span style="color:#4BB543;">✔ 1 份 = ${oneUnit} ${pr.unit}</span>`}
+              ${state.prStage === 2 ? `<button class="btn btn-secondary" id="p2btn" style="padding:7px 14px;font-size:14px;">检查第2步</button>` : `<span style="color:#4BB543;">✔ 1 份 = ${oneUnit}${pr.unit}</span>`}
             </div>
             <div class="feedback" id="p2fb"></div>
           </div>
@@ -1387,7 +1606,7 @@ function renderAltLevel(stage, lv) {
       if (state.prStage >= 3) {
         bodyHTML += `
           <div class="seg-card ${state.prStage > 3 ? 'done-seg' : 'active-seg'}">
-            <div class="seg-header"><span class="seg-badge ${state.prStage > 3 ? 'green' : 'pink'}">第 3 步 · 还原原来</span> 算出原来的${pr.nameA}（2 份）和${pr.nameB}：</div>
+            <div class="seg-header"><span class="seg-badge ${state.prStage > 3 ? 'green' : 'pink'}">第 3 步 · 还原原来</span> 算出原来${pr.nameA}（2 份）和原来${pr.nameB}：</div>
             <div class="calc-row">
               <span>${pr.emojiA} 原来${pr.nameA}：</span>
               <input type="number" class="num-input" id="p3a" placeholder="?" ${state.prStage > 3 ? `value="${origA}" disabled` : ''} />
@@ -1395,10 +1614,10 @@ function renderAltLevel(stage, lv) {
               <span>${pr.emojiB} 原来${pr.nameB}：</span>
               <input type="number" class="num-input" id="p3b" placeholder="?" ${state.prStage > 3 ? `value="${origB}" disabled` : ''} />
               <span>${pr.unit}</span>
-              ${state.prStage === 3 ? `<button class="btn btn-primary" id="p3btn" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美答对！</span>'}
+              ${state.prStage === 3 ? `<button class="btn btn-primary" id="p3btn" style="padding:7px 16px;font-size:14px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美通关！</span>'}
             </div>
             <div class="feedback ${state.prStage > 3 ? 'ok show' : ''}" id="p3fb">
-              ${state.prStage > 3 ? `🎉 验算满分：${origA} + ${origB} = ${pr.total} ${pr.unit}，${pr.nameA}一半是 ${oneUnit}，${pr.nameB}变化后也是 ${oneUnit}！` : ''}
+              ${state.prStage > 3 ? `🎉 验算满分：${origA} + ${origB} = ${pr.total}${pr.unit}，${pr.nameA}一半是 ${oneUnit}，${pr.nameB}变化后也是 ${oneUnit}！` : ''}
             </div>
           </div>
         `;
@@ -1406,24 +1625,23 @@ function renderAltLevel(stage, lv) {
     }
 
     const nextTxt = state.pairIndex < 2
-      ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组交替练习 →`
-      : (lv.id === 2 ? `🎉 第 3 关全通关！进入第 4 关（剪掉型变式）→` : `🏅 全部通关！领取建筑师奖状 →`);
+      ? `🌸 太棒啦！进入第 ${state.pairIndex + 2} 组融合练习 →`
+      : `🏅 全部通关！领取建筑师奖状 →`;
 
     stage.innerHTML = `
       ${renderPairBar(lv)}
       <div class="mode-pill ${pair.independent ? 'mode-independent' : 'mode-practice'}">
-        ${pair.independent ? '🌟 交替学习 (3/3) · 独立挑战（无选择题提示）' : `⚡ 交替学习 (${state.pairIndex + 1}/3) · 分步积木实战`}
+        ${pair.independent ? '🌟 融合挑战 (3/3) · 独立实战' : `⚡ 融合实战 (${state.pairIndex + 1}/3)`}
       </div>
-      <h2 class="level-title">${lv.emoji} ${pr.title}</h2>
+      <h2 class="level-title">${pr.title}</h2>
       <div class="problem-box">${pr.problemHTML}</div>
-      ${renderFullDiagram(pr, state.prStage > 3 ? 3 : (state.prStage >= 1 ? 2 : 1))}
+      ${renderDiagramAB(pr, state.prStage > 3 ? 3 : (state.prStage >= 1 ? 2 : 1))}
       ${bodyHTML}
       <div class="btn-row">
         <button class="btn btn-ghost" id="backExBtn">← 回看示范</button>
         ${state.prStage === 4 ? `<button class="btn btn-primary" id="nextPrBtn">${nextTxt}</button>` : ''}
       </div>
     `;
-
     wirePairBar();
     document.getElementById('backExBtn').onclick = () => { state.subPhase = 'example'; state.demoStep = 2; render(); };
 
@@ -1435,9 +1653,9 @@ function renderAltLevel(stage, lv) {
           const opt = pr.choices[Number(btn.dataset.idx)];
           btns.forEach(b => b.classList.remove('wrong', 'correct'));
           if (opt.ok) {
-            btn.classList.add('correct'); playTone('ok'); burstConfetti('small', '🌸 思路完全正确！');
+            btn.classList.add('correct'); playTone('ok'); burstConfetti('small', '🌸 双招配合太默契啦！');
             fb.className = 'feedback ok show'; fb.textContent = '🌟 ' + opt.tip;
-            setTimeout(() => { state.prStage = 1; render(); }, 850);
+            setTimeout(() => { state.prStage = 1; render(); }, 800);
           } else {
             btn.classList.add('wrong'); playTone('err');
             fb.className = 'feedback err show'; fb.textContent = '💡 ' + opt.tip;
@@ -1445,7 +1663,6 @@ function renderAltLevel(stage, lv) {
         };
       });
     }
-
     if (state.prStage === 1) {
       document.getElementById('p1btn').onclick = () => {
         const a = Number(document.getElementById('p1a').value);
@@ -1453,21 +1670,15 @@ function renderAltLevel(stage, lv) {
         const b = Number(document.getElementById('p1b').value);
         const ans = Number(document.getElementById('p1ans').value);
         const fb = document.getElementById('p1fb');
-        const validPair = (a === pr.total && b === pr.delta) || (isAdd && a === pr.delta && b === pr.total);
-        if (op === expectedOp && validPair && ans === newTotal) {
-          playTone('ok'); burstConfetti('small', '✨ 第 1 步凑齐 3 份啦！'); state.prStage = 2; render();
-        } else if (op !== expectedOp) {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = isAdd
-            ? `💡 看积木：${pr.nameB}是“${pr.verbB}${pr.delta}${pr.unit}”才补满 1 份，要用加法（+）哦！`
-            : `💡 看积木：${pr.nameB}是“${pr.verbB}${pr.delta}${pr.unit}”才变成 1 份，原来多出来了，要用减法（-）哦！`;
+        const okPair = (a === pr.total && b === pr.delta) || (isAdd && a === pr.delta && b === pr.total);
+        if (op === expectedOp && okPair && ans === newTotal) {
+          playTone('ok'); burstConfetti('small', '✨ 招式 1 凑齐 3 份啦！'); state.prStage = 2; render();
         } else {
           playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = `💡 提示：原总数 ${pr.total}，变化数 ${pr.delta}，算一算 ${pr.total} ${expectedOp} ${pr.delta} = ？`;
+          fb.textContent = `💡 提示：原总数 ${pr.total}，${pr.verbB} ${pr.delta}，算一算 ${pr.total} ${expectedOp} ${pr.delta} = ？`;
         }
       };
     }
-
     if (state.prStage === 2) {
       document.getElementById('p2btn').onclick = () => {
         const a = Number(document.getElementById('p2a').value);
@@ -1475,52 +1686,38 @@ function renderAltLevel(stage, lv) {
         const ans = Number(document.getElementById('p2ans').value);
         const fb = document.getElementById('p2fb');
         if (a === newTotal && b === 3 && ans === oneUnit) {
-          playTone('ok'); burstConfetti('small', '✨ 算出 1 份啦！'); state.prStage = 3; render();
-        } else if (b === 2) {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = `💡 记住升级后的区别哦！因为有“一半”，${pr.nameA}是 2 份 + ${pr.nameB}是 1 份 = 【3 份】，要除以 3！`;
+          playTone('ok'); burstConfetti('small', '✨ 招式 2 算出 1 份啦！'); state.prStage = 3; render();
         } else {
           playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = `💡 提示：把新总数 ${newTotal} 除以 3，${newTotal} ÷ 3 = ？`;
+          fb.textContent = `💡 提示：有“一半”是 3 份，用 ${newTotal} ÷ 3 = ？`;
         }
       };
     }
-
     if (state.prStage === 3) {
       document.getElementById('p3btn').onclick = () => {
         const a = Number(document.getElementById('p3a').value);
         const b = Number(document.getElementById('p3b').value);
         const fb = document.getElementById('p3fb');
         if (a === origA && b === origB) {
-          playTone('win'); addStar(`pr_${lv.id}_${state.pairIndex}`, 2);
-          state.completed[lv.id][state.pairIndex] = true; state.prStage = 4;
-          burstConfetti('big', state.pairIndex === 2 ? '🏆 本关三连胜大通关！' : '🎉 撒花庆祝！完全答对！');
+          playTone('win'); addStar(`pr3_${state.pairIndex}`, 2);
+          state.completed[3][state.pairIndex] = true; state.prStage = 4;
+          burstConfetti('big', state.pairIndex === 2 ? '🏆 全部大通关！太厉害啦！' : '🎉 撒花庆祝！答对啦！');
           render();
         } else if (a === oneUnit) {
           playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = `💡 ${oneUnit} 只是 1 份！原来的${pr.nameA}是 2 份：${oneUnit} × 2 = ${origA} 哦！`;
-        } else if (a === origA && b !== origB) {
-          playTone('err'); fb.className = 'feedback err show';
-          fb.textContent = `💡 ${pr.nameA}算对啦（${origA}）！原来一共 ${pr.total} ${pr.unit}，所以原来${pr.nameB}是 ${pr.total} - ${origA} = ？`;
+          fb.textContent = `💡 ${oneUnit} 是 1 份！原来的${pr.nameA}是 2 份：${oneUnit} × 2 = ${origA} 哦！`;
         } else {
           playTone('err'); fb.className = 'feedback err show';
           fb.textContent = `💡 提示：1 份是 ${oneUnit}，原来${pr.nameA} = ${oneUnit} × 2，原来${pr.nameB} = ${pr.total} - 原来${pr.nameA}！`;
         }
       };
     }
-
-    const nextPrBtn = document.getElementById('nextPrBtn');
-    if (nextPrBtn) {
-      nextPrBtn.onclick = () => {
-        if (state.pairIndex < 2) {
-          state.pairIndex++; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0;
-        } else {
-          state.currentLevel++; state.pairIndex = 0; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0;
-          if (state.currentLevel === 4) burstConfetti('big', '🏆 恭喜晋级超级积木小建筑师！');
-        }
-        render();
-      };
-    }
+    const nxt = document.getElementById('nextPrBtn');
+    if (nxt) nxt.onclick = () => {
+      if (state.pairIndex < 2) { state.pairIndex++; state.subPhase = 'example'; state.demoStep = 0; state.prStage = 0; }
+      else { state.currentLevel = 4; burstConfetti('big', '🏆 恭喜晋级超级积木小建筑师！'); }
+      render();
+    };
   }
 }
 
@@ -1528,22 +1725,22 @@ function renderAltLevel(stage, lv) {
 function renderCertificate(stage) {
   stage.innerHTML = `
     <div class="cert-card">
-      <div style="font-size:48px;">🧱🏆🌸</div>
+      <div style="font-size:48px;">🧩🏆🌸</div>
       <div class="cert-title">超级积木小建筑师奖状</div>
       <p style="font-size:16px;color:#7D7068;margin:4px 0;">兹证明小建筑师</p>
       <input class="cert-name-input" type="text" value="聪明小宝贝" aria-label="输入名字" />
-      <p style="font-size:16px;margin:8px 0 14px;">从“简版 2 份”一路升级到“原题 3 份”和“反向变式”，共赢得 <b>⭐ ${state.stars} 颗星星</b>！</p>
+      <p style="font-size:16px;margin:8px 0 14px;">先练成【招式 1】与【招式 2】，再双招合体攻克全部 <b>9 组交替实例</b>，共赢得 <b>⭐ ${state.stars} 颗星星</b>！</p>
       <div class="badge-row">
-        <div class="medal">🌱 简版 2 份大师</div>
-        <div class="medal">🔥 升级 3 份大师</div>
-        <div class="medal">➕ 补齐凑份大师</div>
-        <div class="medal">➖ 剪掉凑份大师</div>
+        <div class="medal">🌱 招式1：凑整大师</div>
+        <div class="medal">✂️ 招式2：一半3份大师</div>
+        <div class="medal">⚡ 双招合体破案王</div>
+        <div class="medal">🏆 融合变式全通关</div>
       </div>
       <div class="secret-rule" style="text-align:left;max-width:580px;margin:16px auto;">
-        📜 <b>我的“从简到难”万能心法（贴在书桌前）：</b><br>
-        1. <b>先凑齐整份</b>：买进/补进就<b>加</b>进总数；卖出/跑走就从总数<b>减</b>掉！<br>
-        2. <b>看清是几份</b>：没有“一半”就除以 <b>2</b>；有“卖出一半”就除以 <b>3</b>！<br>
-        3. <b>还原 + 验算</b>：有“一半”的要乘 2，另一个用总数减，最后放回题目验算！
+        📜 <b>我的“双招合体”万能心法（贴在书桌前）：</b><br>
+        1. <b>招式 1（先凑整）</b>：买进/补进就<b>加</b>进总数；卖出/拿走就从总数<b>减</b>掉！<br>
+        2. <b>招式 2（看份数）</b>：没有“一半”除以 <b>2</b>；有“卖出一半”除以 <b>3</b>！<br>
+        3. <b>还原 + 验算</b>：有“一半”的乘 2，另一个用总数减，最后放回原题验算！
       </div>
       <div class="btn-row" style="justify-content:center;">
         <button class="btn btn-secondary" onclick="burstConfetti('big','🌸 再撒一次花庆祝！')">🌸 再撒一次花</button>
@@ -1552,10 +1749,9 @@ function renderCertificate(stage) {
       </div>
     </div>
   `;
-
   document.getElementById('replayBtn').onclick = () => {
-    state.currentLevel = 0; state.l0Tab = 0; state.l0Patched = false; state.l0Step = 0; state.l0PrStep = 0;
-    state.l1Cut = false; state.l1Step = 0; state.pairIndex = 0; state.subPhase = 'example';
+    state.currentLevel = 0; state.pairIndex = 0; state.subPhase = 'example';
+    state.demoStep = 0; state.prStage = 0; state.fPhase = 0; state.fStep = 0;
     render();
   };
 }
