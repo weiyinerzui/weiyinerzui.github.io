@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D空间小眼睛：从零建立立体空间感</title>
+<style>
+  :root {
+    --bg: #FFF9F2;
+    --card: #FFFFFF;
+    --primary: #FF7B54;
+    --primary-dark: #E55B34;
+    --secondary: #4EA8DE;
+    --secondary-dark: #2B84BC;
+    --success: #4BB543;
+    --success-bg: #EBF9E9;
+    --warn: #F4A261;
+    --warn-bg: #FFF4E6;
+    --error: #E63946;
+    --error-bg: #FDECEF;
+    --purple: #9B72CF;
+    --purple-bg: #F4EEFA;
+    --text: #3D342F;
+    --muted: #7D7068;
+    --border: #F0E4D7;
+    --shadow: 0 8px 24px rgba(120, 85, 60, 0.08);
+    --radius: 20px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0; padding: 0;
+    font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.65;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 10% 10%, #FFE8D6 0%, transparent 25%),
+      radial-gradient(circle at 90% 85%, #E0F4FF 0%, transparent 28%);
+    overflow-x: hidden;
+  }
+
+  #confettiCanvas {
+    position: fixed; inset: 0; width: 100vw; height: 100vh;
+    pointer-events: none; z-index: 9999;
+  }
+
+  .praise-toast {
+    position: fixed; top: 18%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.6);
+    background: linear-gradient(135deg, #FF7B54, #FF6B9D);
+    color: #fff; font-size: 22px; font-weight: 900;
+    padding: 12px 28px; border-radius: 999px;
+    box-shadow: 0 12px 30px rgba(255, 107, 157, 0.38);
+    pointer-events: none; z-index: 10000; opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    white-space: nowrap;
+  }
+  .praise-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+  .app-container { max-width: 980px; margin: 0 auto; padding: 16px 14px 64px; }
+
+  /* Header */
+  .top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 14px 20px; box-shadow: var(--shadow); margin-bottom: 14px;
+    flex-wrap: wrap; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 46px; height: 46px; border-radius: 14px;
+    background: linear-gradient(135deg, #8ECAE6, #4EA8DE);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; box-shadow: 0 4px 10px rgba(78, 168, 222, 0.3);
+  }
+  .brand-title { font-size: 20px; font-weight: 800; margin: 0; }
+  .brand-sub { font-size: 13px; color: var(--muted); margin: 0; }
+  .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .star-badge {
+    background: #FFF6D6; border: 2px solid #FFD166; color: #9A6700;
+    font-weight: 800; padding: 6px 14px; border-radius: 999px; font-size: 15px;
+  }
+  .icon-btn {
+    background: #F7F1EB; border: none; border-radius: 12px; padding: 8px 12px;
+    cursor: pointer; font-size: 14px; color: var(--text); font-weight: 700;
+    transition: transform 0.15s, background 0.15s;
+  }
+  .icon-btn:hover { background: #EFE4D8; transform: translateY(-1px); }
+
+  /* 5-Stage Progress Nav */
+  .progress-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px;
+  }
+  .nav-step {
+    background: var(--card); border: 2px solid var(--border); border-radius: 15px;
+    padding: 9px 6px; text-align: center; cursor: pointer; transition: all 0.2s; position: relative;
+  }
+  .nav-step:hover { transform: translateY(-2px); border-color: #FFD0B8; }
+  .nav-step.active { border-color: var(--primary); background: #FFF3EC; box-shadow: 0 4px 12px rgba(255, 123, 84, 0.18); }
+  .nav-step.done { border-color: var(--success); background: var(--success-bg); }
+  .nav-step .step-emoji { font-size: 20px; display: block; margin-bottom: 2px; }
+  .nav-step .step-name { font-size: 12px; font-weight: 800; display: block; }
+  .nav-step .step-tag { font-size: 11px; color: var(--muted); display: block; margin-top: 2px; }
+  .nav-step.done::after {
+    content: "✓"; position: absolute; top: 5px; right: 6px;
+    background: var(--success); color: #fff; width: 16px; height: 16px;
+    border-radius: 50%; font-size: 10px; line-height: 16px; font-weight: 800;
+  }
+
+  /* Main Card */
+  .card {
+    background: var(--card); border: 2px solid var(--border); border-radius: var(--radius);
+    padding: 22px; box-shadow: var(--shadow); animation: fadeIn 0.25s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .mode-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 800; margin-bottom: 10px;
+  }
+  .pill-1 { background: #E3F2FD; color: #1565C0; }
+  .pill-2 { background: #FFF0E6; color: #D94E1F; }
+  .pill-3 { background: #EBF9E9; color: #1E6B18; }
+  .pill-4 { background: var(--purple-bg); color: #6B3FA0; }
+  .pill-5 { background: #FCE8F3; color: #AD1457; }
+
+  .level-title { font-size: 21px; font-weight: 900; margin: 0 0 10px; }
+
+  .story-box {
+    background: #FFFBF6; border: 2px dashed #F3C6A5; border-radius: 16px;
+    padding: 14px 16px; font-size: 16px; font-weight: 700; margin-bottom: 16px; line-height: 1.75;
+  }
+
+  /* Interactive 3D + 2D Workspace */
+  .workspace {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+    margin: 14px 0;
+  }
+
+  /* True CSS 3D Stage */
+  .stage-3d-wrap {
+    background: linear-gradient(180deg, #EFF7FF 0%, #FFFDF9 100%);
+    border: 2px solid #CFE5F7;
+    border-radius: 18px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    user-select: none;
+  }
+
+  .stage-3d-top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--secondary-dark);
+  }
+
+  .cube-counter {
+    background: #FFF3DC; border: 2px solid #FFD166; color: #9A5B00;
+    padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 900;
+  }
+
+  .viewport-3d {
+    width: 100%;
+    height: 270px;
+    perspective: 1800px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+    position: relative;
+  }
+  .viewport-3d:active { cursor: grabbing; }
+
+  .drag-hint {
+    position: absolute;
+    bottom: 6px;
+    right: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #8A7A6E;
+    background: rgba(255,255,255,0.85);
+    padding: 2px 8px;
+    border-radius: 8px;
+    pointer-events: none;
+  }
+
+  .scene-pivot {
+    position: relative;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .scene-pivot.dragging {
+    transition: none;
+  }
+
+  /* Floor base tiles in 3D */
+  .floor-tile {
+    position: absolute;
+    transform-style: preserve-3d;
+    border: 2px solid #D5C8BC;
+    background: rgba(240, 232, 222, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 800;
+    color: #9A8B7E;
+  }
+  .floor-tile.empty-tile {
+    background: transparent;
+    border: 1.5px dashed #E2D8CE;
+  }
+  .front-marker-3d {
+    position: absolute;
+    font-size: 13px;
+    font-weight: 900;
+    color: #D94E1F;
+    background: rgba(255, 240, 230, 0.92);
+    border: 2px solid #FFBE98;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  /* 3D Cube */
+  .cube3d {
+    position: absolute;
+    transform-style: preserve-3d;
+  }
+  .cube-face {
+    position: absolute;
+    border: 2px solid rgba(60, 40, 25, 0.35);
+    border-radius: 4px;
+    backface-visibility: visible;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: rgba(50, 35, 20, 0.65);
+  }
+
+  /* Camera Buttons */
+  .cam-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 8px;
+    width: 100%;
+  }
+  .cam-btn {
+    background: #fff;
+    border: 2px solid #CBE0F5;
+    border-radius: 12px;
+    padding: 7px 12px;
+    font-size: 13px;
+    font-weight: 800;
+    color: #1D4E89;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .cam-btn:hover { background: #E8F4FF; border-color: var(--secondary); transform: translateY(-1px); }
+  .cam-btn.cam-active {
+    background: var(--secondary);
+    border-color: var(--secondary-dark);
+    color: #fff;
+    box-shadow: 0 3px 10px rgba(78, 168, 222, 0.35);
+  }
+
+  /* Right Side: 2D Views + Blueprint Controls */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .view-box {
+    background: #F9FBFF;
+    border: 2px solid #D9ECFA;
+    border-radius: 16px;
+    padding: 12px 14px;
+    text-align: center;
+  }
+  .view-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: var(--secondary-dark);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .front-grid {
+    display: inline-grid;
+    gap: 4px;
+    padding: 6px;
+    background: #fff;
+    border-radius: 12px;
+    border: 2px solid #E3EFF9;
+  }
+  .f-cell {
+    width: 32px; height: 32px; border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900;
+  }
+  .f-empty { background: transparent; border: 1px dashed #ECECEC; }
+  .f-col-0 { background: #FFBE98; border: 2px solid #E57A44; color: #7C2D12; }
+  .f-col-1 { background: #9AD0F5; border: 2px solid #3B82F6; color: #1E3A8A; }
+  .f-col-2 { background: #A7E9AF; border: 2px solid #2E9E47; color: #14532D; }
+
+  .f-status-row { display: inline-grid; gap: 4px; margin-top: 6px; }
+  .f-status-cell {
+    width: 32px; font-size: 11px; font-weight: 900; text-align: center;
+    border-radius: 6px; padding: 2px 0;
+  }
+  .st-ok { background: var(--success-bg); color: #1E6B18; }
+  .st-bad { background: var(--error-bg); color: #A61C3C; }
+
+  /* Blueprint Top Pad */
+  .top-grid {
+    display: inline-grid; gap: 7px; padding: 8px;
+    background: #fff; border-radius: 14px; border: 2px solid #E3EFF9;
+  }
+  .t-cell {
+    width: 62px; height: 62px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    font-weight: 900; user-select: none; transition: all 0.15s;
+  }
+  .t-empty { background: #FAF8F5; border: 2px dashed #E5DDD5; color: #C8BCB0; font-size: 12px; }
+  .t-active { cursor: pointer; box-shadow: 0 3px 8px rgba(0,0,0,0.06); }
+  .t-active:hover { transform: translateY(-2px); filter: brightness(0.97); }
+  .t-active:active { transform: scale(0.96); }
+  .t-col-0 { background: #FFF0E6; border: 2px solid #F4976C; color: #9A3412; }
+  .t-col-1 { background: #EBF5FF; border: 2px solid #60A5FA; color: #1E40AF; }
+  .t-col-2 { background: #ECFDF3; border: 2px solid #4ADE80; color: #166534; }
+  .t-num { font-size: 22px; line-height: 1.1; }
+  .t-sub { font-size: 10px; opacity: 0.8; }
+
+  /* Task & Input Cards */
+  .seg-card {
+    background: #fff; border: 2px solid #E7DFD8; border-radius: 16px;
+    padding: 15px 17px; margin: 12px 0; transition: all 0.25s;
+  }
+  .seg-card.active-seg { border-color: var(--primary); background: #FFFBF8; }
+  .seg-card.done-seg { border-color: #9AD995; background: var(--success-bg); }
+  .seg-header {
+    font-size: 16px; font-weight: 900; margin-bottom: 8px;
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .seg-badge {
+    background: var(--secondary); color: #fff; padding: 2px 10px; border-radius: 999px; font-size: 12px;
+  }
+  .seg-badge.gold { background: #F59E0B; }
+  .seg-badge.green { background: var(--success); }
+  .seg-badge.pink { background: #E91E63; }
+
+  .calc-row {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: #FAF6F2; border: 2px solid var(--border); border-radius: 14px;
+    padding: 12px 14px; margin: 8px 0; font-size: 16px; font-weight: 800;
+  }
+  .num-input {
+    width: 72px; padding: 7px 8px; font-size: 19px; font-weight: 900; text-align: center;
+    border: 2px solid #D5C5B8; border-radius: 10px; outline: none; color: var(--text); background: #fff;
+  }
+  .num-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(255,123,84,0.18); }
+
+  .choice-grid { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 8px 0; }
+  .choice-btn {
+    text-align: left; background: #fff; border: 2px solid var(--border);
+    border-radius: 14px; padding: 11px 14px; font-size: 15px; font-weight: 700;
+    color: var(--text); cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .choice-btn:hover { border-color: var(--primary); background: #FFF8F4; }
+  .choice-btn.correct { border-color: var(--success); background: var(--success-bg); color: #1E6B18; }
+  .choice-btn.wrong { border-color: var(--error); background: var(--error-bg); color: #A61C3C; }
+
+  .feedback {
+    border-radius: 14px; padding: 11px 14px; margin-top: 10px;
+    font-size: 15px; font-weight: 700; display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: var(--success-bg); border: 2px solid #9AD995; color: #1E6B18; }
+  .feedback.err { background: var(--warn-bg); border: 2px solid #F7C59F; color: #9C4200; }
+
+  .secret-rule {
+    background: linear-gradient(135deg, #FFF7E0, #FFEED9);
+    border: 2px solid #FFD166; border-radius: 16px; padding: 13px 16px;
+    margin-top: 12px; font-size: 15px; font-weight: 700; color: #7A4B00;
+  }
+
+  .btn-row { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; justify-content: flex-end; }
+  .btn {
+    border: none; border-radius: 14px; padding: 11px 20px; font-size: 16px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 4px 12px rgba(255, 123, 84, 0.3); }
+  .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); }
+  .btn-secondary { background: var(--secondary); color: #fff; }
+  .btn-ghost { background: #F3ECE5; color: var(--text); }
+
+  /* Certificate */
+  .cert-card {
+    background: linear-gradient(180deg, #FFFDF5 0%, #FFF3DC 100%);
+    border: 6px double #F4A261; border-radius: 24px; padding: 32px 24px; text-align: center;
+  }
+  .cert-title { font-size: 28px; font-weight: 900; color: #D95D39; margin: 8px 0; }
+  .cert-name-input {
+    font-size: 22px; font-weight: 900; text-align: center; border: none;
+    border-bottom: 3px solid #FF7B54; background: transparent; color: #3D342F;
+    width: 180px; outline: none; margin: 6px 0 12px;
+  }
+  .badge-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin: 18px 0; }
+  .medal { background: #fff; border: 2px solid #FFD166; border-radius: 14px; padding: 10px 14px; font-size: 14px; font-weight: 800; color: #8A5A00; }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(40, 30, 20, 0.45);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 20px; max-width: 660px; width: 100%;
+    max-height: 85vh; overflow-y: auto; padding: 24px; box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  }
+  .modal h3 { margin-top: 0; color: var(--primary-dark); }
+  .modal ul { padding-left: 20px; }
+  .modal li { margin-bottom: 8px; }
+
+  @media (max-width: 780px) {
+    .workspace { grid-template-columns: 1fr; }
+    .progress-nav { grid-template-columns: repeat(3, 1fr); }
+    .card { padding: 16px 12px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confettiCanvas"></canvas>
+<div class="praise-toast" id="praiseToast">🌸 太棒啦！</div>
+
+<div class="app-container">
+  <!-- Header -->
+  <div class="top-bar">
+    <div class="brand">
+      <div class="brand-icon">👀</div>
+      <div>
+        <h1 class="brand-title">3D空间小眼睛：从零建立立体空间感</h1>
+        <p class="brand-sub">可自由旋转的真 3D 积木！先练视角 → 再玩单列躲猫猫 → 最后轻松秒杀原题！</p>
+      </div>
+    </div>
+    <div class="top-controls">
+      <div class="star-badge">⭐ <span id="starCount">0</span> 颗星</div>
+      <button class="icon-btn" id="soundToggle">🔊 音效开</button>
+      <button class="icon-btn" id="parentGuideBtn">👩‍🏫 家长指南</button>
+    </div>
+  </div>
+
+  <!-- 5-Stage Isolated Elements Navigation -->
+  <div class="progress-nav" id="progressNav">
+    <div class="nav-step active" data-level="0">
+      <span class="step-emoji">🔄</span>
+      <span class="step-name">第1关 旋转小眼睛</span>
+      <span class="step-tag">看懂前/上视角</span>
+    </div>
+    <div class="nav-step" data-level="1">
+      <span class="step-emoji">🙈</span>
+      <span class="step-name">第2关 单列躲猫猫</span>
+      <span class="step-tag">只看1列懂遮挡</span>
+    </div>
+    <div class="nav-step" data-level="2">
+      <span class="step-emoji">🧱</span>
+      <span class="step-name">第3关 双列拼一拼</span>
+      <span class="step-tag">2列各算各的</span>
+    </div>
+    <div class="nav-step" data-level="3">
+      <span class="step-emoji">🎯</span>
+      <span class="step-name">第4关 攻克课本原题</span>
+      <span class="step-tag">3列合体 11和8</span>
+    </div>
+    <div class="nav-step" data-level="4">
+      <span class="step-emoji">🏆</span>
+      <span class="step-name">第5关 空间小考官</span>
+      <span class="step-tag">独立变式巩固</span>
+    </div>
+  </div>
+
+  <div class="card" id="mainStage"></div>
+</div>
+
+<!-- Parent Guide Modal -->
+<div class="modal-backdrop" id="parentModal">
+  <div class="modal">
+    <h3>👩‍🏫 给爸爸妈妈的空间感培养指南（要素隔离效应）</h3>
+    <p>小学生做不出“三视图求最多/最少”，通常不是不会算加法，而是大脑里<strong>还没建立“3D 实体 ↔ 2D 投影”和“前后遮挡”的空间感</strong>。本游戏把空间感彻底拆成 5 个由浅入深的台阶：</p>
+    <ul>
+      <li><strong>第 1 关（只练视角转换）</strong>：用只有 4 块积木的小模型，让孩子亲手按<strong>“蹲下从前面看”</strong>和<strong>“飞到上面看”</strong>，亲眼看见 3D 积木平滑转成 2D 视图，建立空间投影直觉。</li>
+      <li><strong>第 2 关（只隔离 1 列：核心突破口！）</strong>：砍掉左右干扰，只留<strong>前后 2 个格子</strong>！让孩子把前排调成 3 层、后排调成 1/2/3 层，再点“蹲下从前面看”，<strong>亲眼见证后排积木如何被挡住消失</strong>，瞬间秒懂单列“最多=3+3，最少=3+1”！</li>
+      <li><strong>第 3 关（过渡到 2 列）</strong>：把单列本领复制到 2 列，体会“每一列互不干扰，算完一列再加另一列”。</li>
+      <li><strong>第 4 关（回到课本原题 3 列）</strong>：用刚学会的分列法，轻松拆解原题（橙列 6/4 + 蓝列 4/3 + 绿列 1/1 → 最多 11，最少 8），并且全程可自由拖动旋转 3D 检验。</li>
+      <li><strong>第 5 关（脱离辅助独立挑战）</strong>：先藏起 3D 模型让孩子在脑中想象，想不出来时可以点“偷看 3D”验证！</li>
+    </ul>
+    <p><strong>小贴士：</strong>如果家里有乐高或小魔方，也可以让孩子照着屏幕第 2 关亲手摆一摆，手眼联动效果翻倍！</p>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="closeModalBtn">明白啦，开始陪娃转一转！</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ================= Confetti & Flower Burst =================
+const confettiCanvas = document.getElementById('confettiCanvas');
+const cctx = confettiCanvas.getContext('2d');
+let particles = [];
+let animFrameId = null;
+
+function resizeCanvas() {
+  confettiCanvas.width = window.innerWidth;
+  confettiCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+const flowerEmojis = ['🌸', '🌺', '🌼', '⭐', '✨', '🎀', '🧊', '🎉'];
+const confettiColors = ['#FF7B54', '#FF6B9D', '#FFD166', '#4EA8DE', '#4BB543', '#B388EB', '#FF9F1C'];
+
+let toastTimer = null;
+function showPraise(text) {
+  const el = document.getElementById('praiseToast');
+  el.textContent = text || '🌸 太棒啦！';
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1400);
+}
+
+function spawnParticles(ox, oy, count, power) {
+  for (let i = 0; i < count; i++) {
+    const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.3;
+    const sp = (4 + Math.random() * 9) * power;
+    const isE = Math.random() < 0.44;
+    particles.push({
+      x: ox, y: oy, vx: Math.cos(a) * sp + (Math.random() - 0.5) * 3,
+      vy: Math.sin(a) * sp - Math.random() * 2, gravity: 0.22 + Math.random() * 0.12, drag: 0.985,
+      size: isE ? (18 + Math.random() * 14) : (7 + Math.random() * 7),
+      rotation: Math.random() * Math.PI * 2, rotSpeed: (Math.random() - 0.5) * 0.2,
+      color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+      emoji: isE ? flowerEmojis[Math.floor(Math.random() * flowerEmojis.length)] : null,
+      shape: Math.random() < 0.5 ? 'rect' : 'circle', alpha: 1, decay: 0.008 + Math.random() * 0.008
+    });
+  }
+}
+
+function burstConfetti(size = 'small', text = '') {
+  const w = confettiCanvas.width, h = confettiCanvas.height;
+  showPraise(text);
+  if (size === 'small') spawnParticles(w * 0.5, h * 0.42, 40, 0.95);
+  else {
+    spawnParticles(w * 0.2, h * 0.65, 55, 1.25);
+    spawnParticles(w * 0.8, h * 0.65, 55, 1.25);
+    setTimeout(() => spawnParticles(w * 0.5, h * 0.35, 50, 1.1), 220);
+  }
+  if (!animFrameId) animateConfetti();
+}
+
+function animateConfetti() {
+  cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.vx *= p.drag; p.vy = p.vy * p.drag + p.gravity;
+    p.x += p.vx; p.y += p.vy; p.rotation += p.rotSpeed; p.alpha -= p.decay;
+    if (p.alpha <= 0 || p.y > confettiCanvas.height + 40) { particles.splice(i, 1); continue; }
+    cctx.save(); cctx.globalAlpha = Math.max(0, p.alpha);
+    cctx.translate(p.x, p.y); cctx.rotate(p.rotation);
+    if (p.emoji) {
+      cctx.font = `${p.size}px serif`; cctx.textAlign = 'center'; cctx.textBaseline = 'middle';
+      cctx.fillText(p.emoji, 0, 0);
+    } else {
+      cctx.fillStyle = p.color;
+      if (p.shape === 'rect') cctx.fillRect(-p.size/2, -p.size/3, p.size, p.size*0.6);
+      else { cctx.beginPath(); cctx.arc(0, 0, p.size/2.2, 0, Math.PI*2); cctx.fill(); }
+    }
+    cctx.restore();
+  }
+  if (particles.length > 0) animFrameId = requestAnimationFrame(animateConfetti);
+  else { cctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height); animFrameId = null; }
+}
+
+// ================= Gentle Web Audio =================
+let soundEnabled = true;
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx = null;
+function playTone(type) {
+  if (!soundEnabled) return;
+  try {
+    if (!ctx) ctx = new AudioCtx();
+    const now = ctx.currentTime;
+    if (type === 'pop') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(480, now); o.frequency.exponentialRampToValueAtTime(660, now + 0.08);
+      g.gain.setValueAtTime(0.08, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+      o.start(now); o.stop(now + 0.1);
+    } else if (type === 'ok') {
+      [523.25, 659.25, 783.99].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + i * 0.08);
+        g.gain.setValueAtTime(0.11, now + i * 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.28);
+        o.start(now + i * 0.08); o.stop(now + i * 0.08 + 0.28);
+      });
+    } else if (type === 'err') {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = 'triangle'; o.connect(g); g.connect(ctx.destination);
+      o.frequency.setValueAtTime(280, now); o.frequency.setValueAtTime(220, now + 0.12);
+      g.gain.setValueAtTime(0.09, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      o.start(now); o.stop(now + 0.3);
+    } else if (type === 'win') {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'sine'; o.connect(g); g.connect(ctx.destination);
+        o.frequency.setValueAtTime(f, now + i * 0.09);
+        g.gain.setValueAtTime(0.12, now + i * 0.09);
+        g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.38);
+        o.start(now + i * 0.09); o.stop(now + i * 0.09 + 0.38);
+      });
+    }
+  } catch (e) {}
+}
+
+// ================= True CSS 3D Scene Builder =================
+const faceColors = [
+  { top: '#FFD5B8', front: '#FFA070', right: '#E57A44', left: '#E57A44', back: '#F48C59', bottom: '#D66935' }, // Col 0 Coral
+  { top: '#C7E6FE', front: '#7CC2F7', right: '#4B9CE2', left: '#4B9CE2', back: '#63B2EE', bottom: '#3A86C8' }, // Col 1 Sky
+  { top: '#C8F7CE', front: '#7CE38B', right: '#4BC461', left: '#4BC461', back: '#62D374', bottom: '#38A84C' }  // Col 2 Mint
+];
+
+// Global camera angles
+let camRotX = -28, camRotY = -32, camPreset = '3d';
+
+function buildCSS3DHTML(heights, cubeSize = 46) {
+  const R = heights.length;
+  const C = heights[0].length;
+  const S = cubeSize;
+  const H = S / 2;
+
+  let maxH = 1;
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) maxH = Math.max(maxH, heights[r][c]);
+
+  // Center offsets
+  const cx = (C - 1) * S / 2;
+  const cz = (R - 1) * S / 2;
+  const cyBase = (maxH * S) / 2; // vertical center
+
+  let html = '';
+
+  // Base floor tiles (at y = cyBase)
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      const tx = c * S - cx - H;
+      const tz = r * S - cz;
+      const isEmpty = heights[r][c] === 0;
+      html += `<div class="floor-tile ${isEmpty ? 'empty-tile' : ''}" style="
+        width:${S}px;height:${S}px;
+        transform: translate3d(${tx}px, ${cyBase - H}px, ${tz}px) rotateX(90deg);
+      ">${isEmpty ? '' : (r === 0 ? '后' : '前')}</div>`;
+    }
+  }
+
+  // Front label on floor
+  html += `<div class="front-marker-3d" style="
+    transform: translate3d(-44px, ${cyBase - 10}px, ${(R * S) / 2 + 24}px) rotateX(90deg);
+  ">👀 前面方向</div>`;
+
+  // Build every cube
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      const h = heights[r][c];
+      const pal = faceColors[c % faceColors.length];
+      for (let z = 0; z < h; z++) {
+        const tx = c * S - cx;
+        const ty = cyBase - (z + 0.5) * S;
+        const tz = r * S - cz;
+        const topLabel = (z === h - 1) ? h : '';
+        html += `
+          <div class="cube3d" style="transform: translate3d(${tx}px, ${ty}px, ${tz}px);">
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.front};transform:translateZ(${H}px);"></div>
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.back};transform:rotateY(180deg) translateZ(${H}px);"></div>
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.right};transform:rotateY(90deg) translateZ(${H}px);"></div>
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.left};transform:rotateY(-90deg) translateZ(${H}px);"></div>
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.top};transform:rotateX(90deg) translateZ(${H}px);">${topLabel}</div>
+            <div class="cube-face" style="width:${S}px;height:${S}px;margin-left:${-H}px;margin-top:${-H}px;background:${pal.bottom};transform:rotateX(-90deg) translateZ(${H}px);"></div>
+          </div>
+        `;
+      }
+    }
+  }
+
+  return `
+    <div class="viewport-3d" id="viewport3d">
+      <div class="scene-pivot" id="scenePivot" style="transform: rotateX(${camRotX}deg) rotateY(${camRotY}deg);">
+        ${html}
+      </div>
+      <div class="drag-hint">✋ 按住拖动可自由旋转 360°</div>
+    </div>
+  `;
+}
+
+function wire3DControls(onCamChange = null) {
+  const vp = document.getElementById('viewport3d');
+  const pivot = document.getElementById('scenePivot');
+  if (!vp || !pivot) return;
+
+  let dragging = false, lastX = 0, lastY = 0;
+
+  const start = (x, y) => {
+    dragging = true; lastX = x; lastY = y;
+    pivot.classList.add('dragging');
+    camPreset = 'free';
+    updateCamButtons();
+  };
+  const move = (x, y) => {
+    if (!dragging) return;
+    const dx = x - lastX, dy = y - lastY;
+    lastX = x; lastY = y;
+    camRotY += dx * 0.65;
+    camRotX = Math.max(-90, Math.min(15, camRotX - dy * 0.55));
+    pivot.style.transform = `rotateX(${camRotX}deg) rotateY(${camRotY}deg)`;
+  };
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    pivot.classList.remove('dragging');
+  };
+
+  vp.onmousedown = (e) => start(e.clientX, e.clientY);
+  window.onmousemove = (e) => move(e.clientX, e.clientY);
+  window.onmouseup = end;
+
+  vp.ontouchstart = (e) => { if (e.touches.length === 1) start(e.touches[0].clientX, e.touches[0].clientY); };
+  vp.ontouchmove = (e) => { if (e.touches.length === 1) { e.preventDefault(); move(e.touches[0].clientX, e.touches[0].clientY); } };
+  vp.ontouchend = end;
+
+  const setPreset = (preset, rx, ry) => {
+    camPreset = preset; camRotX = rx; camRotY = ry;
+    pivot.classList.remove('dragging');
+    pivot.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+    playTone('pop');
+    updateCamButtons();
+    if (onCamChange) onCamChange(preset);
+  };
+
+  const b3d = document.getElementById('cam3d');
+  const bFr = document.getElementById('camFront');
+  const bTp = document.getElementById('camTop');
+  if (b3d) b3d.onclick = () => setPreset('3d', -28, -32);
+  if (bFr) bFr.onclick = () => setPreset('front', 0, 0);
+  if (bTp) bTp.onclick = () => setPreset('top', -90, 0);
+  updateCamButtons();
+}
+
+function updateCamButtons() {
+  const map = { '3d': 'cam3d', 'front': 'camFront', 'top': 'camTop' };
+  Object.entries(map).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle('cam-active', camPreset === k);
+  });
+}
+
+function renderCamBarHTML() {
+  return `
+    <div class="cam-bar">
+      <button class="cam-btn ${camPreset === '3d' ? 'cam-active' : ''}" id="cam3d">🧊 3D立体视角</button>
+      <button class="cam-btn ${camPreset === 'front' ? 'cam-active' : ''}" id="camFront">👀 蹲下从前面看</button>
+      <button class="cam-btn ${camPreset === 'top' ? 'cam-active' : ''}" id="camTop">🦅 飞到上面看</button>
+    </div>
+  `;
+}
+
+// ================= Helper Views =================
+function sumGrid(g) { let s = 0; for (const r of g) for (const v of r) s += v; return s; }
+function getColMaxes(g) {
+  const C = g[0].length, res = Array(C).fill(0);
+  for (let c = 0; c < C; c++) for (let r = 0; r < g.length; r++) res[c] = Math.max(res[c], g[r][c]);
+  return res;
+}
+function calcMaxMin(front, top) {
+  const R = top.length, C = top[0].length;
+  let maxS = 0, minS = 0;
+  const maxG = Array.from({ length: R }, () => Array(C).fill(0));
+  const minG = Array.from({ length: R }, () => Array(C).fill(0));
+  for (let c = 0; c < C; c++) {
+    let peaked = false;
+    for (let r = 0; r < R; r++) {
+      if (top[r][c] === 1) {
+        maxG[r][c] = front[c]; maxS += front[c];
+        if (!peaked) { minG[r][c] = front[c]; minS += front[c]; peaked = true; }
+        else { minG[r][c] = 1; minS += 1; }
+      }
+    }
+  }
+  return { maxS, minS, maxG, minG };
+}
+
+function renderFrontHTML(front, curColMax = null) {
+  const maxH = Math.max(...front), C = front.length;
+  let cells = '';
+  for (let y = maxH; y >= 1; y--) {
+    for (let c = 0; c < C; c++) {
+      if (y <= front[c]) cells += `<div class="f-cell f-col-${c % 3}">${y === front[c] ? front[c] : ''}</div>`;
+      else cells += `<div class="f-cell f-empty"></div>`;
+    }
+  }
+  let st = '';
+  if (curColMax) {
+    st = `<div class="f-status-row" style="grid-template-columns:repeat(${C},32px);">` +
+      front.map((t, c) => `<div class="f-status-cell ${curColMax[c] === t ? 'st-ok' : 'st-bad'}">${curColMax[c] === t ? '✔' : curColMax[c] + '层'}</div>`).join('') + `</div>`;
+  }
+  return `<div class="front-grid" style="grid-template-columns:repeat(${C},32px);">${cells}</div>${st}`;
+}
+
+function renderTopPadHTML(top, heights, clickable = true, padId = 'topPad', showNum = true) {
+  const R = top.length, C = top[0].length;
+  let cells = '';
+  for (let r = 0; r < R; r++) {
+    for (let c = 0; c < C; c++) {
+      if (top[r][c] === 0) cells += `<div class="t-cell t-empty">空</div>`;
+      else {
+        const h = heights[r][c];
+        cells += `<div class="t-cell t-col-${c % 3} ${clickable ? 't-active' : ''}" data-r="${r}" data-c="${c}">
+          <span class="t-num">${showNum ? h : '?'}</span>
+          <span class="t-sub">${clickable ? (r === 0 ? '后排·点变高' : '前排·点变高') : (showNum ? h + '层' : '有地基')}</span>
+        </div>`;
+      }
+    }
+  }
+  return `<div class="top-grid" id="${padId}" style="grid-template-columns:repeat(${C},62px);">${cells}</div>`;
+}
+
+// ================= App State =================
+const state = {
+  level: 0, // 0..4, 5=cert
+  stars: 0,
+  starKeys: {},
+  done: [false, false, false, false, false],
+  // L0: Camera Rotation Intro
+  l0Step: 0, // 0: click Front & check height, 1: click Top & check footprint, 2: done
+  l0SeenFront: false, l0SeenTop: false,
+  // L1: Single-Column Hide & Seek (1 col x 2 rows)
+  l1Grid: [[1], [3]], // [back, front]
+  l1Step: 0, // 0: witness hiding, 1: max(6), 2: min(4), 3: mini practice (limit 2 -> max 4, min 3), 4: done
+  l1SawHide: false,
+  // L2: Two Columns (2 cols x 2 rows)
+  l2Idx: 0, // 0: [2,1], 1: [3,2]
+  l2Grid: [[2, 1], [1, 0]],
+  l2Solved: [false, false],
+  // L3: Original Textbook Problem (3 cols x 2 rows: [3,2,1])
+  l3Grid: [[3, 2, 1], [1, 1, 0]],
+  l3Step: 0, // 0: not unique, 1: max by col (6+4+1=11), 2: min by col (4+3+1=8), 3: done
+  // L4: Final Independent Challenge (2 puzzles)
+  l4Idx: 0,
+  l4Peek: false,
+  l4Solved: [false, false]
+};
+
+function addStar(k, n = 1) {
+  if (!state.starKeys[k]) {
+    state.starKeys[k] = true; state.stars += n;
+    document.getElementById('starCount').textContent = state.stars;
+  }
+}
+
+function updateNav() {
+  document.querySelectorAll('.nav-step').forEach((el, idx) => {
+    el.classList.remove('active', 'done');
+    if (state.done[idx]) el.classList.add('done');
+    if (state.level === idx) el.classList.add('active');
+  });
+}
+
+function render() {
+  updateNav();
+  const stage = document.getElementById('mainStage');
+  if (state.level === 0) renderLevel0(stage);
+  else if (state.level === 1) renderLevel1(stage);
+  else if (state.level === 2) renderLevel2(stage);
+  else if (state.level === 3) renderLevel3(stage);
+  else if (state.level === 4) renderLevel4(stage);
+  else renderCert(stage);
+}
+
+// ================= Level 1: Camera Rotation & Projection =================
+function renderLevel0(stage) {
+  const g = [[2, 1], [1, 0]]; // 4 cubes total
+  const front = [2, 1], top = [[1, 1], [1, 0]];
+
+  let taskHTML = '';
+  if (state.l0Step === 0) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">小任务 1 · 认识“前面视图”</span> 点一下蓝色按钮【👀 蹲下从前面看】，看看立体积木变成了什么样！</div>
+        <div class="choice-grid" id="l0c1">
+          <button class="choice-btn" data-ok="1"><span style="background:#E3F2FD;color:#1565C0;padding:2px 9px;border-radius:8px;">A</span> 左边橙色看到 2 层高，右边蓝色看到 1 层高</button>
+          <button class="choice-btn" data-ok="0"><span style="background:#E3F2FD;color:#1565C0;padding:2px 9px;border-radius:8px;">B</span> 左边看到 3 层高，右边看到 2 层高</button>
+        </div>
+        <div class="feedback" id="l0fb1"></div>
+      </div>
+    `;
+  } else if (state.l0Step === 1) {
+    taskHTML = `
+      <div class="seg-card done-seg"><div class="seg-header"><span class="seg-badge green">✔ 学会啦</span> 从前面看，只能看到每一列【最高】的那一层！</div></div>
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">小任务 2 · 认识“上面视图”</span> 现在点一下【🦅 飞到上面看】，像小鸟一样往下看，地面上占了几个格子？</div>
+        <div class="choice-grid" id="l0c2">
+          <button class="choice-btn" data-ok="0"><span style="background:#E3F2FD;color:#1565C0;padding:2px 9px;border-radius:8px;">A</span> 占了 4 个格子</button>
+          <button class="choice-btn" data-ok="1"><span style="background:#E3F2FD;color:#1565C0;padding:2px 9px;border-radius:8px;">B</span> 占了 3 个格子（橙色前后 2 格 + 蓝色 1 格），虽然一共有 4 块积木！</button>
+        </div>
+        <div class="feedback" id="l0fb2"></div>
+      </div>
+    `;
+  } else {
+    taskHTML = `
+      <div class="seg-card done-seg">
+        <div class="seg-header"><span class="seg-badge green">🎉 第 1 关通关！你已经拥有 3D 小眼睛啦！</span></div>
+        <div style="font-size:15px;font-weight:800;color:#1E6B18;">
+          记住刚才看到的神奇现象：<b>上面看 = 占地基的格子</b>；<b>前面看 = 每一列的最高高度</b>！
+        </div>
+      </div>
+    `;
+  }
+
+  stage.innerHTML = `
+    <div class="mode-pill pill-1">🔄 第 1 关 · 要素隔离 A：认识 3D 视角</div>
+    <h2 class="level-title">👀 动动手指转一转：3D 积木怎么变成平面图？</h2>
+    <div class="story-box">
+      先不做难题！先玩一玩这个只有 4 块积木的小城堡：你可以<b>按住积木自由拖动旋转</b>，也可以点下面的三个相机按钮，亲眼看看“前面看”和“上面看”长什么样！
+    </div>
+
+    <div class="workspace">
+      <div class="stage-3d-wrap">
+        <div class="stage-3d-top">
+          <span>🧊 可旋转 3D 小城堡</span>
+          <span class="cube-counter">一共 4 块积木</span>
+        </div>
+        ${buildCSS3DHTML(g, 52)}
+        ${renderCamBarHTML()}
+      </div>
+
+      <div class="side-panel">
+        <div class="view-box">
+          <div class="view-title"><span>👀 前面看到的样子</span><span>左2 右1</span></div>
+          ${renderFrontHTML(front)}
+        </div>
+        <div class="view-box">
+          <div class="view-title"><span>🦅 上面看到的样子（地基）</span><span>占 3 格</span></div>
+          ${renderTopPadHTML(top, g, false, 'l0top', true)}
+        </div>
+      </div>
+    </div>
+
+    ${taskHTML}
+    <div class="btn-row">
+      ${state.l0Step === 2 ? `<button class="btn btn-primary" id="goL1">🌸 太好玩了！进入第 2 关：单列躲猫猫 →</button>` : ''}
+    </div>
+  `;
+
+  wire3DControls();
+  if (state.l0Step === 0) {
+    document.querySelectorAll('#l0c1 .choice-btn').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.ok === '1') {
+          playTone('ok'); addStar('l0_1', 1); burstConfetti('small', '👀 看懂前面视图啦！');
+          state.l0Step = 1; render();
+        } else {
+          playTone('err'); b.classList.add('wrong');
+          const fb = document.getElementById('l0fb1'); fb.className = 'feedback err show';
+          fb.textContent = '💡 快点一下蓝色按钮【👀 蹲下从前面看】，数一数橙色有几层、蓝色有几层！';
+        }
+      };
+    });
+  } else if (state.l0Step === 1) {
+    document.querySelectorAll('#l0c2 .choice-btn').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.ok === '1') {
+          playTone('win'); addStar('l0_2', 1); state.l0Step = 2; state.done[0] = true;
+          burstConfetti('big', '🦅 看懂上面视图啦！第 1 关通关！'); render();
+        } else {
+          playTone('err'); b.classList.add('wrong');
+          const fb = document.getElementById('l0fb2'); fb.className = 'feedback err show';
+          fb.textContent = '💡 点一下【🦅 飞到上面看】，叠在一起的积木只占 1 个地基格子，数数一共占了几格？';
+        }
+      };
+    });
+  } else {
+    document.getElementById('goL1').onclick = () => {
+      camRotX = -26; camRotY = -36; camPreset = '3d';
+      state.level = 1; render();
+    };
+  }
+}
+
+// ================= Level 2: Single-Column Hide & Seek (Core Breakthrough!) =================
+function renderLevel1(stage) {
+  const isMiniPr = (state.l1Step === 3);
+  const limit = isMiniPr ? 2 : 3;
+  const front = [limit], top = [[1], [1]];
+  const grid = state.l1Grid;
+  const curMax = getColMaxes(grid);
+  const valid = curMax[0] === limit;
+  const total = sumGrid(grid);
+
+  let taskHTML = '';
+  if (state.l1Step === 0) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">神奇实验 · 躲猫猫</span> 现在前排有 3 块，后排有 1 块。点【👀 蹲下从前面看】，你还能看见后排那 1 块吗？</div>
+        <p style="margin:4px 0 10px;font-size:14px;font-weight:700;color:#5A4D44;">
+          👆 试着点右侧“后排格子”把它变成 <b>1、2、3</b>，每次再点【👀 蹲下从前面看】——哇！只要前面站着 3 层高个子，后面藏 1 块、2 块、3 块全都被挡住，从前面看一模一样！
+        </p>
+        <div class="calc-row">
+          <span>我亲眼看见后排被挡住的秘密啦！</span>
+          <button class="btn btn-primary" id="l1GotIt" style="padding:8px 16px;font-size:15px;">🙈 看懂躲猫猫啦！下一步 →</button>
+        </div>
+      </div>
+    `;
+  } else if (state.l1Step === 1) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">单列求【最多】</span> 这一列前后 2 个格子，前面看要 3 层高，【最多】能放几块积木？</div>
+        <div class="calc-row">
+          <span>两个格子全堆满到 3 层，最多：</span>
+          <input type="number" class="num-input" id="l1MaxIn" placeholder="?" />
+          <span>块</span>
+          <button class="btn btn-primary" id="l1MaxBtn" style="padding:7px 16px;font-size:14px;">检查</button>
+        </div>
+        <div class="feedback" id="l1fb1"></div>
+      </div>
+    `;
+  } else if (state.l1Step === 2) {
+    taskHTML = `
+      <div class="seg-card done-seg"><div class="seg-header"><span class="seg-badge green">✔ 单列最多 = 6 块</span>（3 + 3 = 6）</div></div>
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge pink">单列求【最少】</span> 同样这 2 个格子，前面看要 3 层高，【最少】需要几块积木？</div>
+        <p style="margin:4px 0 8px;font-size:14px;font-weight:700;color:#5A4D44;">💡 提示：1 个格子顶到 3 层，另一个格子最少要放 <b>1</b> 块（如果放 0 块，上面看地基就空啦）！</p>
+        <div class="calc-row">
+          <span>1 个放 3，另 1 个放 1，最少：</span>
+          <input type="number" class="num-input" id="l1MinIn" placeholder="?" />
+          <span>块</span>
+          <button class="btn btn-primary" id="l1MinBtn" style="padding:7px 16px;font-size:14px;">检查</button>
+        </div>
+        <div class="feedback" id="l1fb2"></div>
+      </div>
+    `;
+  } else if (state.l1Step === 3) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">小试牛刀 · 换个高度！</span> 如果这 1 列前后 2 个格子，前面看只要 <b>2 层高</b>，最多和最少各几块？</div>
+        <div class="calc-row">
+          <span>⬆️ 最多：</span><input type="number" class="num-input" id="l1pMax" placeholder="?" /><span>块，</span>
+          <span>⬇️ 最少：</span><input type="number" class="num-input" id="l1pMin" placeholder="?" /><span>块</span>
+          <button class="btn btn-primary" id="l1pBtn" style="padding:7px 16px;font-size:14px;">提交答案</button>
+        </div>
+        <div class="feedback" id="l1fb3"></div>
+      </div>
+    `;
+  } else {
+    taskHTML = `
+      <div class="seg-card done-seg">
+        <div class="seg-header"><span class="seg-badge green">🏆 超级突破！你彻底悟透“单列躲猫猫”啦！</span></div>
+        <div style="font-size:15px;font-weight:800;color:#1E6B18;">
+          不管题目有多少列，每一列都是刚才这个小游戏：<br>
+          ⬆️ <b>最多</b> = 每个地基格子都放满最高层；<br>
+          ⬇️ <b>最少</b> = 1 个格子放最高层，同列其余格子全放 1！
+        </div>
+      </div>
+    `;
+  }
+
+  stage.innerHTML = `
+    <div class="mode-pill pill-2">🙈 第 2 关 · 要素隔离 B：只看 1 列懂“躲猫猫”</div>
+    <h2 class="level-title">🙈 为什么后面藏得住积木？只看 1 列秒懂！</h2>
+    <div class="story-box">
+      ${isMiniPr ? '换个高度考考你：还是只有 <b>1 列（前后 2 个格子）</b>，这次前面看只要 <b>2 层高</b>！' : '先把左右两边全藏起来！现在只有 <b>1 列（前排 + 后排共 2 个格子）</b>，要求从前面看是 <b>3 层高</b>。'}
+    </div>
+
+    <div class="workspace">
+      <div class="stage-3d-wrap">
+        <div class="stage-3d-top">
+          <span>🧊 单列 3D 实验室（转到侧面和前面对比看！）</span>
+          <span class="cube-counter">当前共 ${total} 块</span>
+        </div>
+        ${buildCSS3DHTML(grid, 56)}
+        ${renderCamBarHTML()}
+      </div>
+
+      <div class="side-panel">
+        <div class="view-box">
+          <div class="view-title">
+            <span>👀 前面视图要求：${limit} 层</span>
+            <span style="color:${valid ? '#1E6B18' : '#A61C3C'};">${valid ? '✅ 符合' : '⚠️ 不够高'}</span>
+          </div>
+          ${renderFrontHTML(front, curMax)}
+        </div>
+        <div class="view-box">
+          <div class="view-title"><span>🗺️ 上面视图（点格子调高度）</span><span>只有 1 列</span></div>
+          ${renderTopPadHTML(top, grid, true, 'l1top', true)}
+        </div>
+      </div>
+    </div>
+
+    ${taskHTML}
+    <div class="btn-row">
+      ${state.l1Step === 4 ? `<button class="btn btn-primary" id="goL2">🧱 招式练成！进入第 3 关：双列拼一拼 →</button>` : ''}
+    </div>
+  `;
+
+  wire3DControls();
+  document.querySelectorAll('#l1top .t-active').forEach(cell => {
+    cell.onclick = () => {
+      const r = Number(cell.dataset.r);
+      state.l1Grid[r][0] = (state.l1Grid[r][0] % limit) + 1;
+      playTone('pop'); render();
+    };
+  });
+
+  if (state.l1Step === 0) {
+    document.getElementById('l1GotIt').onclick = () => {
+      playTone('ok'); burstConfetti('small', '🙈 发现遮挡秘密啦！'); state.l1Step = 1; render();
+    };
+  } else if (state.l1Step === 1) {
+    document.getElementById('l1MaxBtn').onclick = () => {
+      if (Number(document.getElementById('l1MaxIn').value) === 6) {
+        playTone('ok'); addStar('l1_max', 1); burstConfetti('small', '⬆️ 单列最多 6 块对啦！');
+        state.l1Grid = [[3], [3]]; state.l1Step = 2; render();
+      } else {
+        playTone('err'); const fb = document.getElementById('l1fb1');
+        fb.className = 'feedback err show'; fb.textContent = '💡 把前排和后排都点成 3，数一数 3 + 3 = ？';
+      }
+    };
+  } else if (state.l1Step === 2) {
+    document.getElementById('l1MinBtn').onclick = () => {
+      if (Number(document.getElementById('l1MinIn').value) === 4) {
+        playTone('ok'); addStar('l1_min', 1); burstConfetti('small', '⬇️ 单列最少 4 块对啦！');
+        state.l1Grid = [[1], [2]]; state.l1Step = 3; render();
+      } else {
+        playTone('err'); const fb = document.getElementById('l1fb2');
+        fb.className = 'feedback err show'; fb.textContent = '💡 前排 3 块，后排最少留 1 块占住地基，3 + 1 = ？';
+      }
+    };
+  } else if (state.l1Step === 3) {
+    document.getElementById('l1pBtn').onclick = () => {
+      const mx = Number(document.getElementById('l1pMax').value);
+      const mn = Number(document.getElementById('l1pMin').value);
+      if (mx === 4 && mn === 3) {
+        playTone('win'); addStar('l1_pr', 2); state.l1Step = 4; state.done[1] = true;
+        burstConfetti('big', '🏆 第 2 关全通关！单列秘诀完全掌握！'); render();
+      } else {
+        playTone('err'); const fb = document.getElementById('l1fb3');
+        fb.className = 'feedback err show'; fb.textContent = '💡 最多 = 2 + 2 = 4 块；最少 = 2 + 1 = 3 块，再试试！';
+      }
+    };
+  } else {
+    document.getElementById('goL2').onclick = () => {
+      camRotX = -28; camRotY = -32; camPreset = '3d';
+      state.level = 2; state.l2Idx = 0; state.l2Grid = [[2, 1], [1, 0]]; render();
+    };
+  }
+}
+
+// ================= Level 3: Two Columns Bridge (2 cols x 2 rows) =================
+const l2Puzzles = [
+  { name: '双列热身 1', front: [2, 1], top: [[1, 1], [1, 0]], note: '橙列有 2 格（限高2），蓝列只有 1 格（限高1）！各算各的再相加！' },
+  { name: '双列热身 2', front: [3, 2], top: [[1, 1], [1, 1]], note: '橙列有 2 格（限高3），蓝列也有 2 格（限高2）！每列用单列法算完再相加！' }
+];
+
+function renderLevel2(stage) {
+  const pz = l2Puzzles[state.l2Idx];
+  const st = calcMaxMin(pz.front, pz.top);
+  const curMax = getColMaxes(state.l2Grid);
+  const valid = pz.front.every((f, i) => curMax[i] === f);
+  const total = sumGrid(state.l2Grid);
+  const solved = state.l2Solved[state.l2Idx];
+
+  stage.innerHTML = `
+    <div class="mode-pill pill-3">🧱 第 3 关 · 从 1 列过渡到 2 列（${state.l2Idx + 1}/2）</div>
+    <h2 class="level-title">🧱 ${pz.name}：两列各算各的，互不干扰！</h2>
+    <div class="story-box">
+      ${pz.note} 你可以先点上面视图的彩色格子搭出 3D 效果，也可以转到【👀 蹲下从前面看】检查！
+    </div>
+
+    <div class="workspace">
+      <div class="stage-3d-wrap">
+        <div class="stage-3d-top">
+          <span>🧊 双列 3D 试搭区</span>
+          <span class="cube-counter">当前共 ${total} 块</span>
+        </div>
+        ${buildCSS3DHTML(state.l2Grid, 50)}
+        ${renderCamBarHTML()}
+      </div>
+
+      <div class="side-panel">
+        <div class="view-box">
+          <div class="view-title"><span>👀 前面视图</span><span style="color:${valid ? '#1E6B18' : '#A61C3C'};">${valid ? '✅ 达标' : '继续调高'}</span></div>
+          ${renderFrontHTML(pz.front, curMax)}
+        </div>
+        <div class="view-box">
+          <div class="view-title"><span>🗺️ 上面视图（点格子变高）</span><span>同色 = 同一列</span></div>
+          ${renderTopPadHTML(pz.top, state.l2Grid, !solved, 'l2top', true)}
+        </div>
+      </div>
+    </div>
+
+    <div class="seg-card ${solved ? 'done-seg' : 'active-seg'}">
+      <div class="seg-header"><span class="seg-badge ${solved ? 'green' : 'gold'}">✍️ 按列算出最多和最少</span></div>
+      <div class="calc-row">
+        <span>⬆️ 最多：</span><input type="number" class="num-input" id="l2Max" placeholder="?" ${solved ? `value="${st.maxS}" disabled` : ''} /><span>个，</span>
+        <span>⬇️ 最少：</span><input type="number" class="num-input" id="l2Min" placeholder="?" ${solved ? `value="${st.minS}" disabled` : ''} /><span>个</span>
+        ${!solved ? `<button class="btn btn-primary" id="l2Chk" style="padding:8px 16px;font-size:15px;">检查答案</button>` : '<span style="color:#4BB543;">✔ 完美答对！</span>'}
+      </div>
+      <div class="feedback ${solved ? 'ok show' : ''}" id="l2Fb">
+        ${solved ? `🎉 太棒啦！最多 ${st.maxS} 个，最少 ${st.minS} 个！` : ''}
+      </div>
+    </div>
+
+    <div class="btn-row">
+      ${solved ? `<button class="btn btn-primary" id="l2Next">${state.l2Idx === 0 ? '🌸 再来一题双列巩固 →' : '🎯 双列全通关！现在去攻克课本原题 →'}</button>` : ''}
+    </div>
+  `;
+
+  wire3DControls();
+  if (!solved) {
+    document.querySelectorAll('#l2top .t-active').forEach(cell => {
+      cell.onclick = () => {
+        const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+        state.l2Grid[r][c] = (state.l2Grid[r][c] % pz.front[c]) + 1;
+        playTone('pop'); render();
+      };
+    });
+    document.getElementById('l2Chk').onclick = () => {
+      const mx = Number(document.getElementById('l2Max').value);
+      const mn = Number(document.getElementById('l2Min').value);
+      const fb = document.getElementById('l2Fb');
+      if (mx === st.maxS && mn === st.minS) {
+        playTone('win'); addStar('l2_' + state.l2Idx, 2);
+        state.l2Solved[state.l2Idx] = true;
+        if (state.l2Solved.every(Boolean)) state.done[2] = true;
+        burstConfetti('big', state.l2Idx === 1 ? '🏆 双列全通关！准备挑战原题！' : '🌸 双列热身成功！');
+        render();
+      } else {
+        playTone('err'); fb.className = 'feedback err show';
+        fb.textContent = '💡 分列算一算：把橙列算完，再算蓝列，最后把两列加起来！最多 = 全填最高，最少 = 每列 1 个最高 + 其余填 1！';
+      }
+    };
+  } else {
+    document.getElementById('l2Next').onclick = () => {
+      if (state.l2Idx === 0) {
+        state.l2Idx = 1; state.l2Grid = [[3, 2], [1, 1]]; render();
+      } else {
+        camRotX = -28; camRotY = -32; camPreset = '3d';
+        state.level = 3; render();
+      }
+    };
+  }
+}
+
+// ================= Level 4: Original Textbook Problem (3 cols: [3, 2, 1]) =================
+function renderLevel3(stage) {
+  const front = [3, 2, 1], top = [[1, 1, 1], [1, 1, 0]];
+  const curMax = getColMaxes(state.l3Grid);
+  const valid = front.every((f, i) => curMax[i] === f);
+  const total = sumGrid(state.l3Grid);
+
+  let taskHTML = '';
+  if (state.l3Step === 0) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">原题第 1 问</span> 这样的几何体只有一种吗？</div>
+        <div class="calc-row">
+          <span>用刚才第 2 关学的“躲猫猫”想一想：</span>
+          <button class="cam-btn" id="o1Yes">只有一种</button>
+          <button class="cam-btn" id="o1No" style="border-color:var(--primary);color:var(--primary-dark);">不止一种（橙列和蓝列都能藏积木！）</button>
+        </div>
+        <div class="feedback" id="l3fb0"></div>
+      </div>
+    `;
+  } else if (state.l3Step === 1) {
+    taskHTML = `
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge gold">原题第 2 问 · 分列算【最多】</span> 每列全部堆满到最高限高！</div>
+        <div class="calc-row">
+          <span>🟠 橙列(3+3)=6　+　🔵 蓝列(2+2)=4　+　🟢 绿列(1)=1　→　最多：</span>
+          <input type="number" class="num-input" id="l3MaxIn" placeholder="?" />
+          <span>个</span>
+          <button class="btn btn-primary" id="l3MaxBtn" style="padding:7px 16px;font-size:14px;">检查</button>
+        </div>
+        <div class="feedback" id="l3fb1"></div>
+      </div>
+    `;
+  } else if (state.l3Step === 2) {
+    taskHTML = `
+      <div class="seg-card done-seg"><div class="seg-header"><span class="seg-badge green">✔ 最多 = 11 个</span>（6 + 4 + 1 = 11）</div></div>
+      <div class="seg-card active-seg">
+        <div class="seg-header"><span class="seg-badge pink">原题第 3 问 · 分列算【最少】</span> 每列只留 1 个高个子，同列其余全放 1！</div>
+        <div class="calc-row">
+          <span>🟠 橙列(3+1)=4　+　🔵 蓝列(2+1)=3　+　🟢 绿列(1)=1　→　最少：</span>
+          <input type="number" class="num-input" id="l3MinIn" placeholder="?" />
+          <span>个</span>
+          <button class="btn btn-primary" id="l3MinBtn" style="padding:7px 16px;font-size:14px;">提交答案</button>
+        </div>
+        <div class="feedback" id="l3fb2"></div>
+      </div>
+    `;
+  } else {
+    taskHTML = `
+      <div class="seg-card done-seg">
+        <div class="seg-header"><span class="seg-badge green">🏆 课本原题彻底攻克！是不是发现超级简单啦？</span></div>
+        <div style="font-size:15px;font-weight:800;color:#1E6B18;">
+          ① 不止一种搭法；② 最多需要 <b>11 个</b>；③ 最少需要 <b>8 个</b>！<br>
+          快点上面 3D 区的【一键搭最多】和【一键搭最少】，自由旋转欣赏你的作品吧！
+        </div>
+      </div>
+    `;
+  }
+
+  stage.innerHTML = `
+    <div class="mode-pill pill-4">🎯 第 4 关 · 3 列合体：攻克课本原题！</div>
+    <h2 class="level-title">🎯 回到课本原题：原来就是 3 个“单列躲猫猫”！</h2>
+    <div class="story-box">
+      用若干个相同的小正方体搭成一个几何体，使它从<b>前面</b>和<b>上面</b>看到的图形如下图所示。这样的几何体只有一种吗？最多需要多少个？最少需要多少个？
+    </div>
+
+    <div class="workspace">
+      <div class="stage-3d-wrap">
+        <div class="stage-3d-top">
+          <span>🧊 原题真 3D 立体模型（可自由旋转）</span>
+          <span class="cube-counter">当前共 ${total} 个</span>
+        </div>
+        ${buildCSS3DHTML(state.l3Grid, 46)}
+        ${renderCamBarHTML()}
+        <div class="cam-bar" style="margin-top:6px;">
+          <button class="cam-btn" id="l3AutoMax">⬆️ 一键搭“最多” (11个)</button>
+          <button class="cam-btn" id="l3AutoMin">⬇️ 一键搭“最少” (8个)</button>
+        </div>
+      </div>
+
+      <div class="side-panel">
+        <div class="view-box">
+          <div class="view-title"><span>👀 前面视图 (3-2-1)</span><span style="color:${valid ? '#1E6B18' : '#A61C3C'};">${valid ? '✅ 符合' : '调一调'}</span></div>
+          ${renderFrontHTML(front, curMax)}
+        </div>
+        <div class="view-box">
+          <div class="view-title"><span>🗺️ 上面视图（点格子变高）</span><span>3 列拼一起</span></div>
+          ${renderTopPadHTML(top, state.l3Grid, true, 'l3top', true)}
+        </div>
+      </div>
+    </div>
+
+    ${taskHTML}
+    <div class="btn-row">
+      ${state.l3Step === 3 ? `<button class="btn btn-primary" id="goL4">🏆 进入第 5 关：空间小考官（2题独立巩固）→</button>` : ''}
+    </div>
+  `;
+
+  wire3DControls();
+  document.querySelectorAll('#l3top .t-active').forEach(cell => {
+    cell.onclick = () => {
+      const r = Number(cell.dataset.r), c = Number(cell.dataset.c);
+      state.l3Grid[r][c] = (state.l3Grid[r][c] % front[c]) + 1;
+      playTone('pop'); render();
+    };
+  });
+  document.getElementById('l3AutoMax').onclick = () => { state.l3Grid = [[3,2,1],[3,2,0]]; playTone('ok'); render(); };
+  document.getElementById('l3AutoMin').onclick = () => { state.l3Grid = [[3,2,1],[1,1,0]]; playTone('ok'); render(); };
+
+  if (state.l3Step === 0) {
+    document.getElementById('o1Yes').onclick = () => {
+      playTone('err'); const fb = document.getElementById('l3fb0');
+      fb.className = 'feedback err show'; fb.textContent = '💡 试试把橙列前排从 1 点成 2 或 3，再点【蹲下从前面看】，是不是完全一样？所以不止一种！';
+    };
+    document.getElementById('o1No').onclick = () => {
+      playTone('ok'); addStar('l3_0', 1); burstConfetti('small', '✨ 第 1 问答对啦！'); state.l3Step = 1; render();
+    };
+  } else if (state.l3Step === 1) {
+    document.getElementById('l3MaxBtn').onclick = () => {
+      if (Number(document.getElementById('l3MaxIn').value) === 11) {
+        playTone('ok'); addStar('l3_1', 1); burstConfetti('small', '⬆️ 最多 11 个完全正确！');
+        state.l3Grid = [[3,2,1],[3,2,0]]; state.l3Step = 2; render();
+      } else {
+        playTone('err'); const fb = document.getElementById('l3fb1');
+        fb.className = 'feedback err show'; fb.textContent = '💡 算一算：6 + 4 + 1 = ？';
+      }
+    };
+  } else if (state.l3Step === 2) {
+    document.getElementById('l3MinBtn').onclick = () => {
+      if (Number(document.getElementById('l3MinIn').value) === 8) {
+        playTone('win'); addStar('l3_2', 2); state.l3Step = 3; state.done[3] = true;
+        state.l3Grid = [[3,2,1],[1,1,0]];
+        burstConfetti('big', '🏆 课本原题完美破案！你太厉害啦！'); render();
+      } else {
+        playTone('err'); const fb = document.getElementById('l3fb2');
+        fb.className = 'feedback err show'; fb.textContent = '💡 算一算：4 + 3 + 1 = ？';
+      }
+    };
+  } else {
+    document.getElementById('goL4').onclick = () => {
+      state.level = 4; state.l4Idx = 0; state.l4Peek = false; render();
+    };
+  }
+}
+
+// ================= Level 5: Independent Boss Exam (2 puzzles, optional 3D peek) =================
+const l4Puzzles = [
+  { name: '毕业考第 1 题', front: [2, 3, 1], top: [[1, 1, 1], [1, 0, 1]] },
+  { name: '毕业考第 2 题', front: [3, 1, 2], top: [[1, 1, 1], [1, 1, 0]] }
+];
+
+function renderLevel4(stage) {
+  const pz = l4Puzzles[state.l4Idx];
+  const st = calcMaxMin(pz.front, pz.top);
+  const solved = state.l4Solved[state.l4Idx];
+  const show3D = state.l4Peek || solved;
+
+  stage.innerHTML = `
+    <div class="mode-pill pill-5">🏆 第 5 关 · 空间小考官（${state.l4Idx + 1}/2）</div>
+    <h2 class="level-title">🧠 ${pz.name}：先在脑海里搭积木！</h2>
+    <div class="story-box">
+      现在不靠手摆，试着用<b>“分列标数法”</b>直接算出下面几何体最多和最少需要多少个小正方体！（如果实在想象不出来，可以点右边的“偷看 3D”帮忙哦！）
+    </div>
+
+    <div class="workspace">
+      <div class="side-panel">
+        <div class="view-box">
+          <div class="view-title"><span>👀 前面视图（每列限高）</span><span>${pz.front.join(' - ')}</span></div>
+          ${renderFrontHTML(pz.front)}
+        </div>
+        <div class="view-box">
+          <div class="view-title"><span>🗺️ 上面视图（地基）</span><span>按列标数</span></div>
+          ${renderTopPadHTML(pz.top, solved ? st.maxG : st.minG, false, 'l4top', solved)}
+        </div>
+      </div>
+
+      <div class="stage-3d-wrap">
+        ${show3D ? `
+          <div class="stage-3d-top">
+            <span>🧊 3D 辅助视角（最少搭法示范）</span>
+            <span class="cube-counter">最少 ${st.minS} / 最多 ${st.maxS}</span>
+          </div>
+          ${buildCSS3DHTML(st.minG, 46)}
+          ${renderCamBarHTML()}
+        ` : `
+          <div style="text-align:center;padding:42px 16px;">
+            <div style="font-size:48px;margin-bottom:8px;">🧠🧊</div>
+            <div style="font-size:17px;font-weight:900;color:#AD1457;">脑海 3D 影院已开启！</div>
+            <p style="font-size:14px;color:#7D7068;font-weight:700;">一列一列算：<br>⬆️ 最多 = 每列全填最高；<br>⬇️ 最少 = 每列 1 高 + 其余填 1</p>
+            <button class="cam-btn" id="peek3dBtn" style="margin-top:8px;">👀 想象不出？点我偷看 3D 模型</button>
+          </div>
+        `}
+      </div>
+    </div>
+
+    <div class="seg-card ${solved ? 'done-seg' : 'active-seg'}">
+      <div class="seg-header"><span class="seg-badge ${solved ? 'green' : 'gold'}">✍️ 写出最终答案</span></div>
+      <div class="calc-row">
+        <span>⬆️ 最多：</span><input type="number" class="num-input" id="l4Max" placeholder="?" ${solved ? `value="${st.maxS}" disabled` : ''} /><span>个，</span>
+        <span>⬇️ 最少：</span><input type="number" class="num-input" id="l4Min" placeholder="?" ${solved ? `value="${st.minS}" disabled` : ''} /><span>个</span>
+        ${!solved ? `<button class="btn btn-primary" id="l4Chk" style="padding:8px 18px;font-size:15px;">提交答案</button>` : '<span style="color:#4BB543;">✔ 完美通关！</span>'}
+      </div>
+      <div class="feedback ${solved ? 'ok show' : ''}" id="l4Fb">
+        ${solved ? `🎉 太棒啦！最多 ${st.maxS} 个，最少 ${st.minS} 个！` : ''}
+      </div>
+    </div>
+
+    <div class="btn-row">
+      ${solved ? `<button class="btn btn-primary" id="l4Next">${state.l4Idx === 0 ? '🌸 下一题（最后一题）→' : '🏅 全部通关！领取 3D 空间大师奖状 →'}</button>` : ''}
+    </div>
+  `;
+
+  if (show3D) wire3DControls();
+  const peekBtn = document.getElementById('peek3dBtn');
+  if (peekBtn) peekBtn.onclick = () => { state.l4Peek = true; playTone('pop'); render(); };
+
+  if (!solved) {
+    document.getElementById('l4Chk').onclick = () => {
+      const mx = Number(document.getElementById('l4Max').value);
+      const mn = Number(document.getElementById('l4Min').value);
+      const fb = document.getElementById('l4Fb');
+      if (mx === st.maxS && mn === st.minS) {
+        playTone('win'); addStar('l4_' + state.l4Idx, 2);
+        state.l4Solved[state.l4Idx] = true;
+        if (state.l4Solved.every(Boolean)) state.done[4] = true;
+        burstConfetti('big', state.l4Idx === 1 ? '🏆 全部通关！空间感大爆发！' : '🎉 第 1 题秒杀！');
+        render();
+      } else {
+        playTone('err'); fb.className = 'feedback err show';
+        fb.textContent = '💡 提示：一列一列算哦！橙列有几格？蓝列有几格？绿列有几格？如果卡壳了可以点【偷看 3D 模型】！';
+      }
+    };
+  } else {
+    document.getElementById('l4Next').onclick = () => {
+      if (state.l4Idx === 0) { state.l4Idx = 1; state.l4Peek = false; render(); }
+      else { state.level = 5; burstConfetti('big', '🏆 恭喜晋级超级 3D 空间建筑师！'); render(); }
+    };
+  }
+}
+
+// ================= Certificate =================
+function renderCert(stage) {
+  stage.innerHTML = `
+    <div class="cert-card">
+      <div style="font-size:48px;">👀🧊🏆</div>
+      <div class="cert-title">超级 3D 空间建筑师奖状</div>
+      <p style="font-size:16px;color:#7D7068;margin:4px 0;">兹证明小建筑师</p>
+      <input class="cert-name-input" type="text" value="聪明小宝贝" aria-label="输入名字" />
+      <p style="font-size:16px;margin:8px 0 14px;">从“旋转小眼睛”到“单列躲猫猫”，成功建立超强立体空间感，共赢得 <b>⭐ ${state.stars} 颗星星</b>！</p>
+      <div class="badge-row">
+        <div class="medal">🔄 3D视角大师</div>
+        <div class="medal">🙈 单列躲猫猫王</div>
+        <div class="medal">🎯 课本原题破案王</div>
+        <div class="medal">🧠 空间心算王者</div>
+      </div>
+      <div class="secret-rule" style="text-align:left;max-width:580px;margin:16px auto;">
+        📜 <b>我的空间魔法口诀（贴在书桌前）：</b><br>
+        1. <b>上面定地基</b>（每个有颜色的格子至少放 1 块）；<b>前面定限高</b>！<br>
+        2. <b>一列一列算，互不干扰</b>！<br>
+        3. <b>求最多</b>：每列全填最高；<b>求最少</b>：每列 1 个最高，其余全填 1！
+      </div>
+      <div class="btn-row" style="justify-content:center;">
+        <button class="btn btn-secondary" onclick="burstConfetti('big','🌸 再撒一次花庆祝！')">🌸 再撒一次花</button>
+        <button class="btn btn-secondary" onclick="window.print()">🖨️ 打印/保存奖状</button>
+        <button class="btn btn-primary" id="replayBtn">🔄 再玩一遍</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('replayBtn').onclick = () => {
+    state.level = 0; state.l0Step = 0; state.l1Step = 0; state.l1Grid = [[1],[3]];
+    state.l2Idx = 0; state.l2Solved = [false, false]; state.l3Step = 0; state.l4Idx = 0; state.l4Solved = [false, false];
+    render();
+  };
+}
+
+// ================= Event Wiring =================
+document.querySelectorAll('.nav-step').forEach(el => {
+  el.onclick = () => {
+    state.level = Number(el.dataset.level);
+    camRotX = -28; camRotY = -32; camPreset = '3d';
+    render();
+  };
+});
+
+document.getElementById('soundToggle').onclick = (e) => {
+  soundEnabled = !soundEnabled;
+  e.target.textContent = soundEnabled ? '🔊 音效开' : '🔇 音效关';
+};
+
+const modal = document.getElementById('parentModal');
+document.getElementById('parentGuideBtn').onclick = () => modal.classList.add('open');
+document.getElementById('closeModalBtn').onclick = () => modal.classList.remove('open');
+modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('open'); };
+
+render();
+</script>
+</body>
+</html>
