@@ -2,7 +2,7 @@
 layout: post
 title: 画布工具：随手涂鸦、画示意图的网页画板
 description: "一个单文件网页画板：画笔、橡皮、直线/矩形/椭圆、文字，撤销重做，高清导出 PNG，画完自动存在本机。"
-date: 2027-01-01 14:30:00 +0800
+date: 2027-01-01 10:00:00 +0800
 categories: ['tech']
 tags: ['小工具']
 permalink: /canvas-tool/
